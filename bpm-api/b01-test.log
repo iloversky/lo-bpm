@@ -1,0 +1,214 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< com.cxt:bpm-api >---------------------------
+[INFO] Building bpm-api 0.0.1
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.0.2:resources (default-resources) @ bpm-api ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 6 resources
+[INFO] Copying 453 resources
+[INFO] 
+[INFO] --- compiler:3.7.0:compile (default-compile) @ bpm-api ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.0.2:testResources (default-testResources) @ bpm-api ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\workspace\lo-bpm\bpm-api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.7.0:testCompile (default-testCompile) @ bpm-api ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:2.21.0:test (default-test) @ bpm-api ---
+[WARNING] useSystemClassloader setting has no effect when not forking
+[INFO] Running com.cxt.api.auth.BpmAuthInterceptorTest
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/C:/Users/ilove/.m2/repository/ch/qos/logback/logback-classic/1.2.3/logback-classic-1.2.3.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/C:/Users/ilove/.m2/repository/org/slf4j/slf4j-log4j12/1.7.25/slf4j-log4j12-1.7.25.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [ch.qos.logback.classic.util.ContextSelectorStaticBinder]
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.355 s - in com.cxt.api.auth.BpmAuthInterceptorTest
+[INFO] Running com.cxt.api.auth.BpmTokenCryptoTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.827 s - in com.cxt.api.auth.BpmTokenCryptoTest
+[INFO] Running com.cxt.api.controller.BpmAuthControllerTest
+12:31:02.182 [main] ERROR com.cxt.api.controller.BpmAuthController - B-01 ��ȡ Token ʧ��
+java.lang.RuntimeException: db down
+	at com.cxt.api.controller.BpmAuthControllerTest.tokenShouldReturn500OnUnexpectedError(BpmAuthControllerTest.java:110)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:50)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:47)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+	at org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:325)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:78)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:57)
+	at org.junit.runners.ParentRunner$3.run(ParentRunner.java:290)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:71)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:288)
+	at org.junit.runners.ParentRunner.access$000(ParentRunner.java:58)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:268)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:363)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.execute(JUnit4Provider.java:365)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.executeWithRerun(JUnit4Provider.java:273)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.executeTestSet(JUnit4Provider.java:238)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.invoke(JUnit4Provider.java:159)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.apache.maven.surefire.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:206)
+	at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:160)
+	at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:83)
+	at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:87)
+	at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1132)
+	at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:978)
+	at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:854)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:342)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:330)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:213)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:175)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:76)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:163)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:160)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:910)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:206)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.088 s - in com.cxt.api.controller.BpmAuthControllerTest
+[INFO] Running com.cxt.api.controller.BpmSystemAdminControllerTest
+12:31:02.275 [main] ERROR com.cxt.api.controller.BpmSystemAdminController - ע��ҵ��ϵͳʧ��
+java.lang.RuntimeException: db down
+	at com.cxt.api.controller.BpmSystemAdminControllerTest.registerSystemShouldMapBusinessAndUnexpectedErrors(BpmSystemAdminControllerTest.java:87)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:50)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:47)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:325)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:78)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:57)
+	at org.junit.runners.ParentRunner$3.run(ParentRunner.java:290)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:71)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:288)
+	at org.junit.runners.ParentRunner.access$000(ParentRunner.java:58)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:268)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:363)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.execute(JUnit4Provider.java:365)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.executeWithRerun(JUnit4Provider.java:273)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.executeTestSet(JUnit4Provider.java:238)
+	at org.apache.maven.surefire.junit4.JUnit4Provider.invoke(JUnit4Provider.java:159)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.apache.maven.surefire.util.ReflectionUtils.invokeMethodWithArray2(ReflectionUtils.java:206)
+	at org.apache.maven.surefire.booter.ProviderFactory$ProviderProxy.invoke(ProviderFactory.java:160)
+	at org.apache.maven.surefire.booter.ProviderFactory.invokeProvider(ProviderFactory.java:83)
+	at org.apache.maven.plugin.surefire.InPluginVMSurefireStarter.runSuitesInProcess(InPluginVMSurefireStarter.java:87)
+	at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeProvider(AbstractSurefireMojo.java:1132)
+	at org.apache.maven.plugin.surefire.AbstractSurefireMojo.executeAfterPreconditionsChecked(AbstractSurefireMojo.java:978)
+	at org.apache.maven.plugin.surefire.AbstractSurefireMojo.execute(AbstractSurefireMojo.java:854)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:126)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:342)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:330)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:213)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:175)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.access$000(MojoExecutor.java:76)
+	at org.apache.maven.lifecycle.internal.MojoExecutor$1.run(MojoExecutor.java:163)
+	at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute(DefaultMojosExecutionStrategy.java:39)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:160)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:910)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:283)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:206)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348)
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s - in com.cxt.api.controller.BpmSystemAdminControllerTest
+[INFO] Running com.cxt.api.service.impl.BpmAuditServiceImplTest
+12:31:02.364 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuditServiceImpl@4b93dd6a] or target class [class com.cxt.api.service.impl.BpmAuditServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@582a3b19]
+12:31:02.369 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuditServiceImpl@31881aa2] or target class [class com.cxt.api.service.impl.BpmAuditServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@1b46392c]
+12:31:02.371 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuditServiceImpl@cf01c2e] or target class [class com.cxt.api.service.impl.BpmAuditServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@6f15f52a]
+12:31:02.372 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuditServiceImpl@341c6ac2] or target class [class com.cxt.api.service.impl.BpmAuditServiceImpl] to value [com.cxt.api.service.impl.BpmAuditServiceImplTest$1@38811103]
+12:31:02.373 [main] WARN com.cxt.api.service.impl.BpmAuditServiceImpl - д�� B-01 �����־ʧ�ܣ�action=AUTH_DENIED��systemCode=SYS��db down
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.073 s - in com.cxt.api.service.impl.BpmAuditServiceImplTest
+[INFO] Running com.cxt.api.service.impl.BpmAuthServiceImplTest
+12:31:02.420 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@682e445e] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@79e10fb4]
+12:31:02.420 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuditService' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@682e445e] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.RecordingBpmAuditService@70fede7d]
+12:31:02.507 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@2c47a053] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@5d2a86c0]
+12:31:02.507 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuditService' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@2c47a053] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.RecordingBpmAuditService@5ba1b62e]
+12:31:02.595 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@2bba35ef] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@26c7b1c6]
+12:31:02.596 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuditService' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@2bba35ef] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.RecordingBpmAuditService@19526f1d]
+12:31:02.762 [main] DEBUG com.cxt.api.service.impl.BpmAuthServiceImpl - B-01 Token У��ͨ����systemCode=SYS_AUTH��tokenId=d728a1c7-2eea-44c8-9cfb-0be6770472e6��clientIp=127.0.0.1
+12:31:02.763 [main] DEBUG com.cxt.api.service.impl.BpmAuthServiceImpl - B-01 Token У��ͨ����systemCode=SYS_AUTH��tokenId=d728a1c7-2eea-44c8-9cfb-0be6770472e6��clientIp=127.0.0.1
+12:31:02.764 [main] WARN com.cxt.api.service.impl.BpmAuthServiceImpl - ���� Token ���ʹ��ʱ��ʧ�ܣ�tokenId=d728a1c7-2eea-44c8-9cfb-0be6770472e6��simulated update failure
+12:31:02.764 [main] DEBUG com.cxt.api.service.impl.BpmAuthServiceImpl - B-01 Token У��ͨ����systemCode=SYS_AUTH��tokenId=d728a1c7-2eea-44c8-9cfb-0be6770472e6��clientIp=127.0.0.1
+12:31:02.766 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@3d1c933] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@79be91eb]
+12:31:02.767 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuditService' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@3d1c933] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.RecordingBpmAuditService@626c569b]
+12:31:02.853 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@684ce74c] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@65593327]
+12:31:02.853 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuditService' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@684ce74c] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.RecordingBpmAuditService@68e5c7ae]
+12:31:03.022 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@68bd8ca7] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@6744707b]
+12:31:03.023 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuditService' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@68bd8ca7] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.RecordingBpmAuditService@4b28a7bf]
+12:31:03.112 [main] DEBUG com.cxt.api.service.impl.BpmAuthServiceImpl - B-01 Token У��ͨ����systemCode=SYS_ROT��tokenId=9fdec1c2-d807-4803-855a-f67aed9189ef��clientIp=127.0.0.1
+12:31:03.115 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@787178b1] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@24a4e2c5]
+12:31:03.115 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuditService' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@787178b1] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.RecordingBpmAuditService@27da994b]
+12:31:03.232 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuthMapper' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@70f148dc] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.InMemoryBpmAuthMapper@3360283]
+12:31:03.233 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'bpmAuditService' of type [null] on target object [com.cxt.api.service.impl.BpmAuthServiceImpl@70f148dc] or target class [class com.cxt.api.service.impl.BpmAuthServiceImpl] to value [com.cxt.api.support.RecordingBpmAuditService@77aea]
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.258 s - in com.cxt.api.service.impl.BpmAuthServiceImplTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  22.252 s
+[INFO] Finished at: 2026-12-21T12:31:03+08:00
+[INFO] ------------------------------------------------------------------------
+[WARNING] 
+[WARNING] Plugin validation issues were detected in 3 plugin(s)
+[WARNING] 
+[WARNING]  * org.apache.maven.plugins:maven-compiler-plugin:3.7.0
+[WARNING]  * org.apache.maven.plugins:maven-resources-plugin:3.0.2
+[WARNING]  * org.apache.maven.plugins:maven-surefire-plugin:2.21.0
+[WARNING] 
+[WARNING] For more or less details, use 'maven.plugin.validation' property with one of the values (case insensitive): [BRIEF, DEFAULT, VERBOSE]
+[WARNING] 

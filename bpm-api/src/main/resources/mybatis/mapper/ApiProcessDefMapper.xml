@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.ApiProcessDefMapper">
+
+    <!--
+      新增 /api/process-defs 专用查询：已部署且未挂起的流程定义，每个 KEY_ 只保留最新 VERSION_。
+      前端「启动流程」直接取 key 调存量 startProc（内部 startProcessInstanceByKey）。
+      modelId 用相关子查询取，避免同一部署下多模型时 join 产生重复行。
+    -->
+    <!-- key 用 procDefKey 别名 + resultMap 映射，避免 MySQL 反引号/双引号在 PG 下的方言差异 -->
+    <resultMap id="ProcessDefVoResult" type="ProcessDefVo">
+        <result property="key" column="procDefKey"/>
+        <result property="name" column="name"/>
+        <result property="version" column="version"/>
+        <result property="defId" column="defId"/>
+        <result property="modelId" column="modelId"/>
+    </resultMap>
+    <select id="listProcessDefs" resultMap="ProcessDefVoResult">
+        select p.KEY_ as procDefKey,
+               p.NAME_ as name,
+               p.VERSION_ as version,
+               p.ID_ as defId,
+               (select max(r.ID_) from ACT_RE_MODEL r where r.DEPLOYMENT_ID_ = p.DEPLOYMENT_ID_) as modelId
+        from ACT_RE_PROCDEF p
+        where p.SUSPENSION_STATE_ = 1
+          and p.VERSION_ = (select max(p2.VERSION_) from ACT_RE_PROCDEF p2 where p2.KEY_ = p.KEY_)
+        order by p.NAME_ asc, p.KEY_ asc
+    </select>
+
+</mapper>

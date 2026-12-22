@@ -1,0 +1,22 @@
+# 测试环境：连接测试库与测试集成地址，所有凭证由环境变量/配置中心注入
+# 激活：spring.profiles.active=test
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:mysql://test-db:3306/flowable7?useUnicode=true&characterEncoding=utf8}
+    username: ${TEST_DB_USERNAME:change-me}
+    password: ${TEST_DB_PASSWORD:change-me}
+  mail:
+    host: ${TEST_MAIL_HOST:localhost}
+    username: ${TEST_MAIL_USERNAME:change-me}
+    password: ${TEST_MAIL_PASSWORD:change-me}
+  flowable:
+    database-schema-update: true
+
+oa:
+  mock: false
+  url: ${TEST_OA_URL:http://test-oa:8099}
+
+ekp:
+  todo:
+    username: ${TEST_EKP_USERNAME:change-me}
+    password: ${TEST_EKP_PASSWORD:change-me}

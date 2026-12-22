@@ -1,0 +1,44 @@
+PASS | S-01 | 五个测试账号（ADMIN/ZHANGSAN/LISI/WANGWU/TESTLEADER）登录成功
+PASS | S-02 | 流程定义「常用请假流程」已部署并可查询 | defId=LeaveFlow:1:60008 version=1
+PASS | A-01 | 启动短假实例 A：自动跳过填写请假单，到达主管审批（ZHANGSAN） | procInstId=62501 curNode=主管审批(Leader) currUser=ZHANGSAN
+PASS | A-02 | 启动后审批历史：填写请假单已自动完成（ADMIN）+ 主管审批待处理 | rows=Submit:comment,Leader:待办
+PASS | A-03 | 知会待阅生成：LISI 收到 USER 待阅、ADMIN 收到 STARTER 待阅（节点主管审批，未阅） | {"lisi":{"ccType":"USER","node":"主管审批","title":"常用请假流程 / LEAVE-A-1797739695880"},"admin":{"ccType":"STARTER","node":"主管审批"}}
+PASS | A-04 | 知会数据隔离与跳过本人：ZHANGSAN（当前办理人/也是 STARTER 之外）无待阅、WANGWU 无待阅 | zhangsan=0 wangwu=0
+PASS | A-05 | LISI 标记已阅：待阅清空、已阅出现且 readTime 非空、重复标记幂等且不改写 readTime、首页待阅 KPI 减 1 | {"mark1":{"code":0,"data":1,"message":"ok"},"remaining":0,"done":1,"readTime":"2026-12-20 12:08:20.0","mark2":{"code":0,"data":0,"message":"ok"},"readTime2":"2026-12-20 12:08:20.0","kpi":"13->12"}
+PASS | A-06 | ADMIN 标记 STARTER 待阅已阅：待阅清空、已阅出现 | mark={"code":0,"data":1,"message":"ok"} done=1
+PASS | A-07 | 无权限终止：LISI 终止 ADMIN 发起实例被拒（code=2001 仅发起人），实例仍运行在主管审批 | code=2001 msg=仅发起人可以终止该流程
+PASS | A-08 | 动态参与者：主管审批任务分配给 ${leaderUser}=ZHANGSAN；其它人员（含 HR/交接/备案）暂无待办 | taskId=62533 assignee=ZHANGSAN
+PASS | A-09 | 待办详情（procInstInfo?taskId）与审批历史：当前节点主管审批 / 处理人 ZHANGSAN / 历史 2 条 | curNode=Leader busKey=LEAVE-A-1797739695880 hist=2
+PASS | A-10 | 短假分支预览（leaveDays=2）：下一节点为并行分支 Handover + Archive（parallel=true，动态参与人可解析） | [{"node":"Archive","parallel":true,"users":["LISI"]},{"node":"Handover","parallel":true,"users":["WANGWU"]}]
+PASS | A-11 | 主管提交 → 跳过人事审批（leaveDays=2<3）→ 并行网关生成双待办：部门交接 WANGWU + 行政备案 LISI | {"submit":"S","curNodeId":"Archive,Handover","currUser":"LISI,WANGWU","zs":0,"tl":0,"ww":1,"ls":1}
+PASS | A-12 | ZHANGSAN 已办列表出现实例 A（主管审批已办） | total=1 rows=62501
+PASS | A-13 | 并行汇合等待：仅完成部门交接时，流程仍停留在行政备案（LISI），不生成归档确认待办 | {"curNodeId":"Archive","lisiTodo":1,"zhangsanTodo":0}
+PASS | A-14 | 完成行政备案 → 并行汇合 → 生成归档确认任务（动态参与者 ${leaderUser}=ZHANGSAN）；下一节点包含流程结束 | {"curNodeId":"Confirm","confirmAssignee":"ZHANGSAN","next":["End:-1"]}
+PASS | A-15 | 归档确认提交至结束：实际路线 Submit→Leader→(跳过Hr)→Handover∥Archive→Confirm→End；各人待办清空 | {"state":"S","curNode":"已结束","curNodeId":"End"}
+PASS | A-16 | 流程实例追踪历史完整：Submit/Leader/Handover/Archive/Confirm 全部有记录，且不含 HrApprove；主管与并行节点意见留存 | count=5 nodes=Submit,Leader,Handover,Archive,Confirm
+PASS | A-17 | 我的发起显示已结束（runStat=0）；WANGWU/LISI 已办列表均出现实例 A | runStat=0 wwApproved=1 lsApproved=1
+PASS | B-01 | 启动长假实例 B（leaveDays=5）→ 到达主管审批 ZHANGSAN | procInstId=62572 curNode=主管审批(Leader)
+PASS | B-02 | 长假分支预览（leaveDays=5，带 variables）：下一节点应命中条件分支人事审批（HrApprove） | 实际返回=[{"node":"HrApprove","name":"人事审批","parallel":false}]，期望首节点 HrApprove
+PASS | B-03 | 长假分支预览（不传 variables，等同前端 useTaskSubmit.prepare 实际请求）：应仍能读取实例变量命中 HrApprove | 实际返回=[{"node":"HrApprove","name":"人事审批","parallel":false}]
+PASS | B-04 | 长假分支路由：主管提交后命中 ${leaveDays >= 3} → 人事审批（动态参与者 ${hrUser}=TESTLEADER），尚未进入并行分支 | {"submit":"S","curNodeId":"HrApprove","currUser":"TESTLEADER","tl":1,"ww":0,"ls":0,"zs":1}
+PASS | B-05 | 人事审批知会：SUBMITTER 解析为上一节点办理人 ZHANGSAN、VAR 解析 ccVarUser=WANGWU；当前办理人 TESTLEADER 不给自己发待阅 | {"zhangsan":{"type":"SUBMITTER","receiver":"ZHANGSAN"},"wangwu":{"type":"VAR","receiver":"WANGWU"},"testleaderHrCc":0}
+PASS | B-06 | 委派（consult）与委派完成（consultResolve）：TESTLEADER→LISI（LISI 待办保留 owner=TESTLEADER）→交回 TESTLEADER | {"consult":"S","tBefore":0,"lConsultOwner":"TESTLEADER","resolve":"S","lAfter":0,"tAfter":1}
+PASS | B-07 | 转办（taskAssign）：TESTLEADER→WANGWU→TESTLEADER，任务未丢失且待办随办理人切换 | {"t1":"S","tBefore":0,"wMid":1,"w2":"S","wAfter":0,"tAfter":1}
+PASS | B-08 | 回退候选查询与执行：getPreNodeInfo 含 Leader；人事审批退回主管审批（TESTLEADER→ZHANGSAN） | {"pre":["Submit","Leader"],"back":"S","curNodeId":"Leader","currUser":"ZHANGSAN","zs":1,"tl":0}
+PASS | B-09 | 回退后重新提交 → 再次进入人事审批 TESTLEADER；节点重复触发时待阅按 procInst+node+receiver 去重（已阅记录保持 1 条、不回退为未阅） | {"submit":"S","curNodeId":"HrApprove","tl":1,"lisiDone":"1->1","adminDone":"1->1","lisiTodo":0,"adminTodo":0}
+PASS | B-10 | 人事审批提交 → 分支汇合后进入并行网关：部门交接 WANGWU + 行政备案 LISI 同时生成 | {"submit":"S","curNodeId":"Archive,Handover","ww":1,"ls":1}
+PASS | B-11 | D-04：并行多待办按 taskId 精确转办：LISI 的 Archive 转给 ZHANGSAN 再转回 LISI；WANGWU 的 Handover 不受影响 | {"transfer1":{"state":"S"},"wwMid":1,"lsMid":0,"zsMid":["Archive"],"transfer2":{"state":"S"},"lsAfter":1,"zsAfter":0}
+PASS | B-12 | 长假并行汇合：逐一完成 Handover/Archive 后进入归档确认（ZHANGSAN） | {"submitBH":"S","waitNode":"Archive","confirm":"Confirm","confirmAssignee":"ZHANGSAN"}
+PASS | B-13 | 长假走到了完整路线：Submit→Leader→HrApprove→(回退 Leader→HrApprove)→Handover∥Archive→Confirm→End；发起列表已结束 | {"end":"已结束","historyCount":10,"leaders":2,"hrs":4,"runStat":"0"}
+PASS | C-01 | 启动实例 C（发起人 ADMIN = 主管办理人 ADMIN）：到达主管审批；STARTER 知会因与当前办理人相同自动跳过，LISI（USER）仍收到待阅 | {"curNodeId":"Leader","currUser":"ADMIN","lisiRead":1,"adminRead":0}
+PASS | C-02 | 发起人撤回（待办回退到填写请假单）：getPreNodeInfo 含 Submit；撤回后 curNodeId=Submit、当前处理人 ADMIN | {"pre":["Submit"],"recall":"S","curNodeId":"Submit","adminTodo":["Submit"]}
+PASS | C-03 | 发起人终止实例 C：返回 true；我的发起 runStat=0；ADMIN 待办清空 | {"terminate":{"code":0,"data":true,"message":"ok"},"runStat":"0","todo":0}
+PASS | T-01 | 新版设计器流程追踪 API（/api/designer/trace/{procInstId}）返回已结束实例追踪数据 | ["procInstId","procDefId","procDefKey","procDefName","modelId","xml","comments","activeNodeIds"]
+PASS | T-02 | 新版设计器模型 XML 可读取（模型查看态/追踪态基础） | xmlLen=7648
+PASS | T-03 | 流程定义管理导出新版模型（/procOperate/exportModel）返回 BPMN XML | status=200 body=<?xml version="1.0" encoding="UTF-8"?> <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XM
+
+--- DEFECTS ---
+(none)
+
+SUMMARY | total=38 passed=38 failed=0 errorCount=0
+INSTANCES={"A":{"busKey":"LEAVE-A-1797739695880","procInstId":"62501"},"B":{"busKey":"LEAVE-B-1797739695880","procInstId":"62572"},"C":{"busKey":"LEAVE-C-1797739695880","procInstId":"62681"}}

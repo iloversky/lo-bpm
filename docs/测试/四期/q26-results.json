@@ -1,0 +1,97 @@
+{
+  "time": "2026-12-21T13:34:08.330Z",
+  "total": 15,
+  "passed": 15,
+  "results": [
+    {
+      "id": "Q26-01",
+      "name": "管理员可查询业务系统列表",
+      "ok": true,
+      "detail": "count=5"
+    },
+    {
+      "id": "Q26-02",
+      "name": "注册业务系统返回一次性凭证",
+      "ok": true,
+      "detail": "status=200 hasKey=true hasSecret=true"
+    },
+    {
+      "id": "Q26-03",
+      "name": "更新系统与轮换 AppSecret 成功",
+      "ok": true,
+      "detail": "update=200 rotate=200"
+    },
+    {
+      "id": "Q26-04",
+      "name": "appKey + appSecret 换取短期 Bearer Token",
+      "ok": true,
+      "detail": "status=200 expiresIn=30"
+    },
+    {
+      "id": "Q26-05",
+      "name": "Bearer Token 访问 /api/v1/auth/me 返回系统主体与 Scopes",
+      "ok": true,
+      "detail": "systemCode=Q26_E2E_1797860045508 scopes=flow:read,flow:write"
+    },
+    {
+      "id": "Q26-06",
+      "name": "无 Token 访问外部接口返回 401",
+      "ok": true,
+      "detail": "status=401"
+    },
+    {
+      "id": "Q26-07",
+      "name": "配置中心保存并按作用域解析生效值",
+      "ok": true,
+      "detail": "save=200 resolved={\"code\":0,\"data\":{\"configKey\":\"e2e.q26.greeting.1797860045508\",\"found\":true,\"scopeType\":\"GLOBAL\",\"scopeKey\":\"GLOBAL\",\"version\":1,\"secret\":false,\"value\":\"hello-q"
+    },
+    {
+      "id": "Q26-08",
+      "name": "敏感配置项返回脱敏且不含明文",
+      "ok": true,
+      "detail": "status=200 masked=true"
+    },
+    {
+      "id": "Q26-09",
+      "name": "配置变更写入审计记录",
+      "ok": true,
+      "detail": "auditCount=1"
+    },
+    {
+      "id": "Q26-10",
+      "name": "默认工作日历 ensure 返回有效日历",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "Q26-11",
+      "name": "身份接口目录包含五类接口",
+      "ok": true,
+      "detail": "count=5"
+    },
+    {
+      "id": "Q26-12",
+      "name": "统一待办配置与代理配置接口可用",
+      "ok": true,
+      "detail": "todo=200 agent=200"
+    },
+    {
+      "id": "Q26-13",
+      "name": "待办通知模板列表可用",
+      "ok": true,
+      "detail": "count=4"
+    },
+    {
+      "id": "Q26-14",
+      "name": "前端「系统配置中心」页面加载并展示 7 个配置 Tab",
+      "ok": true,
+      "detail": "all tabs visible"
+    },
+    {
+      "id": "Q26-15",
+      "name": "前端系统配置中心截图归档",
+      "ok": true,
+      "detail": "10-q26-system-config.png"
+    }
+  ]
+}

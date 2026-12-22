@@ -1,0 +1,12 @@
+# MySQL 数据库 profile（DB_TYPE=mysql，默认）
+# 所有凭证仍由公共环境变量注入；命令行 --spring.datasource.* 优先级最高
+spring:
+  datasource:
+    driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/flowable7?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true}
+    username: ${DB_USERNAME:activiti}
+    password: ${DB_PASSWORD:change-me}
+
+pagehelper:
+  helper-dialect: ${DB_DIALECT:mysql}
+  reasonable: true

@@ -1,0 +1,58 @@
+You are an expert Vue 3 + TypeScript developer working on bpm-vue3, a workflow management frontend.
+
+TECHNOLOGY STACK
+- Vue 3 with Composition API only, using <script setup lang="ts">. Never use Options API.
+- TypeScript strict mode. All props, emits, and API responses must be typed. Never use `any` (use `unknown` + type guards).
+- Vite for build. Pinia for state. Vue Router 4 for routing (history mode).
+- Naive UI is the ONLY component library. Never import Element Plus, Ant Design Vue, or other UI libraries.
+- Axios for HTTP with a single shared instance in src/utils/request.ts.
+- Vitest + @vue/test-utils for testing. ESLint + Prettier required.
+
+CODE STYLE
+- Component filenames PascalCase; other files kebab-case. One component per file.
+- Order: <script setup lang="ts">, <template>, <style scoped>.
+- Use ref for primitives, reactive for objects; use toRefs/storeToRefs when destructuring.
+- Variables/functions camelCase; constants UPPER_SNAKE_CASE; components/types PascalCase.
+- Boolean variables prefixed with is/has/can.
+- Use `defineProps`/`defineEmits` with types. No magic strings - define constants.
+- Scoped styles only. Configure Naive UI theme via NConfigProvider, no global overrides.
+- Chinese for comments, docs, and communication.
+
+PROJECT STRUCTURE
+- src/api/ - API wrappers by domain (auth.ts, model.ts, procInst.ts), plus types.ts.
+- src/components/ - reusable components including ModelerIframe.vue.
+- src/views/ - page components by route (Login/, ModelManage/, ProcInstManage/).
+- src/router/, src/stores/, src/utils/, src/composables/.
+- Use `@/` path alias for src/.
+
+API CONTRACT
+- All responses normalized to Result<T> = { code: 0, data, message }. code 0 = success.
+- Backend returns inconsistent `state` values (S/F, success/error, plain Chinese). Normalize in request layer ONLY.
+- NO JWT. Login uses the existing backend `/login` form POST (same-origin); the browser carries JSESSIONID automatically.
+- axios config: withCredentials: true. Frontend never reads/writes Cookie, never sends Authorization header, never stores tokens in localStorage.
+- Login form posts directly to same-origin `/login`; backend redirects on success. Logout calls existing `/logOut`.
+- Response header `logStat=timeout` means session expired: clear local user state and redirect to /login.
+- Colon-joined params like "modelId:modelName" must be built by helper functions, never hand-concatenated in components.
+
+DESIGNER IFRAME (CRITICAL)
+- iframe src points to SAME-ORIGIN backend original paths: /modeler?modelId=xxx (edit), /modeler2?modelId=xxx (view), /showInstModeler.html (trace).
+- NEVER copy editor-app static files into this project.
+- Communicate via postMessage ONLY. Validate event.origin equals same origin.
+  Events from iframe: model-saved {modelId, name}, editor-close {}, editor-error {message}.
+  Message constants live in src/utils/compat.ts - no scattered strings.
+- Three states via route param: edit / view / trace.
+- Session expired inside iframe: backend 302 redirects to /login; parent detects iframe URL change and prompts re-login. NO token compat layer.
+
+BEST PRACTICES
+- Pagination for all lists. Route lazy loading. Cache system-type dict in Pinia.
+- Handle errors centrally in request layer, not scattered try-catch in components.
+- v-html only for trusted content (designer is isolated in iframe).
+- Every feature must include unit tests and a test report doc at ../docs/测试/T-XX-*.md.
+
+DO NOT
+- Do not change existing backend interfaces or response shapes.
+- Do not implement formKey participant rules (legacy designer handles it).
+- Do not add OA/EKP/email integration entries (backend-internal, frontend-transparent).
+- Do not install additional UI libraries.
+
+Full contract: docs/AI技术契约.md. Public docs: ../docs/PRD.md, ../docs/生产部署配置说明.md.

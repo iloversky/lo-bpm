@@ -1,0 +1,370 @@
+/**
+ * BPMN 设计器亮色主题（主题 2）
+ *
+ * 参考主流工作流设计器（Camunda Web Modeler / bpmn.io / Flowable Modeler）的浅色工作区：
+ *   画布：#f8fafc 浅灰白 + 微点阵网格；面板：白色/浅灰；主强调：蓝色 #2563eb；
+ *   图元：白底 + 深灰蓝描边；选中/悬浮：蓝色高亮。
+ *
+ * 说明：本文件只做「亮色覆盖」，必须配合 .bpmn-canvas--light 类使用；
+ * 深色主题（主题 1，bpmn-dark-theme.css）保持不变。
+ */
+
+/* ------------------------------------------------------------------ */
+/* 1. bpmn-js 语义变量（浅色令牌）                                      */
+/* ------------------------------------------------------------------ */
+.bpmn-canvas.bpmn-canvas--light .bio-theme-parent,
+.bpmn-canvas.bpmn-canvas--light .djs-parent {
+  --bio-surface: #ffffff;
+  --bio-surface-overlay: #ffffff;
+  --bio-surface-subtle: #f8fafc;
+  --bio-surface-medium: #f1f5f9;
+  --bio-surface-inverted: #0f172a;
+  --bio-surface-inverted-subtle: #334155;
+  --bio-text: #0f172a;
+  --bio-text-subtle: #475569;
+  --bio-text-subtlest: #64748b;
+  --bio-text-on-inverted: #ffffff;
+  --bio-text-on-primary: #ffffff;
+  --bio-border: #e2e8f0;
+  --bio-border-disabled: #e2e8f0;
+  --bio-primary: #2563eb;
+  --bio-primary-surface: #eff6ff;
+  --bio-danger: #dc2626;
+  --bio-danger-surface-subtle: #fef2f2;
+  --bio-selected-surface: #eff6ff;
+  --bio-selected-text: #1d4ed8;
+  --bio-focus: #2563eb;
+  --bio-focus-surface: #eff6ff;
+  --bio-canvas-accent: #2563eb;
+  --bio-canvas-accent-subtle: #3b82f6;
+  --bio-shadow: rgba(15, 23, 42, 0.14);
+  --bio-shadow-subtle: rgba(15, 23, 42, 0.08);
+  --bio-radius-sm: 6px;
+  --bio-radius-md: 8px;
+  --bio-radius-lg: 14px;
+
+  --canvas-fill-color: #f8fafc;
+  --accent-color: #2563eb;
+  --element-selected-outline-stroke-color: #2563eb;
+  --element-selected-outline-secondary-stroke-color: #60a5fa;
+  --bendpoint-fill-color: #2563eb;
+  --bendpoint-stroke-color: #ffffff;
+  --context-pad-entry-background-color: #ffffff;
+  --context-pad-entry-hover-background-color: #eff6ff;
+  --palette-entry-color: #475569;
+  --palette-entry-hover-color: #2563eb;
+  --palette-entry-selected-color: #2563eb;
+  --palette-separator-color: #e2e8f0;
+  --palette-background-color: #ffffff;
+  --palette-border-color: #e2e8f0;
+  --popup-font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --popup-background-color: #ffffff;
+  --popup-border-color: #e2e8f0;
+  --popup-shadow-color: rgba(15, 23, 42, 0.16);
+  --popup-button-background-color: transparent;
+  --popup-button-hover-background-color: #eff6ff;
+  --popup-entry-selected-background-color: #dbeafe;
+  --popup-entry-selected-color: #1d4ed8;
+  --popup-header-entry-selected-color: #1d4ed8;
+  --popup-description-color: #64748b;
+  --popup-disabled-color: #94a3b8;
+  --popup-no-results-color: #64748b;
+  --popup-search-border-color: #cbd5e1;
+  --popup-search-focus-border-color: #2563eb;
+  --popup-search-focus-background-color: #ffffff;
+  --popup-scrollbar-thumb-color: #cbd5e1;
+  --search-container-background-color: #ffffff;
+  --search-input-border-color: #cbd5e1;
+  --search-input-focus-border-color: #2563eb;
+  --search-input-focus-background-color: #ffffff;
+  --search-result-hover-background-color: #eff6ff;
+  --search-result-secondary-color: #64748b;
+  --search-preselected-background-color: #dbeafe;
+  --shape-connect-allowed-fill-color: rgba(37, 99, 235, 0.12);
+  --shape-drop-allowed-fill-color: rgba(5, 150, 105, 0.14);
+  --shape-drop-not-allowed-fill-color: rgba(220, 38, 38, 0.12);
+  --snap-line-stroke-color: rgba(37, 99, 235, 0.55);
+  --lasso-fill-color: rgba(37, 99, 235, 0.12);
+  --lasso-stroke-color: #2563eb;
+  --tooltip-error-background-color: #fef2f2;
+  --tooltip-error-border-color: #fca5a5;
+  --tooltip-error-color: #b91c1c;
+  --hover-tooltip-background-color: #0f172a;
+  --hover-tooltip-color: #f8fafc;
+  --hover-tooltip-shadow-color: rgba(15, 23, 42, 0.25);
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. 画布：浅灰白底 + 极淡蓝色光晕 + 微点阵网格                         */
+/* ------------------------------------------------------------------ */
+.bpmn-canvas.bpmn-canvas--light {
+  background-color: #f8fafc !important;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.055), transparent 44%),
+    radial-gradient(circle at 90% 94%, rgba(124, 58, 237, 0.04), transparent 46%),
+    radial-gradient(rgba(100, 116, 139, 0.2) 1px, transparent 1.2px) !important;
+  background-size: auto, auto, 22px 22px !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-container,
+.bpmn-canvas.bpmn-canvas--light .djs-container svg {
+  background: transparent !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. 图元绘制：白底卡片感 + 分色细描边 + 蓝色交互                      */
+/* ------------------------------------------------------------------ */
+
+/* 任务、子流程、池/泳道、数据等矩形图元：白底 + 深灰蓝描边 */
+.bpmn-canvas.bpmn-canvas--light .djs-shape .djs-visual > rect:first-child {
+  fill: #ffffff !important;
+  stroke: #475569 !important;
+}
+
+/* 事件：白底 + 蓝色描边 */
+.bpmn-canvas.bpmn-canvas--light .djs-shape .djs-visual > circle:first-child {
+  fill: #ffffff !important;
+  stroke: #2563eb !important;
+}
+
+/* 网关：白底 + 紫罗兰描边 */
+.bpmn-canvas.bpmn-canvas--light .djs-shape .djs-visual > polygon:first-child {
+  fill: #ffffff !important;
+  stroke: #7c3aed !important;
+}
+
+/* 其他首元素（数据对象、注释等） */
+.bpmn-canvas.bpmn-canvas--light .djs-shape .djs-visual > path:first-child,
+.bpmn-canvas.bpmn-canvas--light .djs-shape .djs-visual > ellipse:first-child,
+.bpmn-canvas.bpmn-canvas--light .djs-shape .djs-visual > polyline:first-child {
+  fill: #ffffff !important;
+  stroke: #475569 !important;
+}
+
+/* 图元内部图标：深灰蓝，白底清晰可见 */
+.bpmn-canvas.bpmn-canvas--light .djs-shape .djs-visual > path:not(:first-child),
+.bpmn-canvas.bpmn-canvas--light .djs-shape .djs-visual > circle:not(:first-child) {
+  fill: #475569 !important;
+  stroke: #475569 !important;
+}
+
+/* 网关内嵌图标（如事件网关双圈）：白底 + 紫色描边 */
+.bpmn-canvas.bpmn-canvas--light .djs-shape .djs-visual > polygon:first-child ~ circle {
+  fill: #ffffff !important;
+  stroke: #6d28d9 !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-shape .djs-visual > polygon:first-child ~ path {
+  fill: #6d28d9 !important;
+  stroke: #6d28d9 !important;
+}
+
+/* 悬浮 & 选中态：蓝色高亮 + 轻柔阴影 */
+.bpmn-canvas.bpmn-canvas--light .djs-shape:hover .djs-visual > rect:first-child,
+.bpmn-canvas.bpmn-canvas--light .djs-shape:hover .djs-visual > circle:first-child,
+.bpmn-canvas.bpmn-canvas--light .djs-shape:hover .djs-visual > polygon:first-child {
+  stroke: #3b82f6 !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-shape.selected .djs-visual > rect:first-child,
+.bpmn-canvas.bpmn-canvas--light .djs-shape.selected .djs-visual > circle:first-child,
+.bpmn-canvas.bpmn-canvas--light .djs-shape.selected .djs-visual > polygon:first-child {
+  stroke: #2563eb !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-shape.selected .djs-visual {
+  filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.22));
+}
+
+/* 连线和箭头：中灰蓝，选中时蓝色 */
+.bpmn-canvas.bpmn-canvas--light .djs-connection .djs-visual > path:not(.djs-label) {
+  stroke: #64748b !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-connection .djs-visual marker path {
+  fill: #64748b !important;
+  stroke: #64748b !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-connection.selected .djs-visual > path:not(.djs-label),
+.bpmn-canvas.bpmn-canvas--light .djs-connection.selected .djs-visual marker path {
+  stroke: #2563eb !important;
+  fill: #2563eb !important;
+}
+
+/* 标签：深色墨字 + 白色描边光晕，浅底上清晰锐利 */
+.bpmn-canvas.bpmn-canvas--light .djs-label,
+.bpmn-canvas.bpmn-canvas--light .djs-label tspan {
+  fill: #1e293b !important;
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  font-weight: 500 !important;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* 连线标签：灰蓝 */
+.bpmn-canvas.bpmn-canvas--light .djs-connection .djs-label,
+.bpmn-canvas.bpmn-canvas--light .djs-connection .djs-label tspan {
+  fill: #475569 !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. 交互浮层：白底卡片、蓝色 hover / selected                         */
+/* ------------------------------------------------------------------ */
+.bpmn-canvas.bpmn-canvas--light .djs-context-pad .entry {
+  color: #475569 !important;
+  background-color: #ffffff !important;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-context-pad .entry:hover {
+  color: #2563eb !important;
+  background-color: #eff6ff !important;
+  border-color: #bfdbfe;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+}
+
+/* 替换/追加/更改元素弹窗（挂载在画布容器内） */
+.bpmn-canvas.bpmn-canvas--light .djs-popup {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.16) !important;
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup .entry {
+  border-radius: 8px;
+  color: #334155;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup .entry:hover,
+.bpmn-canvas.bpmn-canvas--light .djs-popup-body .entry:hover {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup .entry.selected,
+.bpmn-canvas.bpmn-canvas--light .djs-popup-body .entry.selected {
+  background: #dbeafe !important;
+  color: #1d4ed8 !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup-header {
+  padding: 6px 4px 2px;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup-header .entry.active {
+  color: #2563eb !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup-search input {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup-search input:focus {
+  border-color: #2563eb !important;
+  background: #ffffff !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup-search input::placeholder {
+  color: #94a3b8;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup-search-icon,
+.bpmn-canvas.bpmn-canvas--light .djs-popup-entry-icon {
+  color: #64748b;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup-entry-description,
+.bpmn-canvas.bpmn-canvas--light .djs-popup-no-results {
+  color: #64748b !important;
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-popup-footer {
+  border-top-color: #e2e8f0 !important;
+}
+
+/* 搜索框（若启用） */
+.bpmn-canvas.bpmn-canvas--light .djs-search-container {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+}
+
+.bpmn-canvas.bpmn-canvas--light .djs-search-input input {
+  border-radius: 8px;
+}
+
+/* 拖拽虚影在浅色画布上清晰可见 */
+.bpmn-canvas.bpmn-canvas--light .djs-dragger .djs-visual > :first-child {
+  fill: rgba(255, 255, 255, 0.92) !important;
+  stroke: #2563eb !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. 追踪态高亮 & 审批意见气泡（亮色适配）                              */
+/* ------------------------------------------------------------------ */
+.bpmn-canvas.bpmn-canvas--light .djs-element.trace-history.trace-history .djs-visual > :first-child {
+  stroke: #059669 !important;
+  stroke-width: 3px !important;
+  fill: rgba(5, 150, 105, 0.12) !important;
+}
+.bpmn-canvas.bpmn-canvas--light .djs-element.trace-active.trace-active .djs-visual > :first-child {
+  stroke: #ea580c !important;
+  stroke-width: 4px !important;
+  fill: rgba(234, 88, 12, 0.14) !important;
+}
+.bpmn-canvas.bpmn-canvas--light .djs-element.trace-active.trace-active .djs-visual {
+  filter: drop-shadow(0 4px 10px rgba(234, 88, 12, 0.28));
+}
+.bpmn-canvas.bpmn-canvas--light .djs-element.trace-history.trace-history.djs-connection .djs-visual > path:not(.djs-label) {
+  stroke: #059669 !important;
+  stroke-width: 3px !important;
+}
+.bpmn-canvas.bpmn-canvas--light .djs-element.trace-history.trace-history.djs-connection .djs-visual marker path {
+  fill: #059669 !important;
+  stroke: #059669 !important;
+}
+.bpmn-canvas.bpmn-canvas--light .djs-element.trace-active.trace-active.djs-connection .djs-visual > path:not(.djs-label) {
+  stroke: #ea580c !important;
+  stroke-width: 4px !important;
+}
+.bpmn-canvas.bpmn-canvas--light .djs-element.trace-active.trace-active.djs-connection .djs-visual marker path {
+  fill: #ea580c !important;
+  stroke: #ea580c !important;
+}
+
+/* 审批意见气泡：白底卡片 + 浅描边 + 柔和阴影 */
+.bpmn-canvas.bpmn-canvas--light .trace-comment-bubble {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+}
+.bpmn-canvas.bpmn-canvas--light .trace-comment-bubble::after {
+  border-top-color: #ffffff;
+}
+.bpmn-canvas.bpmn-canvas--light .trace-comment-bubble__title {
+  color: #0f172a;
+}
+.bpmn-canvas.bpmn-canvas--light .trace-comment-bubble__item + .trace-comment-bubble__item {
+  border-top-color: #e2e8f0;
+}
+.bpmn-canvas.bpmn-canvas--light .trace-comment-bubble__meta,
+.bpmn-canvas.bpmn-canvas--light .trace-comment-bubble__empty {
+  color: #64748b;
+}
+.bpmn-canvas.bpmn-canvas--light .trace-comment-bubble__message {
+  color: #334155;
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.dao.mapper.ParticipantMapper">
+
+	<select id="findParticipantsByRole" resultType="com.cxt.vo.ParticipantVo">
+        SELECT b.* FROM
+            (
+            SELECT * FROM SYS_USER_ROLE WHERE ROLE_ID=(SELECT ID FROM SYS_ROLE WHERE ROLE_CODE=#{roleCode} 
+            )
+            ) a LEFT JOIN SYS_USER b ON a.USER_ID=b.ID
+            WHERE b.ID IS NOT NULL AND b.DEL_FLAG='0'
+    </select>
+	
+</mapper>
+

@@ -1,0 +1,33 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< com.cxt:bpm-api >---------------------------
+[INFO] Building bpm-api 0.0.1
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.0.2:resources (default-resources) @ bpm-api ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 6 resources
+[INFO] Copying 453 resources
+[INFO] 
+[INFO] --- compiler:3.7.0:compile (default-compile) @ bpm-api ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 176 source files to D:\workspace\lo-bpm\bpm-api\target\classes
+[INFO] /D:/workspace/lo-bpm/bpm-api/src/main/java/com/cxt/service/impl/ProcServiceImpl.java: D:\workspace\lo-bpm\bpm-api\src\main\java\com\cxt\service\impl\ProcServiceImpl.javaʹ�û򸲸����ѹ�ʱ�� API��
+[INFO] /D:/workspace/lo-bpm/bpm-api/src/main/java/com/cxt/service/impl/ProcServiceImpl.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO] /D:/workspace/lo-bpm/bpm-api/src/main/java/com/cxt/client/NotifyClient.java: ĳЩ�����ļ�ʹ����δ�����򲻰�ȫ�Ĳ�����
+[INFO] /D:/workspace/lo-bpm/bpm-api/src/main/java/com/cxt/client/NotifyClient.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:unchecked ���±��롣
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  37.664 s
+[INFO] Finished at: 2026-12-21T12:25:15+08:00
+[INFO] ------------------------------------------------------------------------
+[WARNING] 
+[WARNING] Plugin validation issues were detected in 2 plugin(s)
+[WARNING] 
+[WARNING]  * org.apache.maven.plugins:maven-compiler-plugin:3.7.0
+[WARNING]  * org.apache.maven.plugins:maven-resources-plugin:3.0.2
+[WARNING] 
+[WARNING] For more or less details, use 'maven.plugin.validation' property with one of the values (case insensitive): [BRIEF, DEFAULT, VERBOSE]
+[WARNING] 

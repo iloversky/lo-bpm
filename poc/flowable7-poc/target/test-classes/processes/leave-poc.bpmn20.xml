@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://cxt.com/poc/flowable7">
+    <process id="pocLeave" name="POC请假流程" isExecutable="true">
+        <extensionElements>
+            <flowable:executionListener event="start" delegateExpression="${pocListener}"/>
+        </extensionElements>
+
+        <startEvent id="start" name="开始"/>
+        <sequenceFlow id="flowStart" sourceRef="start" targetRef="gwDays"/>
+
+        <exclusiveGateway id="gwDays" name="请假天数分支"/>
+        <sequenceFlow id="flowShort" sourceRef="gwDays" targetRef="leaderApprove">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${days <= 3}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowLong" sourceRef="gwDays" targetRef="directorApprove">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${days > 3}]]></conditionExpression>
+        </sequenceFlow>
+
+        <userTask id="leaderApprove" name="主管审批" flowable:assignee="${leader}"/>
+        <sequenceFlow id="flowShortEnd" sourceRef="leaderApprove" targetRef="end"/>
+
+        <userTask id="directorApprove" name="总监审批" flowable:assignee="${director}"/>
+        <boundaryEvent id="directorTimeout" name="总监审批超时" attachedToRef="directorApprove" cancelActivity="true">
+            <timerEventDefinition>
+                <timeDuration>PT1S</timeDuration>
+            </timerEventDefinition>
+        </boundaryEvent>
+        <sequenceFlow id="flowTimeoutTask" sourceRef="directorTimeout" targetRef="timeoutTask"/>
+        <userTask id="timeoutTask" name="超时处理" flowable:assignee="admin"/>
+        <sequenceFlow id="flowTimeoutEnd" sourceRef="timeoutTask" targetRef="end"/>
+
+        <sequenceFlow id="flowDirectorToFork" sourceRef="directorApprove" targetRef="fork"/>
+        <parallelGateway id="fork" name="并行开始"/>
+        <sequenceFlow id="flowForkAdmin" sourceRef="fork" targetRef="adminTask"/>
+        <sequenceFlow id="flowForkHr" sourceRef="fork" targetRef="hrTask"/>
+        <userTask id="adminTask" name="行政备案" flowable:assignee="${adminUser}"/>
+        <userTask id="hrTask" name="人事备案" flowable:assignee="${hrUser}"/>
+        <sequenceFlow id="flowAdminJoin" sourceRef="adminTask" targetRef="join"/>
+        <sequenceFlow id="flowHrJoin" sourceRef="hrTask" targetRef="join"/>
+        <parallelGateway id="join" name="并行汇聚"/>
+        <sequenceFlow id="flowJoinMulti" sourceRef="join" targetRef="multiApprove"/>
+
+        <userTask id="multiApprove" name="多人会签" flowable:assignee="${approver}">
+            <multiInstanceLoopCharacteristics isSequential="false"
+                                              flowable:collection="${approvers}"
+                                              flowable:elementVariable="approver"/>
+        </userTask>
+        <sequenceFlow id="flowMultiEnd" sourceRef="multiApprove" targetRef="end"/>
+
+        <endEvent id="end" name="结束"/>
+    </process>
+</definitions>

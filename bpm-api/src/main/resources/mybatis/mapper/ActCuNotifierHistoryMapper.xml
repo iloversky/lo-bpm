@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.dao.mapper.ActCuNotifierHistoryMapper">
+
+    <insert id="saveActCuNotifierHistory">
+        insert into ACT_CU_NOTIFIER_HISTORY(ID,PROC_DEF_ID,PROC_DEF_NAME,PROC_INST_ID,TASK_ID,NODE_NAME,NODE_ID
+            ,NOTIFY_TITLE,CONTENT,NOTIFY_USER,NOTIFY_TYPE,NOTIFY_METHOD,NOTIFY_BEAN
+            ,USERNAME,NOTIFY_EXPRESSION,VARIABLES,RESPOSNE
+        ) values (
+            #{id},#{procDefId},#{procDefName},#{procInstId},#{taskId},#{nodeName},#{nodeId}
+            ,#{notifyTitle},#{content},#{notifyUser},#{notifyType},#{notifyMethod},#{notifyBean}
+            ,#{username},#{notifyExpression},#{variables},#{resposne}
+        )
+    </insert>
+    
+    <select id="findActCuNotifierHistoryCount" resultType="java.lang.Integer">
+    	select count(ID) from ACT_CU_NOTIFIER_HISTORY where 1=1
+    	<if test="username != null">
+             and USERNAME = #{username}
+         </if> 
+    	 <if test="notifyType != null">
+             and NOTIFY_TYPE = #{notifyType}
+         </if>
+         <if test="taskId != null">
+             and TASK_ID = #{taskId}
+         </if>
+    </select>
+
+</mapper>
+

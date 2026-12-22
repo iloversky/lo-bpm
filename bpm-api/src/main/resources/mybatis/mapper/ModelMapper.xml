@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.dao.mapper.ModelMapper">
+
+    <!--使用jdbc的getgeneratedKeys方法获取主键并赋值到类的id属性中-->
+    <insert id="addModelDetail">
+        insert into model_detail (modelid,creuserid,moduserid,systemid,depstatus,datastatus)
+        values (#{modelId},#{creUserId},#{modUserId},CAST(#{SystemId} AS DECIMAL(10,0)),#{depStatus},#{dataStatus})
+    </insert>
+
+    <!--<select id="findAllModel" resultType="ModelVo">-->
+    <!--select count(a.id_) as instCount, a.id_ as modelId, c.sysname as systemName, c.id as systemId,-->
+    <!--a.name_ as modelName, d.userName as creUserName,a.CREATE_TIME_ as creTime,-->
+    <!--b.depstatus as depStatus, f.ID_ as instId-->
+    <!--from ACT_RE_MODEL a-->
+    <!--left join model_detail b-->
+    <!--on a.id_ = b.modelid-->
+    <!--left join act_system c-->
+    <!--on b.systemid = c.id-->
+    <!--left join sa_user d-->
+    <!--on b.creuserid = d.id-->
+    <!--left join ACT_RE_PROCDEF e-->
+    <!--on a.DEPLOYMENT_ID_ = e.DEPLOYMENT_ID_-->
+    <!--left join ACT_HI_PROCINST f-->
+    <!--on f.PROC_DEF_ID_ = e.ID_-->
+    <!--<where>-->
+    <!--and b.datastatus = '1'-->
+    <!--and c.datastatus = '1'-->
+    <!--and d.datastatus = '1'-->
+    <!--</where>-->
+    <!--group by a.id_-->
+    <!--order by a.CREATE_TIME_ desc-->
+    <!--</select>-->
+
+    <select id="findAllModel" resultType="ModelVo">
+        select aa.instCount,aa.modelId,aa.systemName,aa.systemId,aa.modelName,aa.creUserName,aa.creTime,
+        aa.depStatus,bb.PROC_DEF_ID_ as instId,aa.defId2 as defId
+        from
+        (select count(a.id_) as instCount, a.id_ as modelId, c.sysname as systemName, c.id as systemId,
+        a.name_ as modelName, d.userName as creUserName,a.CREATE_TIME_ as creTime,
+        b.depstatus as depStatus, e.ID_ as defId, cc.PROC_DEF_ID_ as defId2
+        from ACT_RE_MODEL a
+        left join model_detail b
+        on a.id_ = b.modelid
+        left join act_system c
+        on b.systemid = c.id
+        left join sa_user d
+        on b.creuserid = d.userName
+        left join ACT_RE_PROCDEF e
+        on a.DEPLOYMENT_ID_ = e.DEPLOYMENT_ID_
+        left join
+        (select * from ACT_HI_PROCINST f
+        where f.END_TIME_ IS NULL) cc
+        on cc.PROC_DEF_ID_ = e.ID_
+        where 1=1
+        and b.datastatus = '1'
+        and c.datastatus = '1'
+        and d.datastatus = '1'
+        group by a.ID_,c.sysname,c.id,a.name_,d.userName,a.CREATE_TIME_,b.depstatus,e.ID_,cc.PROC_DEF_ID_
+        order by a.CREATE_TIME_ desc) aa
+        left join
+        (select g.PROC_DEF_ID_ from ACT_HI_PROCINST g GROUP BY g.PROC_DEF_ID_) bb
+        on bb.PROC_DEF_ID_ = aa.defId
+    </select>
+
+    <!--<select id="findModel" resultType="ModelVo">-->
+    <!--select count(a.id_) as instCount, a.id_ as modelId, c.sysname as systemName,-->
+    <!--c.id as systemId, a.name_ as modelName,-->
+    <!--d.userName as creUserName,a.CREATE_TIME_ as creTime,-->
+    <!--b.depstatus as depStatus, f.ID_ as instId-->
+    <!--from ACT_RE_MODEL a-->
+    <!--left join model_detail b-->
+    <!--on a.id_ = b.modelid-->
+    <!--left join act_system c-->
+    <!--on b.systemid = c.id-->
+    <!--left join sa_user d-->
+    <!--on b.creuserid = d.id-->
+    <!--left join ACT_RE_PROCDEF e-->
+    <!--on a.DEPLOYMENT_ID_ = e.DEPLOYMENT_ID_-->
+    <!--left join ACT_HI_PROCINST f-->
+    <!--on f.PROC_DEF_ID_ = e.ID_-->
+    <!--<where>-->
+    <!--<if test="modelId != null and modelId != '' ">-->
+    <!--and c.id = #{modelId}-->
+    <!--</if>-->
+
+    <!--<if test="systemId != null and systemId != '' ">-->
+    <!--and c.id = #{systemId}-->
+    <!--</if>-->
+    <!--<if test="modelName != null and modelName != '' ">-->
+    <!--and a.name_ like CONCAT('%','${modelName}','%' )-->
+    <!--</if>-->
+    <!--<if test="depStat != null and depStat != '' ">-->
+    <!--and b.depstatus = #{depStat}-->
+    <!--</if>-->
+    <!--and b.datastatus = '1'-->
+    <!--and c.datastatus = '1'-->
+    <!--and d.datastatus = '1'-->
+    <!--</where>-->
+    <!--group by a.id_-->
+    <!--order by a.CREATE_TIME_ desc-->
+    <!--</select>-->
+
+    <select id="findModel" resultType="ModelVo">
+
+        select
+        aa.instCount,aa.modelId,aa.systemName,aa.systemId,aa.modelName,aa.creUserName,aa.creTime,aa.depStatus,bb.PROC_DEF_ID_
+        as instId
+        from
+        (select count(a.id_) as instCount, a.id_ as modelId, c.sysname as systemName, c.id as systemId,
+        a.name_ as modelName, d.userName as creUserName,a.CREATE_TIME_ as creTime,
+        b.depstatus as depStatus, e.ID_ as defId
+        from ACT_RE_MODEL a
+        left join model_detail b
+        on a.id_ = b.modelid
+        left join act_system c
+        on b.systemid = c.id
+        left join sa_user d
+        on b.creuserid = d.userName
+        left join ACT_RE_PROCDEF e
+        on a.DEPLOYMENT_ID_ = e.DEPLOYMENT_ID_
+        left join ACT_HI_PROCINST f
+        on f.PROC_DEF_ID_ = e.ID_
+        <where>
+            <if test="modelId != null and modelId != '' ">
+                and c.id = #{modelId}
+            </if>
+
+            <if test="systemId != null and systemId != '' ">
+                and c.id = #{systemId}
+            </if>
+            <if test="modelName != null and modelName != '' ">
+                and a.name_ like CONCAT('%', #{modelName}, '%')
+            </if>
+            <if test="depStat != null and depStat != '' ">
+                and b.depstatus = #{depStat}
+            </if>
+            and b.datastatus = '1'
+            and c.datastatus = '1'
+            and d.datastatus = '1'
+        </where>
+        group by a.ID_,c.sysname,c.id,a.name_,d.userName,a.CREATE_TIME_,b.depstatus,e.ID_
+        order by a.CREATE_TIME_ desc) aa
+        left join
+        (select g.PROC_DEF_ID_ from ACT_HI_PROCINST g GROUP BY g.PROC_DEF_ID_) bb
+        on bb.PROC_DEF_ID_ = aa.defId
+    </select>
+
+    <select id="findAllSystem" resultType="SystemType">
+        select a.id,a.sysName
+        from act_system a
+    </select>
+
+    <update id="updateDepStat">
+        update model_detail md
+        set depstatus = #{stat}
+        where md.modelid = #{modelId}
+    </update>
+
+    <select id="checkDepStat" resultType="String">
+        select a.depstatus from model_detail a where a.modelid = #{modelId}
+    </select>
+
+    <update id="updateDepId">
+        update ACT_RE_MODEL m
+        set DEPLOYMENT_ID_ = #{depId}
+        where m.ID_ = #{modelId}
+    </update>
+
+    <select id="findExecutionByModelId" resultType="int">
+        select count(*) from ACT_RU_EXECUTION a
+        left join ACT_RE_PROCDEF b
+        on a.PROC_DEF_ID_ = b.ID_
+        left join ACT_RE_MODEL c
+        on b.DEPLOYMENT_ID_ = c.DEPLOYMENT_ID_
+        where c.ID_ = #{modelId}
+    </select>
+
+    <select id="findCompTask" resultType="CompTaskMessage">
+        select b.BUSINESS_KEY_ as busKey, d.NAME_ as procName, a.NAME_ as taskName, c.MESSAGE_ as commentMsg,
+        a.START_TIME_ as startTime, a.END_TIME_ as endTime
+        from ACT_HI_TASKINST a
+        left join ACT_HI_PROCINST b
+        on a.PROC_INST_ID_ = b.PROC_INST_ID_
+        left join ACT_HI_COMMENT c
+        on a.ID_ = c.TASK_ID_
+        left join ACT_RE_PROCDEF d
+        on b.PROC_DEF_ID_ = d.ID_
+        left join ACT_RE_MODEL e
+        on d.DEPLOYMENT_ID_ = e.DEPLOYMENT_ID_
+        left join model_detail f
+        on e.ID_ = f.modelid
+        left join act_system g
+        on f.systemid = g.id
+        where a.ASSIGNEE_ = #{userName}
+        and g.sysCode = #{sysName}
+    </select>
+
+    <select id="findBySysidAndName" resultType="int">
+        select count(*) as count from ACT_RE_MODEL a
+        left join model_detail b
+        on a.id_ = b.modelid
+        left join act_system c
+        on b.systemid = c.id
+        where a.name_ = #{modelName}
+        and c.id = #{systemId}
+        and b.datastatus = '1'
+    </select>
+
+    <delete id="deleteModelDetail">
+        delete from model_detail where modelid = #{modelId}
+    </delete>
+
+    <select id="findTaskByModelId" resultType="int">
+        select count(*) as taskCount from ACT_RU_TASK a
+        left join ACT_RE_PROCDEF b on a.PROC_DEF_ID_ = b.ID_
+        left join ACT_RE_MODEL c on b.DEPLOYMENT_ID_ = c.DEPLOYMENT_ID_
+        where c.ID_ = #{modelId}
+    </select>
+
+    <!--<select id="findDepIdByModelId" resultType="String">-->
+    <!--select a.DEPLOYMENT_ID_ as deployId-->
+    <!--from ACT_RE_MODEL a-->
+    <!--where a.ID_ = #{modelId}-->
+    <!--</select>-->
+
+    <select id="findModelById" resultType="ProcModel">
+        select a.id_ as id, a.name_ as modelName, a.deployment_id_ as depId, b.systemid as systemId
+        from ACT_RE_MODEL a left join model_detail b
+        on a.ID_ = b.modelid
+        where a.ID_ = #{modelId}
+    </select>
+
+    <select id="findDepStatDepIdByModelId" resultType="java.util.Map">
+        select a.deployment_id_ as deploymentId, b.depstatus
+        from ACT_RE_MODEL a
+        left join model_detail b
+        on a.id_ = b.modelId
+        where a.id_ = #{modelId}
+    </select>
+
+
+</mapper>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.dao.mapper.NotifierMapper">
+
+    <select id="findActCuNotifierProc" resultType="ActCuNotifierProc">
+        SELECT * FROM  ACT_CU_NOTIFIER_PROC WHERE DISABLED='N'
+        <if test="notifyType!=null and notifyType!=''">
+            and NOTIFY_TYPE=#{notifyType}
+        </if>
+        ORDER BY PROC_DEF_ID
+    </select>
+
+    <select id="findTodoForTimeout" resultType="TaskVo">
+        SELECT RES.ID_ ID,RES.PROC_INST_ID_ processInstanceId,RES.PROC_DEF_ID_ processDefinitionId,RES.NAME_ NAME
+            ,RES.TASK_DEF_KEY_ taskDefinitionKey,RES.OWNER_ OWNER,RES.ASSIGNEE_ ASSIGNEE,RES.CREATE_TIME_ CREATE_TIME
+            ,RES.FORM_KEY_ FORM_KEY,
+            (SELECT (count(ID)+1) FROM ACT_CU_NOTIFIER_HISTORY H
+                WHERE H.task_id = RES.ID_ AND H.username = RES.ASSIGNEE_) AS timeoutCount
+            FROM ACT_RU_TASK RES
+            INNER JOIN ACT_RE_PROCDEF D ON RES.PROC_DEF_ID_ = D.ID_
+            INNER JOIN ACT_RU_EXECUTION E ON RES.PROC_INST_ID_ = E.ID_
+            WHERE RES.ASSIGNEE_ IS NOT NULL
+                AND D.KEY_ = #{procDefId}
+            ORDER BY RES.CREATE_TIME_ DESC
+    </select>
+
+    <select id="findNotifierUser" resultType="NotifierUser">
+        SELECT * FROM SYS_USER WHERE DEL_FLAG='0' AND USERNAME=#{username}
+    </select>
+
+    <select id="findNotifierUsers" resultType="NotifierUser">
+        SELECT * FROM SYS_USER WHERE DEL_FLAG='0' AND USERNAME in
+        <foreach item="item" index="index" collection="usernameList" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="findNotifierRoleUsers" resultType="NotifierUser">
+        SELECT * FROM SYS_USER WHERE DEL_FLAG='0' AND ID IN (
+			SELECT USER_ID FROM SYS_USER_ROLE WHERE ROLE_ID IN (
+				SELECT ID FROM SYS_ROLE WHERE ROLE_CODE IN 
+				<foreach item="item" index="index" collection="roleList" open="(" separator="," close=")">
+		            #{item}
+		        </foreach>
+			) 
+		)
+    </select>
+
+    <select id="findActCuNotifierProcByProcInstId" resultType="ActCuNotifierProc">
+        SELECT a.* FROM ACT_CU_NOTIFIER_PROC a
+            LEFT JOIN ACT_RE_PROCDEF b ON a.PROC_DEF_ID=b.KEY_
+            RIGHT JOIN (SELECT * FROM ACT_HI_PROCINST WHERE PROC_INST_ID_=#{procInstId}) c ON b.ID_=c.PROC_DEF_ID_
+            where a.DISABLED='N'
+    </select>
+
+    <select id="findActCuNotifierHistoryByTaskId" resultType="java.lang.Integer">
+        SELECT count(ID) FROM ACT_CU_NOTIFIER_HISTORY WHERE task_id=#{taskId} and username=#{username}
+    </select>
+
+</mapper>
+

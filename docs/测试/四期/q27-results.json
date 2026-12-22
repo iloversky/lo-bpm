@@ -1,0 +1,111 @@
+{
+  "results": [
+    {
+      "id": "Q27-01",
+      "name": "准备流程模型并部署成功",
+      "ok": true,
+      "detail": "modelId=22501 key=Q27Ops1797857433621"
+    },
+    {
+      "id": "Q27-02",
+      "name": "无登录 Session 访问流程运维接口返回 401",
+      "ok": true,
+      "detail": "status=401"
+    },
+    {
+      "id": "Q27-03",
+      "name": "查询已部署流程定义列表包含新流程",
+      "ok": true,
+      "detail": "count=5"
+    },
+    {
+      "id": "Q27-04",
+      "name": "解析 BPMN 用户任务节点（3 个）",
+      "ok": true,
+      "detail": "nodes=userTask1,userTask2,userTask3"
+    },
+    {
+      "id": "Q27-05",
+      "name": "按节点启动流程实例并停留在初审",
+      "ok": true,
+      "detail": "procInstId=22507 {\"code\":0,\"data\":{\"procInstId\":\"22507\",\"procDefId\":\"Q27Ops1797857433621:1:22506\",\"procDefKey\":\"Q27Ops1797857433621\",\"act"
+    },
+    {
+      "id": "Q27-06",
+      "name": "查询活动任务：初审 / ZHANGSAN",
+      "ok": true,
+      "detail": "taskId=22517"
+    },
+    {
+      "id": "Q27-07",
+      "name": "改派任务给 LISI 并生效",
+      "ok": true,
+      "detail": "assignee=LISI"
+    },
+    {
+      "id": "Q27-08",
+      "name": "无效目标办理人返回 400 且原办理人不变",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "id": "Q27-09",
+      "name": "跳转到非用户任务节点返回 400",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "id": "Q27-10",
+      "name": "节点跳转至终审并指定 WANGWU",
+      "ok": true,
+      "detail": "target=userTask3 assignee=WANGWU"
+    },
+    {
+      "id": "Q27-11",
+      "name": "缺少操作原因返回 400",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "id": "Q27-12",
+      "name": "POST 缺少 X-XSRF-TOKEN 被拦截（403）",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "id": "Q27-13",
+      "name": "运维审计同时记录成功与失败",
+      "ok": true,
+      "detail": "rows=6 actions=JUMP:SUCCESS,TERMINATE:FAIL,JUMP:FAIL,REASSIGN:SUCCESS,START_AT:SUCCESS,REASSIGN:FAIL"
+    },
+    {
+      "id": "Q27-14",
+      "name": "终止实例后不再有活动任务",
+      "ok": true,
+      "detail": "ended=true"
+    },
+    {
+      "id": "Q27-15",
+      "name": "非管理员访问流程运维接口返回 403",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "id": "Q27-16",
+      "name": "流程实例管理页展示管理员运维区按钮",
+      "ok": true,
+      "detail": "管理员运维： 终止实例 活动任务 / 改派 节点跳转 按节点启动 运维审计"
+    },
+    {
+      "id": "Q27-17",
+      "name": "点击“按节点启动”打开配置弹窗",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "modelId": 22501,
+  "procDefKey": "Q27Ops1797857433621",
+  "procInstId": "22507",
+  "busKey": "Q27-BUS-1797857433621",
+  "ts": 1797857433621
+}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.dao.mapper.UserMapper">
+
+    <sql id="user_column">
+        id,
+        username,
+        password
+    </sql>
+
+    <select id="selectByUsername" resultType="User">
+        select * from sa_user a
+        <where>
+            1=1
+            <if test="userName != null">
+                and username = #{userName}
+            </if>
+        </where>
+        order by userNum
+    </select>
+
+    <update id="updatePassword">
+        update sa_user set password = #{password} where id = #{id}
+    </update>
+
+    <!--使用jdbc的getgeneratedKeys方法获取主键并赋值到类的id属性中-->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into sa_user (userName,password,userNum)
+        values (#{userName},#{password},#{userNum})
+    </insert>
+
+</mapper>
+

@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: flowable7-poc
+  datasource:
+    url: jdbc:h2:mem:flowable7poc;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: false
+  sql:
+    init:
+      mode: never
+
+flowable:
+  database-schema-update: true
+  async-executor-activate: false
+  history-level: full
+  check-process-definitions: false
+
+server:
+  port: 0
+
+logging:
+  level:
+    root: INFO
+    org.flowable: INFO

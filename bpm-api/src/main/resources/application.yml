@@ -1,0 +1,143 @@
+# bpm-api 公共配置（与环境无关的部分）
+# 环境差异项通过 spring.profiles.active 加载 application-{profile}.yml 覆盖
+# 所有凭证类配置一律走环境变量占位符，冒号后为仅用于本地 DEV 的非真实示例默认值
+# 生产环境必须通过环境变量注入真实值（占位符无默认值时缺失即启动失败，fail-fast）
+debug: ${APP_DEBUG:false}
+
+management:
+  health:
+    mail:
+      enabled: ${MAIL_HEALTH_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: ${ACTUATOR_EXPOSURE:health,info,metrics,prometheus}
+  endpoint:
+    health:
+      show-details: when-authorized
+
+server:
+  port: ${SERVER_PORT:8889}
+  servlet:
+    context-path: ${SERVER_CONTEXT_PATH:/}
+    session:
+      timeout: 30m
+      cookie:
+        path: /
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:false}
+        same-site: ${SESSION_COOKIE_SAME_SITE:lax}
+  tomcat:
+    basedir: ${TOMCAT_BASEDIR:/tmp/bpm-tomcat}
+
+spring:
+  main:
+    allow-circular-references: true
+  application:
+    name: bpm-api
+  # 数据库类型 profile：mysql（默认）/ pgsql；对应 application-mysql.yml / application-pgsql.yml
+  # 也可用 SPRING_PROFILES_ACTIVE 直接指定（如 dev,pgsql 组合）
+  profiles:
+    active: ${DB_TYPE:mysql}
+  mvc:
+    date-format: yyyy-MM-dd
+  datasource:
+    driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
+    # 单库收口：Flowable 引擎表与 BPM 业务/自定义表统一存放在 flowable7 库
+    url: ${DB_URL:jdbc:mysql://localhost:3306/flowable7?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true}
+    username: ${DB_USERNAME:activiti}
+    password: ${DB_PASSWORD:change-me}
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    locations: classpath:db/migration/${DB_TYPE:mysql}
+    baseline-on-migrate: true
+    baseline-version: 0
+    validate-on-migrate: true
+    encoding: UTF-8
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:change-me}
+    password: ${MAIL_PASSWORD:change-me}
+    from: ${MAIL_FROM:noreply@example.com}
+    properties:
+      mail:
+        debug: ${MAIL_DEBUG:false}
+        smtp:
+          ssl:
+            trust: ${MAIL_SMTP_TRUST:localhost}
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_STARTTLS_ENABLE:true}
+            required: ${MAIL_STARTTLS_REQUIRED:true}
+  thymeleaf:
+    cache: ${THYMELEAF_CACHE:true}
+  transaction:
+    rollback-on-commit-failure: true
+  servlet:
+    multipart:
+      max-file-size: -1
+      max-request-size: -1
+  session:
+    timeout: ${SESSION_TIMEOUT:30m}
+
+mybatis:
+  mapper-locations: classpath:mybatis/mapper/*.xml
+  type-aliases-package: com.cxt.entity,com.cxt.vo
+  config-location: classpath:mybatis/mybatis-config.xml
+
+logging:
+  config: classpath:logback-spring.xml
+
+pagehelper:
+  helper-dialect: ${DB_DIALECT:mysql}
+  reasonable: true
+
+# Q-17：Flowable 7.2 引擎使用单一数据库 flowable7，与 BPM 业务表/系统设置表同库共享。
+# MySQL 下 database-catalog 默认 flowable7；PostgreSQL 下由 pgsql profile 置空 catalog/schema，
+# 统一使用当前连接库的 public schema。业务 Mapper 不再显式写 flowable7.* 前缀。
+flowable:
+  database-schema-update: ${FLOWABLE_SCHEMA_UPDATE:true}
+  database-catalog: ${FLOWABLE_DATABASE_CATALOG:flowable7}
+  database-schema: ${FLOWABLE_DATABASE_SCHEMA:}
+  history-level: ${FLOWABLE_HISTORY_LEVEL:full}
+  async-executor-activate: ${FLOWABLE_ASYNC_EXECUTOR:false}
+
+# B-01 鉴权灰度：off 关闭 / shadow 观察放行 / enforce 强制（/api/v1/** 始终强制 Bearer Token）
+bpm:
+  auth:
+    mode: ${AUTH_MODE:shadow}
+
+# 身份服务：按能力路由到 local / remote，独立部署默认全部 local
+identity:
+  providers:
+    lookupUser: ${ID_LOOKUP_USER:local}
+    findRoleUsers: ${ID_FIND_ROLE_USERS:local}
+    findLeader: ${ID_FIND_LEADER:remote}
+    findRoleGroupUsers: ${ID_FIND_ROLE_GROUP:local}
+    findNodeApprover: ${ID_FIND_NODE_APPROVER:local}
+  mock: ${IDENTITY_MOCK:true}
+  connTimeout: ${IDENTITY_CONN_TIMEOUT:3000}
+  readTimeout: ${IDENTITY_READ_TIMEOUT:5000}
+  url: ${IDENTITY_URL:http://localhost:8099}
+  authorizeData: ${IDENTITY_AUTHORIZE_DATA:change-me}
+
+oa:
+  mock: ${OA_MOCK:true}
+  connTimeout: ${OA_CONN_TIMEOUT:3000}
+  readTimeout: ${OA_READ_TIMEOUT:5000}
+  url: ${OA_URL:http://localhost:8099}
+  authorizeData: ${OA_AUTHORIZE_DATA:change-me}
+
+ekp:
+  appName: ${EKP_APP_NAME:change-me}
+  todo:
+    username: ${EKP_TODO_USERNAME:change-me}
+    password: ${EKP_TODO_PASSWORD:change-me}
+    sendTodoUrl: ${EKP_SEND_TODO_URL:http://localhost:8090/send}
+    todoDoneUrl: ${EKP_TODO_DONE_URL:http://localhost:8090/done}
+
+
+
+
+

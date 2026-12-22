@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.BpmEventMapper">
+
+    <insert id="insertOutbox">
+        INSERT INTO bpm_outbox_event
+        (id, system_code, event_type, aggregate_type, aggregate_id, payload_json, status, retry_count, max_retry,
+         next_retry_at, last_error, idempotency_key, locked_by, locked_until, created_at, updated_at)
+        VALUES
+        (#{e.id}, #{e.system_code}, #{e.event_type}, #{e.aggregate_type}, #{e.aggregate_id}, #{e.payload_json},
+         #{e.status}, #{e.retry_count}, #{e.max_retry}, #{e.next_retry_at}, #{e.last_error}, #{e.idempotency_key},
+         #{e.locked_by}, #{e.locked_until}, #{e.created_at}, #{e.updated_at})
+    </insert>
+
+    <select id="selectOutboxById" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_outbox_event WHERE id = #{id}
+    </select>
+
+    <select id="selectOutboxByIdem" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_outbox_event WHERE idempotency_key = #{key}
+    </select>
+
+    <select id="selectDueOutbox" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_outbox_event
+        WHERE status = 'PENDING'
+          AND (next_retry_at IS NULL OR next_retry_at &lt;= #{now})
+        ORDER BY created_at ASC
+        LIMIT #{limit}
+    </select>
+
+    <update id="claimOutbox">
+        UPDATE bpm_outbox_event
+        SET status = 'PROCESSING', locked_by = #{owner}, locked_until = #{lockUntil}, updated_at = #{now}
+        WHERE id = #{id}
+          AND ((status = 'PENDING' AND (next_retry_at IS NULL OR next_retry_at &lt;= #{now}))
+            OR (status = 'PROCESSING' AND locked_until &lt; #{now}))
+    </update>
+
+    <update id="updateOutbox">
+        UPDATE bpm_outbox_event
+        SET status = #{status}, retry_count = #{retryCount}, next_retry_at = #{nextRetryAt},
+            last_error = #{lastError}, locked_by = NULL, locked_until = NULL, updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="replayOutbox">
+        UPDATE bpm_outbox_event
+        SET status = 'PENDING', next_retry_at = NULL, last_error = NULL, locked_by = NULL, locked_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectOutboxList" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_outbox_event
+        <where>
+            <if test="systemCode != null and systemCode != ''">AND system_code = #{systemCode}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+        </where>
+        ORDER BY created_at DESC LIMIT #{limit}
+    </select>
+
+    <insert id="insertSubscription">
+        INSERT INTO bpm_webhook_subscription
+        (id, system_code, name, url, secret, events, enabled, timeout_ms, max_retry, created_at, updated_at)
+        VALUES
+        (#{s.id}, #{s.system_code}, #{s.name}, #{s.url}, #{s.secret}, #{s.events}, #{s.enabled}, #{s.timeout_ms},
+         #{s.max_retry}, #{s.created_at}, #{s.updated_at})
+    </insert>
+
+    <update id="updateSubscription">
+        UPDATE bpm_webhook_subscription
+        SET name = #{s.name}, url = #{s.url}, secret = #{s.secret}, events = #{s.events}, enabled = #{s.enabled},
+            timeout_ms = #{s.timeout_ms}, max_retry = #{s.max_retry}, updated_at = #{s.updated_at}
+        WHERE id = #{s.id}
+    </update>
+
+    <select id="selectSubscriptionById" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_webhook_subscription WHERE id = #{id}
+    </select>
+
+    <select id="selectSubscriptions" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_webhook_subscription
+        <where>
+            <if test="systemCode != null and systemCode != ''">system_code = #{systemCode}</if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectEnabledSubscriptions" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_webhook_subscription WHERE system_code = #{systemCode} AND enabled = 1
+    </select>
+
+    <insert id="insertDelivery">
+        INSERT INTO bpm_webhook_delivery
+        (id, event_id, subscription_id, system_code, url, event_type, payload_json, status, attempt_count, max_retry,
+         next_retry_at, last_status_code, last_error, last_attempt_at, created_at, updated_at)
+        VALUES
+        (#{d.id}, #{d.event_id}, #{d.subscription_id}, #{d.system_code}, #{d.url}, #{d.event_type}, #{d.payload_json},
+         #{d.status}, #{d.attempt_count}, #{d.max_retry}, #{d.next_retry_at}, #{d.last_status_code}, #{d.last_error},
+         #{d.last_attempt_at}, #{d.created_at}, #{d.updated_at})
+    </insert>
+
+    <select id="selectDeliveryById" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_webhook_delivery WHERE id = #{id}
+    </select>
+
+    <select id="selectDueDeliveries" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_webhook_delivery
+        WHERE (status = 'PENDING' AND (next_retry_at IS NULL OR next_retry_at &lt;= #{now}))
+           OR (status = 'SENDING' AND updated_at &lt; #{lockBefore})
+        ORDER BY created_at ASC
+        LIMIT #{limit}
+    </select>
+
+    <update id="claimDelivery">
+        UPDATE bpm_webhook_delivery
+        SET status = 'SENDING', updated_at = #{now}
+        WHERE id = #{id}
+          AND ((status = 'PENDING' AND (next_retry_at IS NULL OR next_retry_at &lt;= #{now}))
+            OR (status = 'SENDING' AND updated_at &lt; #{lockBefore}))
+    </update>
+
+    <update id="updateDelivery">
+        UPDATE bpm_webhook_delivery
+        SET status = #{status}, attempt_count = #{attemptCount}, next_retry_at = #{nextRetryAt},
+            last_status_code = #{statusCode}, last_error = #{lastError}, last_attempt_at = #{now}, updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="replayDelivery">
+        UPDATE bpm_webhook_delivery
+        SET status = 'PENDING', attempt_count = 0, next_retry_at = NULL, last_error = NULL, updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectDeliveryList" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_webhook_delivery
+        <where>
+            <if test="systemCode != null and systemCode != ''">AND system_code = #{systemCode}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+        </where>
+        ORDER BY created_at DESC LIMIT #{limit}
+    </select>
+
+    <select id="selectTemplate" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_notify_template
+        WHERE system_code = #{systemCode} AND template_code = #{templateCode} AND channel = #{channel}
+    </select>
+
+    <insert id="insertTemplate">
+        INSERT INTO bpm_notify_template
+        (id, system_code, template_code, name, channel, title_template, content_template, action_url_template,
+         enabled, created_at, updated_at)
+        VALUES
+        (#{t.id}, #{t.system_code}, #{t.template_code}, #{t.name}, #{t.channel}, #{t.title_template},
+         #{t.content_template}, #{t.action_url_template}, #{t.enabled}, #{t.created_at}, #{t.updated_at})
+    </insert>
+
+    <update id="updateTemplate">
+        UPDATE bpm_notify_template
+        SET name = #{t.name}, title_template = #{t.title_template}, content_template = #{t.content_template},
+            action_url_template = #{t.action_url_template}, enabled = #{t.enabled}, updated_at = #{t.updated_at}
+        WHERE id = #{t.id}
+    </update>
+
+    <select id="selectTemplates" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_notify_template
+        <where>
+            <if test="systemCode != null and systemCode != ''">system_code = #{systemCode}</if>
+        </where>
+        ORDER BY system_code, template_code, channel
+    </select>
+
+    <insert id="insertNotifyLog">
+        INSERT INTO bpm_notify_log
+        (id, system_code, template_code, channel, target, title, content, biz_id, status, error_message, created_at)
+        VALUES
+        (#{l.id}, #{l.system_code}, #{l.template_code}, #{l.channel}, #{l.target}, #{l.title}, #{l.content},
+         #{l.biz_id}, #{l.status}, #{l.error_message}, #{l.created_at})
+    </insert>
+
+    <select id="selectNotifyLogs" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_notify_log
+        <where>
+            <if test="systemCode != null and systemCode != ''">system_code = #{systemCode}</if>
+        </where>
+        ORDER BY created_at DESC LIMIT #{limit}
+    </select>
+
+    <insert id="insertExternalCall">
+        INSERT INTO bpm_external_call_log
+        (id, system_code, call_type, target, method, url, success, status_code, duration_ms, error_message, created_at)
+        VALUES
+        (#{c.id}, #{c.system_code}, #{c.call_type}, #{c.target}, #{c.method}, #{c.url}, #{c.success}, #{c.status_code},
+         #{c.duration_ms}, #{c.error_message}, #{c.created_at})
+    </insert>
+
+    <select id="selectExternalCalls" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_external_call_log
+        <where>
+            <if test="systemCode != null and systemCode != ''">AND system_code = #{systemCode}</if>
+            <if test="callType != null and callType != ''">AND call_type = #{callType}</if>
+        </where>
+        ORDER BY created_at DESC LIMIT #{limit}
+    </select>
+</mapper>

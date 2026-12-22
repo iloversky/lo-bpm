@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.ApiHomeMapper">
+
+    <!--
+      首页工作台查询（U-18，C-13 多库兼容）：
+      - 超时只看设计器到期日期写入的 DUE_DATE_，为空不算超时；
+      - 时间比较用 Java 传入的 #{now}，不在 SQL 里做日期函数；
+      - 不用 to_char/listagg/ROW_NUMBER/IFNULL/反引号，Top5 在 Java 侧截取。
+    -->
+
+    <select id="countTodo" resultType="java.lang.Long">
+        select count(distinct t.id_) from ACT_RU_TASK t
+        where upper(t.assignee_) = upper(#{loginUser})
+    </select>
+
+    <select id="countStarted" resultType="java.lang.Long">
+        select count(*) from ACT_HI_PROCINST a
+        where a.start_user_id_ = #{loginUser}
+    </select>
+
+    <select id="countApproved" resultType="java.lang.Long">
+        select count(distinct a.proc_inst_id_) from ACT_HI_PROCINST a
+        where exists (
+            select 1 from ACT_HI_TASKINST t
+            where t.proc_inst_id_ = a.proc_inst_id_
+              and t.end_time_ is not null
+              and upper(t.assignee_) = upper(#{loginUser})
+              and upper(t.task_def_key_) &lt;&gt; 'FIRST'
+        )
+    </select>
+
+    <!-- U-15b：我的待阅数，与 /api/my/read-todo 同口径（receiver + 未阅） -->
+    <select id="countReadTodo" resultType="java.lang.Long">
+        select count(*) from act_cu_read_record r
+        where r.read_flag = 'N'
+          and upper(r.receiver) = upper(#{loginUser})
+    </select>
+
+    <select id="countRunningInstances" resultType="java.lang.Long">        select count(*) from ACT_HI_PROCINST a
+        where a.end_time_ is null
+        <if test="loginUser != null and loginUser != '' ">
+            and a.start_user_id_ = #{loginUser}
+        </if>
+    </select>
+
+    <select id="listTimeoutTodos" resultType="HomeTimeoutTodoVo">
+        select t.id_ as taskId,
+               t.proc_inst_id_ as procInstId,
+               p.name_ as procName,
+               e.business_key_ as busKey,
+               t.name_ as nodeName,
+               t.assignee_ as assignee,
+               COALESCE(h.sysName, '未分类') as systemName,
+               t.create_time_ as createTime,
+               t.due_date_ as dueDate
+        from ACT_RU_TASK t
+        left join ACT_RE_PROCDEF p on t.proc_def_id_ = p.id_
+        left join ACT_RU_EXECUTION e on e.id_ = t.proc_inst_id_ and e.parent_id_ is null
+        left join ACT_RE_MODEL m on m.deployment_id_ = p.deployment_id_
+        left join model_detail d on d.modelid = m.id_
+        left join act_system h on h.id = d.systemid
+        where t.due_date_ is not null
+          and t.due_date_ &lt; #{now}
+        <if test="loginUser != null and loginUser != '' ">
+            and upper(t.assignee_) = upper(#{loginUser})
+        </if>
+        order by t.due_date_ asc
+    </select>
+
+    <select id="countBySystem" resultType="HomeChartItemVo">
+        select COALESCE(h.sysName, '未分类') as name,
+               sum(case when t.id_ is not null then 1 else 0 end) as todo,
+               sum(case when a.end_time_ is null then 1 else 0 end) as running,
+               sum(case when a.end_time_ is not null then 1 else 0 end) as finished
+        from ACT_HI_PROCINST a
+        left join ACT_RE_PROCDEF p on a.proc_def_id_ = p.id_
+        left join ACT_RE_MODEL m on m.deployment_id_ = p.deployment_id_
+        left join model_detail d on d.modelid = m.id_
+        left join act_system h on h.id = d.systemid
+        left join (select proc_inst_id_, min(id_) as id_ from ACT_RU_TASK group by proc_inst_id_) t
+                  on t.proc_inst_id_ = a.proc_inst_id_
+        group by COALESCE(h.sysName, '未分类')
+        order by COALESCE(h.sysName, '未分类')
+    </select>
+
+    <select id="countByProcess" resultType="HomeChartItemVo">
+        select COALESCE(p.name_, a.proc_def_id_) as name,
+               count(*) as count
+        from ACT_HI_PROCINST a
+        left join ACT_RE_PROCDEF p on a.proc_def_id_ = p.id_
+        group by COALESCE(p.name_, a.proc_def_id_)
+        order by count(*) desc
+    </select>
+
+    <select id="listTrendTimes" resultType="HomeTrendVo">
+        select a.start_time_ as startTime, a.end_time_ as endTime
+        from ACT_HI_PROCINST a
+    </select>
+
+</mapper>

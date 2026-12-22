@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>流程定义管理 · 操作区布局 Demo</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --item: #f8fafc;
+    --border: #e2e8f0;
+    --border-hover: #93c5fd;
+    --text: #0f172a;
+    --text-sub: #475569;
+    --text-mute: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --amber: #d97706;
+    --shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; }
+  svg.icon { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ===== 壳层（复刻当前亮色主题，方便判断整体协调性） ===== */
+  .app { display: flex; min-height: 100vh; }
+  .sider {
+    width: 220px; flex: none; background: #fff; border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+  }
+  .brand {
+    height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 18px;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 9px; flex: none;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  }
+  .brand-name { font-size: 16px; font-weight: 600; letter-spacing: -0.2px; }
+  .brand-name em { font-style: normal; background: linear-gradient(90deg, #1d4ed8, #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nav { padding: 10px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: 8px;
+    color: var(--text-sub); font-size: 14px;
+  }
+  .nav-item.active { background: var(--primary-soft); color: #1d4ed8; font-weight: 500; }
+  .nav-group { margin-top: 6px; padding: 8px 12px 4px; display: flex; align-items: center; justify-content: space-between; color: var(--text-sub); font-size: 14px; }
+  .nav-sub { height: 34px; display: flex; align-items: center; padding-left: 34px; color: var(--text-sub); font-size: 14px; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    height: 60px; flex: none; background: rgba(255, 255, 255, 0.92); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+  }
+  .topbar-title { font-size: 15px; font-weight: 600; }
+  .topbar-right { display: flex; align-items: center; gap: 18px; color: var(--text-sub); font-size: 13px; }
+  .topbar-right .theme { color: var(--text-mute); }
+  .content { padding: 18px 22px 26px; }
+  .breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--text-mute); font-size: 13px; margin-bottom: 14px; }
+  .breadcrumb .current { color: var(--text-sub); }
+
+  /* ===== 演示说明条 ===== */
+  .demo-note {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 14px;
+    border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 10px; color: #1e40af; font-size: 13px;
+  }
+  .demo-note .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); flex: none; }
+  .demo-note .muted { color: #3b82f6; }
+
+  /* ===== 页面卡片 ===== */
+  .page-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: var(--shadow); padding: 22px 24px 20px;
+  }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 18px; }
+  .title-block h1 { margin: 0; font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -0.2px; }
+  .title-sub { display: block; margin-top: 5px; color: var(--text-mute); font-size: 13px; }
+  .head-actions { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
+
+  /* ===== 按钮体系 ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; color: var(--text-sub); font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s, box-shadow .15s;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--border-hover); color: var(--primary); background: #f8fbff; }
+  .btn:focus-visible { outline: 2px solid rgba(37, 99, 235, 0.35); outline-offset: 2px; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+  .btn-danger-ghost { color: var(--red); border-color: #fecaca; background: #fff; }
+  .btn-danger-ghost:hover:not(:disabled) { color: var(--red); background: var(--red-soft); border-color: #fca5a5; }
+  .btn:disabled { cursor: not-allowed; color: #94a3b8; background: #f8fafc; border-color: #e2e8f0; box-shadow: none; }
+  .btn-sm { height: 30px; padding: 0 11px; font-size: 13px; }
+
+  /* ===== 筛选区 ===== */
+  .filter-bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 14px 0 16px;
+  }
+  .filter-bar + .table-toolbar { border-top: 1px dashed var(--border); }
+  .field {
+    height: 34px; width: 170px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); outline: none; font-size: 13px;
+  }
+  .field::placeholder { color: #94a3b8; }
+  .field:focus { border-color: var(--border-hover); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08); }
+  input.field { width: 220px; }
+  select.field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 11px center; padding-right: 28px;
+  }
+  .filter-actions { display: flex; align-items: center; gap: 8px; margin-left: 2px; }
+
+  /* ===== 表格工具条 ===== */
+  .table-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 12px 0 14px; flex-wrap: wrap;
+  }
+  .toolbar-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 6px; }
+  .section-label { font-size: 13px; font-weight: 600; color: var(--text); margin-right: 2px; }
+  .selection-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+    border-radius: 999px; background: var(--item); border: 1px solid var(--border);
+    color: var(--text-mute); font-size: 12px; white-space: nowrap;
+  }
+  .selection-chip.has-selection { color: #1d4ed8; background: var(--primary-soft); border-color: #bfdbfe; }
+  .selection-chip strong { font-weight: 600; }
+  .v-divider { width: 1px; height: 20px; background: var(--border); margin: 0 4px; flex: none; }
+  .toolbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+  /* ===== 表格 ===== */
+  .table-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { text-align: left; padding: 0 14px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  th { height: 44px; background: var(--item); color: var(--text-sub); font-weight: 600; border-bottom: 1px solid var(--border); }
+  td { height: 56px; color: var(--text-sub); border-bottom: 1px solid #f1f5f9; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fafcff; }
+  .col-check { width: 64px; }
+  .col-system { width: 120px; }
+  .col-name { width: auto; }
+  .col-user { width: 130px; }
+  .col-time { width: 190px; }
+  .col-status { width: 120px; }
+  .col-count { width: 130px; text-align: center; }
+  th.col-count { text-align: center; }
+  .row-check { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; vertical-align: middle; }
+  .model-name { color: var(--text); font-weight: 500; }
+  .tag { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 6px; font-size: 12px; border: 1px solid var(--border); background: var(--item); color: var(--text-sub); }
+  .tag.success { color: var(--green); background: var(--green-soft); border-color: #a7f3d0; }
+
+  /* ===== 分页 ===== */
+  .pagination { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding-top: 16px; color: var(--text-sub); font-size: 13px; }
+  .page-btn { min-width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--border); background: #fff; color: var(--text-sub); font-size: 13px; }
+  .page-btn.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+  .page-btn.disabled { color: #cbd5e1; background: #f8fafc; }
+  .page-size { height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--text-sub); font-size: 13px; }
+
+  @media (max-width: 1100px) {
+    .sider { display: none; }
+    .page-head { flex-direction: column; }
+    .head-actions { padding-top: 0; }
+    .col-user, .col-time { display: none; }
+  }
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2 0-2.8a2 2 0 0 0-3-.2Z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.7 12.7 0 0 1 22 2c0 2.8-.8 8-6 11a22 22 0 0 1-4 2Z"/><path d="M9 12H4s.5-2.9 2-4c1.5-1 5 0 5 0"/><path d="M12 15v5s2.9-.5 4-2c1-1.5 0-5 0-5"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.7" y2="16.7"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- 左侧栏：简化复刻，仅用于判断布局上下文 -->
+  <aside class="sider" aria-label="侧边导航">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">BPM<em>WorkFlow</em></span>
+    </div>
+    <nav class="nav">
+      <div class="nav-item"><span>驾驶舱</span></div>
+      <div class="nav-item active"><span>流程定义管理</span></div>
+      <div class="nav-item"><span>流程实例管理</span></div>
+      <div class="nav-group"><span>任务管理</span><span>⌃</span></div>
+      <div class="nav-sub"><span>我的发起</span></div>
+      <div class="nav-sub"><span>我的待办</span></div>
+      <div class="nav-sub"><span>我的已办</span></div>
+      <div class="nav-sub"><span>我的待阅</span></div>
+      <div class="nav-sub"><span>我的已阅</span></div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="topbar-title">WorkFlow 流程管理</span>
+      <div class="topbar-right">
+        <span class="theme">主题：亮色</span>
+        <span>ADMIN</span>
+        <span>退出登录</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="breadcrumb">
+        <span>驾驶舱</span><span>/</span><span class="current">流程定义管理</span>
+      </div>
+
+      <div class="demo-note">
+        <span class="dot"></span>
+        <span><strong>操作区布局 Demo：</strong>「新增 / 导入」收拢到标题右侧；筛选条件独立一行；行级操作集中到表格工具条，「删除」作为危险操作右置。下方可勾选行查看按钮启用状态。</span>
+        <span class="muted">仅原型演示，未修改业务代码</span>
+      </div>
+
+      <section class="page-card">
+        <!-- 1. 标题 + 全局新建动作 -->
+        <div class="page-head">
+          <div class="title-block">
+            <h1>流程定义管理</h1>
+            <span class="title-sub">管理流程定义、部署状态与运行实例</span>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary" type="button">
+              <svg class="icon"><use href="#i-plus"/></svg><span>新增</span>
+            </button>
+            <button class="btn" type="button">
+              <svg class="icon"><use href="#i-upload"/></svg><span>导入</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. 筛选区 -->
+        <div class="filter-bar">
+          <select class="field" aria-label="系统别">
+            <option>全部</option>
+            <option>演示</option>
+          </select>
+          <input class="field" type="text" placeholder="流程名称" aria-label="流程名称">
+          <select class="field" aria-label="流程状态">
+            <option>全部</option>
+            <option>未部署</option>
+            <option>已部署</option>
+          </select>
+          <div class="filter-actions">
+            <button class="btn btn-primary" type="button">
+              <svg class="icon"><use href="#i-search"/></svg><span>查询</span>
+            </button>
+            <button class="btn" type="button">
+              <svg class="icon"><use href="#i-refresh"/></svg><span>重置</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. 行级操作工具条 -->
+        <div class="table-toolbar">
+          <div class="toolbar-left">
+            <span class="selection-chip has-selection" id="selectionChip"><span>已选</span><strong id="selectedCount">1</strong><span>项</span></span>
+            <span class="v-divider"></span>
+            <button class="btn btn-sm" type="button" data-rule="single">
+              <svg class="icon"><use href="#i-edit"/></svg><span>编辑</span>
+            </button>
+            <button class="btn btn-sm" type="button" data-rule="single">
+              <svg class="icon"><use href="#i-copy"/></svg><span>复制新增</span>
+            </button>
+            <span class="v-divider"></span>
+            <button class="btn btn-sm" type="button" data-rule="multi">
+              <svg class="icon"><use href="#i-rocket"/></svg><span>部署</span>
+            </button>
+            <button class="btn btn-sm" type="button" data-rule="single">
+              <svg class="icon"><use href="#i-offline"/></svg><span>下线</span>
+            </button>
+            <span class="v-divider"></span>
+            <button class="btn btn-sm" type="button" data-rule="single">
+              <svg class="icon"><use href="#i-download"/></svg><span>导出</span>
+            </button>
+            <button class="btn btn-sm" type="button" data-rule="single">
+              <svg class="icon"><use href="#i-eye"/></svg><span>查看流程图</span>
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-sm btn-danger-ghost" type="button" data-rule="single">
+              <svg class="icon"><use href="#i-trash"/></svg><span>删除</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. 列表（已去掉设计器 / 流程图列） -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-check"><span>选择</span></th>
+                <th class="col-system"><span>系统别</span></th>
+                <th class="col-name"><span>流程名称</span></th>
+                <th class="col-user"><span>创建人</span></th>
+                <th class="col-time"><span>创建时间</span></th>
+                <th class="col-status"><span>流程状态</span></th>
+                <th class="col-count"><span>运行中实例数</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input class="row-check" type="checkbox" checked aria-label="选择 新版设计器-流程1"></td>
+                <td><span>演示</span></td>
+                <td><span class="model-name">新版设计器-流程1</span></td>
+                <td><span>ADMIN</span></td>
+                <td><span>2026-12-19 22:04:47</span></td>
+                <td><span class="tag">未部署</span></td>
+                <td class="col-count"><span>0</span></td>
+              </tr>
+              <tr>
+                <td><input class="row-check" type="checkbox" aria-label="选择 测试流程2"></td>
+                <td><span>演示</span></td>
+                <td><span class="model-name">测试流程2</span></td>
+                <td><span>ADMIN</span></td>
+                <td><span>2026-12-19 21:42:07</span></td>
+                <td><span class="tag">未部署</span></td>
+                <td class="col-count"><span>0</span></td>
+              </tr>
+              <tr>
+                <td><input class="row-check" type="checkbox" aria-label="选择 优化后流程演示demo"></td>
+                <td><span>演示</span></td>
+                <td><span class="model-name">优化后流程演示demo</span></td>
+                <td><span>ADMIN</span></td>
+                <td><span>2026-12-16 17:51:18</span></td>
+                <td><span class="tag">未部署</span></td>
+                <td class="col-count"><span>0</span></td>
+              </tr>
+              <tr>
+                <td><input class="row-check" type="checkbox" aria-label="选择 测试流程demo"></td>
+                <td><span>演示</span></td>
+                <td><span class="model-name">测试流程demo</span></td>
+                <td><span>ADMIN</span></td>
+                <td><span>2026-11-27 19:49:18</span></td>
+                <td><span class="tag success">已部署</span></td>
+                <td class="col-count"><span>1</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 5. 分页 -->
+        <div class="pagination">
+          <span>共 4 条</span>
+          <button class="page-btn disabled" type="button" aria-label="上一页">‹</button>
+          <button class="page-btn active" type="button">1</button>
+          <button class="page-btn disabled" type="button" aria-label="下一页">›</button>
+          <select class="page-size" aria-label="每页条数">
+            <option>10 / page</option>
+            <option>20 / page</option>
+            <option>50 / page</option>
+          </select>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var checks = Array.prototype.slice.call(document.querySelectorAll('.row-check'))
+    var countEl = document.getElementById('selectedCount')
+    var chipEl = document.getElementById('selectionChip')
+    var ruleButtons = Array.prototype.slice.call(document.querySelectorAll('[data-rule]'))
+
+    function renderState() {
+      var count = checks.filter(function (el) { return el.checked }).length
+      countEl.textContent = String(count)
+      chipEl.classList.toggle('has-selection', count > 0)
+      if (count === 0) {
+        chipEl.innerHTML = '<span>未选择记录</span>'
+      } else {
+        chipEl.innerHTML = '<span>已选</span><strong>' + count + '</strong><span>项</span>'
+      }
+      ruleButtons.forEach(function (btn) {
+        var rule = btn.getAttribute('data-rule')
+        var enabled = rule === 'multi' ? count >= 1 : count === 1
+        btn.disabled = !enabled
+      })
+    }
+
+    checks.forEach(function (el) { el.addEventListener('change', renderState) })
+    renderState()
+  })()
+</script>
+</body>
+</html>

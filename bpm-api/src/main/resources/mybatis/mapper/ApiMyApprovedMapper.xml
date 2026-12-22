@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.ApiMyApprovedMapper">
+
+    <!--
+      新增 /api/my/approved 专用查询（C-09~C-11）：
+      - 已办口径：ACT_HI_TASKINST 中存在已结束、办理人=登录人、节点非 First 的任务，按流程实例去重（EXISTS 不产生重复行）；
+      - 当前节点/当前处理人用不相关子查询聚合，MySQL 8 与 PostgreSQL 通用；
+      - 不用 to_char/listagg/ROW_NUMBER/IFNULL/反引号，时间格式化交前端，分页交 PageHelper(DB_DIALECT)。
+    -->
+    <select id="listApproved" resultType="ApprovedVo">
+        select a.proc_inst_id_ as procInstId,
+               a.proc_def_id_ as procDefId,
+               a.business_key_ as busKey,
+               (select max(c.task_def_key_) from ACT_RU_TASK c
+                 where c.proc_inst_id_ = a.proc_inst_id_) as currNodeId,
+               COALESCE((select max(d.act_name_) from ACT_HI_ACTINST d
+                          where d.end_time_ is null
+                            and d.task_id_ in (select c.id_ from ACT_RU_TASK c
+                                               where c.proc_inst_id_ = a.proc_inst_id_)), '已结束') as currNodeName,
+               a.start_user_id_ as startUser,
+               (select max(c.assignee_) from ACT_RU_TASK c
+                 where c.proc_inst_id_ = a.proc_inst_id_) as currUser,
+               a.start_time_ as createTime,
+               a.start_time_ as startTime,
+               a.end_time_ as endTime,
+               (select max(e.text_) from ACT_HI_VARINST e
+                 where e.proc_inst_id_ = a.proc_inst_id_ and e.name_ = 'submitUser') as submitUser
+        from ACT_HI_PROCINST a
+        where exists (
+            select 1 from ACT_HI_TASKINST t
+            where t.proc_inst_id_ = a.proc_inst_id_
+              and t.end_time_ is not null
+              and upper(t.assignee_) = upper(#{loginUser})
+              and upper(t.task_def_key_) &lt;&gt; 'FIRST'
+        )
+        <if test='status == "1" '>
+            and a.end_time_ is null
+        </if>
+        <if test='status == "0" '>
+            and a.end_time_ is not null
+        </if>
+        <if test="busKey != null and busKey != '' ">
+            and a.business_key_ like concat('%', #{busKey}, '%')
+        </if>
+        order by a.start_time_ desc
+    </select>
+
+</mapper>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.ApiMyStartedMapper">
+
+    <!--
+      新增 /api/my/started 专用查询：结构与存量 /api/proc-insts（ApiProcInstMapper.listProcInsts）
+      保持一致，保证字段口径一致；区别是发起人固定按 START_USER_ID_ 精确匹配当前登录人，
+      并允许按运行状态、业务单号筛选。所有条件均使用 #{} 参数化绑定。
+      submitUser 的 join 条件放入 ON 子句，避免缺少该变量的实例被过滤掉。
+    -->
+    <select id="listStarted" resultType="ProcInstance">
+        select a.proc_inst_id_ as procInstId, h.sysName as systemName,
+               b.name_ as procName, a.start_user_id_ as startUser,
+               a.business_key_ as busKey, e.text_ as submitUser,
+               a.start_time_ as startTime, a.end_time_ as endTime,
+               f.id_ as modelId,
+               COALESCE((select max(d.act_name_) from ACT_HI_ACTINST d
+                          where d.end_time_ is null
+                            and d.task_id_ in (select c.id_ from ACT_RU_TASK c
+                                               where c.proc_inst_id_ = a.proc_inst_id_)), '已结束') as curNode,
+               (select max(c.assignee_) from ACT_RU_TASK c
+                 where c.proc_inst_id_ = a.proc_inst_id_) as currUser,
+               case when a.end_time_ is null then '1' else '0' end as runStat
+        from ACT_HI_PROCINST a
+        left join ACT_RE_PROCDEF b on a.proc_def_id_ = b.id_
+        left join ACT_HI_VARINST e on a.proc_inst_id_ = e.proc_inst_id_ and e.name_ = 'submitUser'
+        left join ACT_RE_MODEL f on f.deployment_id_ = b.deployment_id_
+        left join model_detail g on f.id_ = g.modelid
+        left join act_system h on g.systemid = h.id
+        where a.start_user_id_ = #{startUser}
+        <if test='status == "1" '>
+            and a.end_time_ is null
+        </if>
+        <if test='status == "0" '>
+            and a.end_time_ is not null
+        </if>
+        <if test="busKey != null and busKey != '' ">
+            and a.business_key_ like concat('%', #{busKey}, '%')
+        </if>
+        order by a.start_time_ desc
+    </select>
+
+</mapper>

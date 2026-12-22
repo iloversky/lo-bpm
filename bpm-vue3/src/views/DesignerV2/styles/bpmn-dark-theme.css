@@ -1,0 +1,301 @@
+/**
+ * BPMN 设计器深色玻璃主题（与全站 U-20 深黑玻璃拟态一致）
+ *
+ * 设计令牌对齐 src/theme/dark.ts：
+ *   底色 #070b18 / #0d1326，玻璃卡片 rgba(255,255,255,.045) + 1px rgba(255,255,255,.09)
+ *   主强调 indigo #6366f1 / violet #8b5cf6 / cyan #22d3ee，文字 #e8ecf7 / #93a0bd
+ *
+ * 使用方式：引入本文件即可覆盖 bpmn-js 默认浅色渲染（SVG 内联样式用 !important 覆盖）。
+ */
+
+/* ------------------------------------------------------------------ */
+/* 1. bpmn-js 语义变量（覆盖 @bpmn-io/theme 浅色令牌）                  */
+/* ------------------------------------------------------------------ */
+.bpmn-canvas .bio-theme-parent,
+.bpmn-canvas .djs-parent {
+  --bio-surface: #0b1122;
+  --bio-surface-overlay: #111a31;
+  --bio-surface-subtle: #0f172a;
+  --bio-surface-medium: #1b2744;
+  --bio-surface-inverted: #e8ecf7;
+  --bio-surface-inverted-subtle: #b8c4dd;
+  --bio-text: #e8ecf7;
+  --bio-text-subtle: #a8b5d1;
+  --bio-text-subtlest: #71809f;
+  --bio-text-on-inverted: #070b18;
+  --bio-text-on-primary: #ffffff;
+  --bio-border: rgba(148, 163, 184, 0.22);
+  --bio-border-disabled: rgba(148, 163, 184, 0.12);
+  --bio-primary: #818cf8;
+  --bio-primary-surface: rgba(99, 102, 241, 0.16);
+  --bio-danger: #f87171;
+  --bio-danger-surface-subtle: rgba(239, 68, 68, 0.16);
+  --bio-selected-surface: rgba(99, 102, 241, 0.2);
+  --bio-selected-text: #eef2ff;
+  --bio-focus: #22d3ee;
+  --bio-focus-surface: rgba(34, 211, 238, 0.12);
+  --bio-canvas-accent: #818cf8;
+  --bio-canvas-accent-subtle: #22d3ee;
+  --bio-shadow: rgba(2, 6, 23, 0.55);
+  --bio-shadow-subtle: rgba(2, 6, 23, 0.32);
+  --bio-radius-sm: 6px;
+  --bio-radius-md: 8px;
+  --bio-radius-lg: 14px;
+
+  --canvas-fill-color: #080d1b;
+  --accent-color: #818cf8;
+  --element-selected-outline-stroke-color: #22d3ee;
+  --element-selected-outline-secondary-stroke-color: #818cf8;
+  --bendpoint-fill-color: #22d3ee;
+  --bendpoint-stroke-color: #080d1b;
+  --context-pad-entry-background-color: rgba(15, 23, 42, 0.94);
+  --context-pad-entry-hover-background-color: rgba(99, 102, 241, 0.42);
+  --palette-entry-color: #c7d2fe;
+  --palette-entry-hover-color: #ffffff;
+  --palette-entry-selected-color: #22d3ee;
+  --palette-separator-color: rgba(148, 163, 184, 0.18);
+  --palette-background-color: rgba(13, 19, 38, 0.94);
+  --palette-border-color: rgba(148, 163, 184, 0.18);
+  --popup-font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --popup-background-color: #111a31;
+  --popup-border-color: rgba(99, 102, 241, 0.35);
+  --popup-shadow-color: rgba(2, 6, 23, 0.55);
+  --popup-button-background-color: transparent;
+  --popup-button-hover-background-color: rgba(99, 102, 241, 0.18);
+  --popup-entry-selected-background-color: rgba(99, 102, 241, 0.24);
+  --popup-entry-selected-color: #eef2ff;
+  --popup-header-entry-selected-color: #a5b4fc;
+  --popup-description-color: #93a0bd;
+  --popup-disabled-color: #64728f;
+  --popup-no-results-color: #93a0bd;
+  --popup-search-border-color: rgba(148, 163, 184, 0.24);
+  --popup-search-focus-border-color: #22d3ee;
+  --popup-search-focus-background-color: rgba(34, 211, 238, 0.1);
+  --popup-scrollbar-thumb-color: rgba(129, 140, 248, 0.45);
+  --search-container-background-color: #111a31;
+  --search-input-border-color: rgba(148, 163, 184, 0.24);
+  --search-input-focus-border-color: #22d3ee;
+  --search-input-focus-background-color: rgba(34, 211, 238, 0.1);
+  --search-result-hover-background-color: rgba(99, 102, 241, 0.18);
+  --search-result-secondary-color: #93a0bd;
+  --search-preselected-background-color: rgba(99, 102, 241, 0.24);
+  --shape-connect-allowed-fill-color: rgba(34, 211, 238, 0.12);
+  --shape-drop-allowed-fill-color: rgba(16, 185, 129, 0.14);
+  --shape-drop-not-allowed-fill-color: rgba(239, 68, 68, 0.14);
+  --snap-line-stroke-color: rgba(34, 211, 238, 0.55);
+  --lasso-fill-color: rgba(99, 102, 241, 0.18);
+  --lasso-stroke-color: #818cf8;
+  --tooltip-error-background-color: rgba(127, 29, 29, 0.95);
+  --tooltip-error-border-color: #f87171;
+  --tooltip-error-color: #fee2e2;
+  --hover-tooltip-background-color: #1e293b;
+  --hover-tooltip-color: #e8ecf7;
+  --hover-tooltip-shadow-color: rgba(2, 6, 23, 0.5);
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. 画布：深黑底 + 靛蓝/青色光斑 + 微点阵网格                         */
+/* ------------------------------------------------------------------ */
+.bpmn-canvas {
+  background-color: #080d1b;
+  background-image:
+    radial-gradient(circle at 16% 10%, rgba(99, 102, 241, 0.16), transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(34, 211, 238, 0.1), transparent 46%),
+    radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1.2px);
+  background-size: auto, auto, 22px 22px;
+}
+
+.bpmn-canvas .djs-container,
+.bpmn-canvas .djs-container svg {
+  background: transparent !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. 图元绘制：任务/事件/网关 分色体系，深底浅字                       */
+/* ------------------------------------------------------------------ */
+
+/* 任务、子流程、数据/泳道等矩形类图元：深蓝底 + 靛蓝描边 */
+.bpmn-canvas .djs-shape .djs-visual > rect:first-child {
+  fill: #131d35 !important;
+  stroke: #6366f1 !important;
+}
+
+/* 事件：深青底 + 青色描边（结束事件默认 4px 描边自然更醒目） */
+.bpmn-canvas .djs-shape .djs-visual > circle:first-child {
+  fill: #0a1a2e !important;
+  stroke: #22d3ee !important;
+}
+
+/* 网关：深紫底 + 紫罗兰描边 */
+.bpmn-canvas .djs-shape .djs-visual > polygon:first-child {
+  fill: #1a1738 !important;
+  stroke: #a78bfa !important;
+}
+
+/* 其他首元素（数据对象、注释等 path/ellipse 图元）兜底 */
+.bpmn-canvas .djs-shape .djs-visual > path:first-child,
+.bpmn-canvas .djs-shape .djs-visual > ellipse:first-child,
+.bpmn-canvas .djs-shape .djs-visual > polyline:first-child {
+  fill: #131d35 !important;
+  stroke: #818cf8 !important;
+}
+
+/* 事件/任务内部图标（非首元素 path）：统一浅色，保证深底可见 */
+.bpmn-canvas .djs-shape .djs-visual > path:not(:first-child),
+.bpmn-canvas .djs-shape .djs-visual > circle:not(:first-child) {
+  fill: #c7d2fe !important;
+  stroke: #c7d2fe !important;
+}
+
+/* 网关内嵌图标（如事件网关中的双圈）：深紫底 + 浅紫描边 */
+.bpmn-canvas .djs-shape .djs-visual > polygon:first-child ~ circle {
+  fill: #1a1738 !important;
+  stroke: #ddd6fe !important;
+}
+
+.bpmn-canvas .djs-shape .djs-visual > polygon:first-child ~ path {
+  fill: #ddd6fe !important;
+  stroke: #ddd6fe !important;
+}
+
+/* 悬浮 & 选中态：青色高亮 + 柔和光晕 */
+.bpmn-canvas .djs-shape:hover .djs-visual > rect:first-child,
+.bpmn-canvas .djs-shape:hover .djs-visual > circle:first-child,
+.bpmn-canvas .djs-shape:hover .djs-visual > polygon:first-child {
+  stroke: #a5b4fc !important;
+}
+
+.bpmn-canvas .djs-shape.selected .djs-visual > rect:first-child,
+.bpmn-canvas .djs-shape.selected .djs-visual > circle:first-child,
+.bpmn-canvas .djs-shape.selected .djs-visual > polygon:first-child {
+  stroke: #22d3ee !important;
+}
+
+.bpmn-canvas .djs-shape.selected .djs-visual {
+  filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.35));
+}
+
+/* 连线和箭头：低饱和蓝灰，选中时青色/靛蓝 */
+.bpmn-canvas .djs-connection .djs-visual > path:not(.djs-label) {
+  stroke: #8ea2c8 !important;
+}
+
+.bpmn-canvas .djs-connection .djs-visual marker path {
+  fill: #8ea2c8 !important;
+  stroke: #8ea2c8 !important;
+}
+
+.bpmn-canvas .djs-connection.selected .djs-visual > path:not(.djs-label),
+.bpmn-canvas .djs-connection.selected .djs-visual marker path {
+  stroke: #22d3ee !important;
+  fill: #22d3ee !important;
+}
+
+/* 标签：亮色文字 + 深色描边，外部标签在浅色区域同样清晰 */
+.bpmn-canvas .djs-label,
+.bpmn-canvas .djs-label tspan {
+  fill: #e8ecf7 !important;
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  font-weight: 500 !important;
+  paint-order: stroke;
+  stroke: rgba(7, 11, 24, 0.55);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* 连线标签：靛蓝柔光 */
+.bpmn-canvas .djs-connection .djs-label,
+.bpmn-canvas .djs-connection .djs-label tspan {
+  fill: #c7d2fe !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. 交互浮层：上下文菜单、替换/追加弹窗、搜索、提示                   */
+/* ------------------------------------------------------------------ */
+.bpmn-canvas .djs-context-pad .entry {
+  color: #c7d2fe;
+  border-radius: 7px;
+  border: 1px solid rgba(129, 140, 248, 0.18);
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35);
+}
+
+.bpmn-canvas .djs-context-pad .entry:hover {
+  color: #ffffff;
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow: 0 6px 16px rgba(2, 6, 23, 0.45);
+}
+
+/* 弹窗挂载在 body 或容器内均生效 */
+.djs-popup {
+  background: rgba(13, 19, 38, 0.98) !important;
+  color: #e8ecf7 !important;
+  border: 1px solid rgba(99, 102, 241, 0.35) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 48px rgba(2, 6, 23, 0.6) !important;
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+}
+
+.djs-popup .entry {
+  border-radius: 8px;
+  color: #dbe4ff;
+}
+
+.djs-popup .entry:hover,
+.djs-popup-body .entry:hover {
+  background: rgba(99, 102, 241, 0.18) !important;
+  color: #ffffff !important;
+}
+
+.djs-popup .entry.selected,
+.djs-popup-body .entry.selected {
+  background: rgba(99, 102, 241, 0.24) !important;
+  color: #ffffff !important;
+}
+
+.djs-popup-header {
+  padding: 6px 4px 2px;
+}
+
+.djs-popup-header .entry.active {
+  color: #a5b4fc !important;
+}
+
+.djs-popup-search input {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #e8ecf7 !important;
+  border-radius: 8px !important;
+}
+
+.djs-popup-search input::placeholder {
+  color: #64728f;
+}
+
+.djs-popup-search-icon,
+.djs-popup-entry-icon {
+  color: #93a0bd;
+}
+
+.djs-popup-entry-description,
+.djs-popup-no-results {
+  color: #93a0bd !important;
+}
+
+.djs-popup-footer {
+  border-top-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+/* 搜索框（若启用） */
+.bpmn-canvas .djs-search-container {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.bpmn-canvas .djs-search-input input {
+  border-radius: 8px;
+}
+
+/* 拖拽虚影 & 吸附线在深底上可见 */
+.bpmn-canvas .djs-dragger .djs-visual > :first-child {
+  fill: rgba(19, 29, 53, 0.9) !important;
+  stroke: #22d3ee !important;
+}

@@ -1,0 +1,144 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mD:/workspace/lo-bpm/bpm-vue3[39m
+
+ [32m✓[39m src/views/TaskManage/Todo.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 1567[2mms[22m[39m
+ [32m✓[39m src/views/TaskManage/Started.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 1264[2mms[22m[39m
+ [32m✓[39m src/views/ModelManage/index.test.ts [2m([22m[2m30 tests[22m[2m)[22m[33m 2765[2mms[22m[39m
+   [33m[2m✓[22m[39m ModelManageView[2m > [22m挂载时加载列表并确保字典已加载 [33m390[2mms[22m[39m
+ [32m✓[39m src/components/task/ApprovalModal.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1147[2mms[22m[39m
+ [32m✓[39m src/composables/useTaskSubmit.test.ts [2m([22m[2m27 tests[22m[2m)[22m[90m 86[2mms[22m[39m
+ [32m✓[39m src/api/task.test.ts [2m([22m[2m32 tests[22m[2m)[22m[90m 100[2mms[22m[39m
+ [32m✓[39m src/views/TaskManage/Done.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 550[2mms[22m[39m
+ [32m✓[39m src/api/legacy.test.ts [2m([22m[2m35 tests[22m[2m)[22m[90m 99[2mms[22m[39m
+ [32m✓[39m src/utils/request.test.ts [2m([22m[2m35 tests[22m[2m)[22m[90m 164[2mms[22m[39m
+ [32m✓[39m src/composables/useStartedRecall.test.ts [2m([22m[2m20 tests[22m[2m)[22m[90m 48[2mms[22m[39m
+ [32m✓[39m src/views/ProcInstManage/index.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 847[2mms[22m[39m
+ [32m✓[39m src/views/Home/index.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1561[2mms[22m[39m
+   [33m[2m✓[22m[39m 首页工作台（U-18）[2m > [22m挂载即加载，并显示欢迎语与统计卡片 [33m311[2mms[22m[39m
+ [32m✓[39m src/composables/useHomeSummary.test.ts [2m([22m[2m16 tests[22m[2m)[22m[90m 63[2mms[22m[39m
+ [32m✓[39m src/views/TaskManage/ReadTodo.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 373[2mms[22m[39m
+ [32m✓[39m src/composables/useTaskBack.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 69[2mms[22m[39m
+ [32m✓[39m src/composables/useDoneRecall.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 89[2mms[22m[39m
+ [32m✓[39m src/views/DesignerV2/components/properties/ColdProps.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 569[2mms[22m[39m
+ [32m✓[39m src/utils/bpmn/extension.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 119[2mms[22m[39m
+ [32m✓[39m src/components/task/StartProcModal.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 737[2mms[22m[39m
+   [33m[2m✓[22m[39m StartProcModal 启动流程弹窗（U-12）[2m > [22mshow=false 不渲染；打开时重置表单并预填 nextUser=默认登录人 [33m396[2mms[22m[39m
+ [32m✓[39m src/views/DesignerV2/components/properties/PropertyPanel.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 595[2mms[22m[39m
+ [32m✓[39m src/composables/useTaskDetail.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 43[2mms[22m[39m
+ [32m✓[39m src/composables/useStartedList.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 47[2mms[22m[39m
+ [32m✓[39m src/composables/useDoneList.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 66[2mms[22m[39m
+ [32m✓[39m src/composables/useReadList.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 63[2mms[22m[39m
+ [32m✓[39m src/composables/useTaskReassign.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 35[2mms[22m[39m
+ [32m✓[39m src/layouts/MainLayout.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 479[2mms[22m[39m
+ [32m✓[39m src/views/TaskManage/ReadDone.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 343[2mms[22m[39m
+ [32m✓[39m src/api/auth.test.ts [2m([22m[2m16 tests[22m[2m)[22m[90m 69[2mms[22m[39m
+ [32m✓[39m src/components/home/HomeTimeoutList.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 460[2mms[22m[39m
+ [32m✓[39m src/composables/useProcInstList.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 64[2mms[22m[39m
+ [32m✓[39m src/composables/useTaskStart.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 42[2mms[22m[39m
+ [32m✓[39m src/components/home/HomeChart.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 362[2mms[22m[39m
+ [32m✓[39m src/composables/useTaskTodo.test.ts [2m([22m[2m17 tests[22m[2m)[22m[90m 38[2mms[22m[39m
+ [32m✓[39m src/composables/useModelList.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 47[2mms[22m[39m
+ [32m✓[39m src/utils/bpmn/canonicalize.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 160[2mms[22m[39m
+ [32m✓[39m src/stores/dict.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 59[2mms[22m[39m
+ [32m✓[39m src/theme/useTheme.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 30[2mms[22m[39m
+ [32m✓[39m src/composables/useProcInstDetail.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 54[2mms[22m[39m
+ [32m✓[39m src/stores/auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 64[2mms[22m[39m
+ [32m✓[39m src/views/DesignerV2/components/properties/ApprovalSemanticsProps.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 418[2mms[22m[39m
+ [32m✓[39m src/components/task/ConfirmOpinionModal.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 363[2mms[22m[39m
+ [32m✓[39m src/components/task/ReassignModal.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 424[2mms[22m[39m
+ [32m✓[39m src/components/task/TaskDetailDrawer.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 392[2mms[22m[39m
+ [32m✓[39m src/router/navigation.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 26[2mms[22m[39m
+ [32m✓[39m src/composables/useModelExport.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 30[2mms[22m[39m
+ [32m✓[39m src/composables/useModelCreate.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 35[2mms[22m[39m
+ [32m✓[39m src/composables/useModelCopy.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 47[2mms[22m[39m
+ [32m✓[39m src/composables/useStartedTerminate.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 22[2mms[22m[39m
+ [32m✓[39m src/components/task/TaskListShell.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 265[2mms[22m[39m
+ [32m✓[39m src/composables/useModelDelete.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 31[2mms[22m[39m
+ [32m✓[39m src/composables/useElementFullscreen.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 98[2mms[22m[39m
+ [32m✓[39m src/composables/useModelOffline.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 40[2mms[22m[39m
+ [32m✓[39m src/composables/useModelImport.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 43[2mms[22m[39m
+ [32m✓[39m src/composables/useModelDeploy.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 28[2mms[22m[39m
+ [32m✓[39m src/api/procInst.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 22[2mms[22m[39m
+ [32m✓[39m src/utils/participants.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 22[2mms[22m[39m
+ [32m✓[39m src/views/Login/index.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 322[2mms[22m[39m
+ [32m✓[39m src/utils/bpmn/participant.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 21[2mms[22m[39m
+ [32m✓[39m src/stores/home.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 51[2mms[22m[39m
+ [32m✓[39m src/composables/useTaskConsultResolve.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 26[2mms[22m[39m
+ [32m✓[39m src/utils/errorNotifier.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 44[2mms[22m[39m
+ [31m❯[39m src/composables/useProcInstTrace.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[90m 53[2mms[22m[39m
+[31m   [31m×[31m useProcInstTrace[2m > [22m跳转设计器追踪态：携带 mode=trace、modelId、procInstId[90m 41[2mms[22m[31m[39m
+[31m     → expected "spy" to be called with arguments: [ { name: 'designer', …(1) } ][90m
+
+Received: 
+
+[1m  1st spy call:
+
+[22m[2m  Array [[22m
+[2m    Object {[22m
+[32m-     "name": "designer",[90m
+[31m+     "name": "designer-v2",[90m
+[2m      "query": Object {[22m
+[2m        "mode": "trace",[22m
+[2m        "modelId": "2503",[22m
+[2m        "procInstId": "5032",[22m
+[2m      },[22m
+[2m    },[22m
+[2m  ][22m
+[31m[90m
+
+Number of calls: [1m1[22m
+[31m[39m
+ [32m✓[39m src/utils/designerV2Route.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 14[2mms[22m[39m
+ [32m✓[39m src/api/home.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 19[2mms[22m[39m
+ [32m✓[39m src/api/model.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 30[2mms[22m[39m
+ [32m✓[39m src/composables/useModelView.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 22[2mms[22m[39m
+ [32m✓[39m src/utils/download.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 77[2mms[22m[39m
+ [32m✓[39m src/components/MessageBridge.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 110[2mms[22m[39m
+ [32m✓[39m src/composables/useModelEdit.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 36[2mms[22m[39m
+ [32m✓[39m src/router/index.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 20[2mms[22m[39m
+ [32m✓[39m src/api/system.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 21[2mms[22m[39m
+ [32m✓[39m src/utils/compat.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/utils/bpmn/i18n.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+ [32m✓[39m src/utils/designerRollout.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 14[2mms[22m[39m
+ [32m✓[39m src/utils/bpmn/validation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 16[2mms[22m[39m
+ [32m✓[39m src/utils/feedback.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 26[2mms[22m[39m
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/composables/useProcInstTrace.test.ts > useProcInstTrace > 跳转设计器追踪态：携带 mode=trace、modelId、procInstId
+AssertionError: expected "spy" to be called with arguments: [ { name: 'designer', …(1) } ]
+
+Received: 
+
+  1st spy call:
+
+  Array [
+    Object {
+-     "name": "designer",
++     "name": "designer-v2",
+      "query": Object {
+        "mode": "trace",
+        "modelId": "2503",
+        "procInstId": "5032",
+      },
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/composables/useProcInstTrace.test.ts:38:18
+     36| 
+     37|     expect(push).toHaveBeenCalledTimes(1)
+     38|     expect(push).toHaveBeenCalledWith({
+       |                  ^
+     39|       name: 'designer',
+     40|       query: { mode: 'trace', modelId: '2503', procInstId: '5032' }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m75 passed[39m[22m[90m (76)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m727 passed[39m[22m[90m (728)[39m
+[2m   Start at [22m 17:50:44
+[2m   Duration [22m 690.48s[2m (transform 11.54s, setup 0ms, collect 127.28s, tests 18.59s, environment 372.07s, prepare 88.61s)[22m
+

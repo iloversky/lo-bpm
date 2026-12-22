@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.BpmIdentityMapper">
+
+    <resultMap id="configMap" type="com.cxt.entity.BpmIdentityConfig">
+        <id column="id" property="id"/>
+        <result column="system_code" property="systemCode"/>
+        <result column="base_url" property="baseUrl"/>
+        <result column="paths_json" property="pathsJson"/>
+        <result column="auth_type" property="authType"/>
+        <result column="auth_username" property="authUsername"/>
+        <result column="auth_secret" property="authSecret"/>
+        <result column="access_key" property="accessKey"/>
+        <result column="connect_timeout_ms" property="connectTimeoutMs"/>
+        <result column="read_timeout_ms" property="readTimeoutMs"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="cache_ttl_seconds" property="cacheTtlSeconds"/>
+        <result column="cache_max_size" property="cacheMaxSize"/>
+        <result column="negative_cache_seconds" property="negativeCacheSeconds"/>
+        <result column="failure_threshold" property="failureThreshold"/>
+        <result column="open_duration_seconds" property="openDurationSeconds"/>
+        <result column="empty_policy" property="emptyPolicy"/>
+        <result column="fallback_admin" property="fallbackAdmin"/>
+        <result column="enabled" property="enabled"/>
+        <result column="version" property="version"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectConfigBySystem" resultMap="configMap">
+        SELECT id, system_code, base_url, paths_json, auth_type, auth_username, auth_secret, access_key,
+               connect_timeout_ms, read_timeout_ms, retry_count, cache_ttl_seconds, cache_max_size,
+               negative_cache_seconds, failure_threshold, open_duration_seconds, empty_policy,
+               fallback_admin, enabled, version, created_by, created_at, updated_by, updated_at
+        FROM bpm_identity_config
+        WHERE system_code = #{systemCode}
+    </select>
+
+    <insert id="insertConfig" parameterType="com.cxt.entity.BpmIdentityConfig">
+        INSERT INTO bpm_identity_config (
+            id, system_code, base_url, paths_json, auth_type, auth_username, auth_secret, access_key,
+            connect_timeout_ms, read_timeout_ms, retry_count, cache_ttl_seconds, cache_max_size,
+            negative_cache_seconds, failure_threshold, open_duration_seconds, empty_policy,
+            fallback_admin, enabled, version, created_by, created_at, updated_by, updated_at
+        ) VALUES (
+            #{id}, #{systemCode}, #{baseUrl}, #{pathsJson}, #{authType}, #{authUsername}, #{authSecret}, #{accessKey},
+            #{connectTimeoutMs}, #{readTimeoutMs}, #{retryCount}, #{cacheTtlSeconds}, #{cacheMaxSize},
+            #{negativeCacheSeconds}, #{failureThreshold}, #{openDurationSeconds}, #{emptyPolicy},
+            #{fallbackAdmin}, #{enabled}, #{version}, #{createdBy}, #{createdAt}, #{updatedBy}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="updateConfig" parameterType="com.cxt.entity.BpmIdentityConfig">
+        UPDATE bpm_identity_config
+        SET base_url = #{baseUrl},
+            paths_json = #{pathsJson},
+            auth_type = #{authType},
+            auth_username = #{authUsername},
+            auth_secret = #{authSecret},
+            access_key = #{accessKey},
+            connect_timeout_ms = #{connectTimeoutMs},
+            read_timeout_ms = #{readTimeoutMs},
+            retry_count = #{retryCount},
+            cache_ttl_seconds = #{cacheTtlSeconds},
+            cache_max_size = #{cacheMaxSize},
+            negative_cache_seconds = #{negativeCacheSeconds},
+            failure_threshold = #{failureThreshold},
+            open_duration_seconds = #{openDurationSeconds},
+            empty_policy = #{emptyPolicy},
+            fallback_admin = #{fallbackAdmin},
+            enabled = #{enabled},
+            version = #{version},
+            updated_by = #{updatedBy},
+            updated_at = #{updatedAt}
+        WHERE id = #{id} AND version = #{version} - 1
+    </update>
+
+    <insert id="insertResolveLog" parameterType="com.cxt.entity.BpmIdentityResolveLog">
+        INSERT INTO bpm_identity_resolve_log (
+            id, system_code, expression, resolve_type, success, degraded, cache_hit,
+            result_count, duration_ms, empty_policy, error_message, created_at
+        ) VALUES (
+            #{id}, #{systemCode}, #{expression}, #{resolveType}, #{success}, #{degraded}, #{cacheHit},
+            #{resultCount}, #{durationMs}, #{emptyPolicy}, #{errorMessage}, #{createdAt}
+        )
+    </insert>
+</mapper>

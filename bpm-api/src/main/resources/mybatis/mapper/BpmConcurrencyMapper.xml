@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.BpmConcurrencyMapper">
+    <update id="updateClusterLock">
+        UPDATE bpm_cluster_lock
+        SET owner_id = #{ownerId}, lease_until = #{leaseUntil}, updated_at = #{now}
+        WHERE lock_key = #{lockKey}
+          AND (owner_id IS NULL OR lease_until IS NULL OR lease_until &lt; #{now})
+    </update>
+
+    <insert id="insertClusterLock">
+        INSERT INTO bpm_cluster_lock (lock_key, owner_id, lease_until, updated_at)
+        VALUES (#{lockKey}, #{ownerId}, #{leaseUntil}, #{now})
+    </insert>
+
+    <delete id="deleteClusterLock">
+        DELETE FROM bpm_cluster_lock WHERE lock_key = #{lockKey} AND owner_id = #{ownerId}
+    </delete>
+
+    <select id="selectIdempotency" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_idempotency_key
+        WHERE system_code = #{systemCode} AND idempotency_key = #{key}
+    </select>
+
+    <insert id="insertIdempotency">
+        INSERT INTO bpm_idempotency_key
+        (idempotency_key, system_code, request_hash, status, response_json, expires_at, created_at, updated_at)
+        VALUES
+        (#{idempotency_key}, #{system_code}, #{request_hash}, #{status}, #{response_json}, #{expires_at},
+         #{created_at}, #{updated_at})
+    </insert>
+
+    <update id="reclaimIdempotency">
+        UPDATE bpm_idempotency_key
+        SET status = 'PROCESSING', response_json = NULL, expires_at = #{expiresAt}, updated_at = #{now}
+        WHERE system_code = #{systemCode} AND idempotency_key = #{key} AND expires_at &lt; #{now}
+    </update>
+
+    <update id="completeIdempotency">
+        UPDATE bpm_idempotency_key
+        SET status = 'COMPLETED', response_json = #{responseJson}, expires_at = #{expiresAt}, updated_at = #{now}
+        WHERE system_code = #{systemCode} AND idempotency_key = #{key}
+    </update>
+
+    <delete id="deleteIdempotency">
+        DELETE FROM bpm_idempotency_key
+        WHERE system_code = #{systemCode} AND idempotency_key = #{key} AND status = 'PROCESSING'
+    </delete>
+
+    <select id="selectIdempotencyList" resultType="java.util.LinkedHashMap">
+        SELECT * FROM bpm_idempotency_key
+        <where>
+            <if test="systemCode != null and systemCode != ''">system_code = #{systemCode}</if>
+        </where>
+        ORDER BY updated_at DESC LIMIT #{limit}
+    </select>
+</mapper>

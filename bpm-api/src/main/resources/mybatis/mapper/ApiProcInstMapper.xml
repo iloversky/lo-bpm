@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.ApiProcInstMapper">
+
+    <!--
+      新增 /api/proc-insts 专用查询（T-24；去重修复）：
+      同一流程实例只返回一条记录。所有一对多信息（系统别、当前节点、提交人、模型）改为标量子查询，
+      不再直接 left join ACT_RU_TASK / ACT_HI_ACTINST / ACT_HI_VARINST / model_detail，
+      避免并行任务、多条历史活动、多模型明细导致实例行重复、分页 total 虚高。
+      SQL 使用标准语法（标量子查询 + LIMIT 1），兼容 MySQL 8 与 PostgreSQL。
+    -->
+    <select id="listProcInsts" resultType="ProcInstance">
+        select a.proc_inst_id_ as procInstId,
+               (select max(h.sysName)
+                  from ACT_RE_MODEL f2
+                  join model_detail g2 on f2.id_ = g2.modelid
+                  join act_system h on g2.systemid = h.id
+                 where f2.deployment_id_ = b.deployment_id_) as systemName,
+               b.name_ as procName,
+               a.start_user_id_ as startUser,
+               a.business_key_ as busKey,
+               (select e2.text_
+                  from ACT_HI_VARINST e2
+                 where e2.proc_inst_id_ = a.proc_inst_id_
+                   and e2.name_ = 'submitUser'
+                 order by e2.id_ desc
+                 limit 1) as submitUser,
+               a.start_time_ as startTime,
+               a.end_time_ as endTime,
+               (select f2.id_
+                  from ACT_RE_MODEL f2
+                 where f2.deployment_id_ = b.deployment_id_
+                 order by f2.id_ desc
+                 limit 1) as modelId,
+               (select f2.category_
+                  from ACT_RE_MODEL f2
+                 where f2.deployment_id_ = b.deployment_id_
+                 order by f2.id_ desc
+                 limit 1) as modelCategory,
+               COALESCE((select d2.act_name_
+                           from ACT_RU_TASK c2
+                           join ACT_HI_ACTINST d2 on d2.task_id_ = c2.id_
+                          where c2.proc_inst_id_ = a.proc_inst_id_
+                          order by d2.start_time_ desc
+                          limit 1), '已结束') as curNode,
+               case when a.end_time_ is null then '1' else '0' end as runStat
+        from ACT_HI_PROCINST a
+        left join ACT_RE_PROCDEF b on a.proc_def_id_ = b.id_
+        where exists (select 1 from ACT_HI_VARINST e
+                       where e.proc_inst_id_ = a.proc_inst_id_
+                         and e.name_ = 'submitUser')
+        <if test="systemId != null and systemId != '' ">
+            and exists (select 1
+                          from ACT_RE_MODEL f3
+                          join model_detail g3 on f3.id_ = g3.modelid
+                          join act_system h3 on g3.systemid = h3.id
+                         where f3.deployment_id_ = b.deployment_id_
+                           and h3.id = #{systemId})
+        </if>
+        <if test="procName != null and procName != '' ">
+            and b.name_ like concat('%', #{procName}, '%')
+        </if>
+        <if test="busKey != null and busKey != '' ">
+            and a.business_key_ like concat('%', #{busKey}, '%')
+        </if>
+        <if test="submitter != null and submitter != '' ">
+            and a.start_user_id_ like concat('%', #{submitter}, '%')
+        </if>
+        <if test='status == "1" '>
+            and a.end_time_ is null
+        </if>
+        <if test='status == "0" '>
+            and a.end_time_ is not null
+        </if>
+        order by a.start_time_ desc, a.proc_inst_id_ desc
+    </select>
+
+</mapper>

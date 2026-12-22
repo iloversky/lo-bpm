@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.ApiModelMapper">
+
+    <!--
+      新增 /api/models 专用查询，结构与存量 findAllModel 保持一致（保证数据口径一致），
+      但筛选条件全部使用 #{} 参数化，避免存量 SQL 的 ${} 字符串拼接注入风险。
+      resultType 使用别名 ModelVo（type-aliases-package 已包含 com.cxt.vo）。
+    -->
+    <select id="listModels" resultType="ModelVo">
+        select aa.instCount, aa.modelId, aa.systemName, aa.systemId, aa.modelName,
+               aa.creUserName, aa.creTime, aa.depStatus, aa.category,
+               bb.PROC_DEF_ID_ as instId, aa.defId2 as defId
+        from
+        (
+            select count(a.id_) as instCount, a.id_ as modelId,
+                   c.sysname as systemName, c.id as systemId,
+                   a.name_ as modelName, d.userName as creUserName,
+                   a.CREATE_TIME_ as creTime, b.depstatus as depStatus,
+                   a.CATEGORY_ as category,
+                   e.ID_ as defId, cc.PROC_DEF_ID_ as defId2
+            from ACT_RE_MODEL a
+            left join model_detail b on a.id_ = b.modelid
+            left join act_system c on b.systemid = c.id
+            left join sa_user d on b.creuserid = d.userName
+            left join ACT_RE_PROCDEF e on a.DEPLOYMENT_ID_ = e.DEPLOYMENT_ID_
+            left join
+            (
+                select * from ACT_HI_PROCINST f where f.END_TIME_ is null
+            ) cc on cc.PROC_DEF_ID_ = e.ID_
+            where b.datastatus = '1'
+              and c.datastatus = '1'
+              and d.datastatus = '1'
+            <if test="systemId != null and systemId != '' ">
+                and c.id = #{systemId}
+            </if>
+            <if test="modelName != null and modelName != '' ">
+                and a.name_ like concat('%', #{modelName}, '%')
+            </if>
+            <if test="deployStatus != null and deployStatus != '' ">
+                and b.depstatus = #{deployStatus}
+            </if>
+            group by a.ID_, c.sysname, c.id, a.name_, d.userName,
+                     a.CREATE_TIME_, b.depstatus, a.CATEGORY_, e.ID_, cc.PROC_DEF_ID_
+            order by a.CREATE_TIME_ desc
+        ) aa
+        left join
+        (
+            select g.PROC_DEF_ID_ from ACT_HI_PROCINST g group by g.PROC_DEF_ID_
+        ) bb on bb.PROC_DEF_ID_ = aa.defId
+    </select>
+
+</mapper>

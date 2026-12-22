@@ -1,0 +1,158 @@
+17:59:19.362 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- Detected a Windows x86_64 system
+17:59:19.397 [main] INFO io.zonky.test.db.postgres.embedded.DefaultPostgresBinaryResolver -- Detected distribution: 'Unknown'
+17:59:19.409 [main] INFO io.zonky.test.db.postgres.embedded.DefaultPostgresBinaryResolver -- System specific postgres binaries found: 'postgres-windows-x86_64.txz'
+17:59:19.796 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- Postgres binaries at C:\Users\ilove\AppData\Local\Temp\embedded-pg\PG-0d5b284448d674edaf29821e3b95fb0c
+17:59:21.016 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ????????????????????? "Lovin" ???С?
+17:59:21.019 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ????????????з??????????
+17:59:21.021 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+17:59:21.037 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ?????????????????? "Chinese (Simplified)_China.936" ???г??????
+17:59:21.039 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- initdb: ???????????? "Chinese (Simplified)_China.936" ???????????????????
+17:59:21.040 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ??????????????????? "simple"??
+17:59:21.041 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+17:59:21.041 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ??????????У????
+17:59:21.042 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+17:59:21.043 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ?????????????? C:/Users/ilove/AppData/Local/Temp/epg18161465217889455715 ????? ... ???
+17:59:21.094 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ??????????? ... ???
+17:59:21.099 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ?????????????????? ... windows
+17:59:21.557 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ??????????? "max_connections" ... 100
+17:59:22.039 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ??????????? "shared_buffers" ... 128MB
+17:59:22.049 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ????????????? ... Asia/Shanghai
+17:59:22.093 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ?????????????? ... ???
+17:59:26.413 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ??????????????? ... ???
+17:59:34.464 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ?????????????????? ... ???
+17:59:36.609 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ?????????????????? ... ???
+17:59:36.611 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+17:59:36.612 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ???????????????????????????????????????:
+17:59:36.615 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+17:59:36.615 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres --     ^"C^:^\Users^\ilove^\AppData^\Local^\Temp^\embedded^-pg^\PG^-0d5b284448d674edaf29821e3b95fb0c^\bin^\pg^_ctl^" -D ^"C^:^\Users^\ilove^\AppData^\Local^\Temp^\epg18161465217889455715^" -l ?????? start
+17:59:36.617 [initdb:pid(29916)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+17:59:36.637 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2cec13f8-2b55-4395-aa3c-e62c35c819fd initdb completed in 00:00:16.818
+17:59:36.976 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2cec13f8-2b55-4395-aa3c-e62c35c819fd postmaster started as Process[pid=21604, exitValue="not exited"] on port 55432.  Waiting up to PT10S for server startup to finish.
+17:59:38.329 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ????????????????....2026-12-21 17:59:38.329 CST [36052] ???:  ???????? PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+17:59:38.865 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- .2026-12-21 17:59:38.865 CST [36052] ???:  ??????? IPv6 ??? "::1", ??? 55432
+17:59:38.869 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 17:59:38.866 CST [36052] ???:  ??????? IPv4 ??? "127.0.0.1", ??? 55432
+17:59:39.384 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 17:59:39.383 CST [19636] ???:  ?????????ι?????? 2026-12-21 17:59:34 CST
+17:59:39.676 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- .2026-12-21 17:59:39.676 CST [26364] ????????:  ???????????????
+17:59:39.715 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 17:59:39.715 CST [36052] ???:  ?????????????????????
+17:59:39.807 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres --  ???
+17:59:39.808 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ????????????
+17:59:40.446 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2cec13f8-2b55-4395-aa3c-e62c35c819fd postmaster startup finished in 00:00:03.777
+PG_READY url=jdbc:postgresql://localhost:55432/postgres?user=postgres
+18:04:08.099 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:04:08.098 CST [31484] 错误:  关系 "act_system" 不存在 第 48 个字符处
+18:04:08.102 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:04:08.098 CST [31484] 语句:  select a.id, a.sysName, a.sysCode
+18:04:08.102 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        from act_system a
+18:04:08.103 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        order by a.id
+18:04:21.663 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:04:21.663 CST [31484] 错误:  关系 "act_system" 不存在 第 48 个字符处
+18:04:21.666 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:04:21.663 CST [31484] 语句:  select a.id, a.sysName, a.sysCode
+18:04:21.667 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        from act_system a
+18:04:21.668 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        order by a.id
+18:04:22.018 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:04:22.018 CST [31484] 错误:  关系 "act_system" 不存在 第 48 个字符处
+18:04:22.020 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:04:22.018 CST [31484] 语句:  select a.id, a.sysName, a.sysCode
+18:04:22.021 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        from act_system a
+18:04:22.022 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        order by a.id
+18:04:39.194 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:04:39.193 CST [35892] ???:  ?????: time
+18:05:07.282 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:05:07.281 CST [35892] ???:  ???????: д?? 259 ??????????1.6%??; ??? 0 ?? WAL ???, ??? 0 ??, ???? 0 ??; write=28.066 s, sync=0.001 s, total=28.094 s; sync files=0, longest=0.000 s, average=0.000 s; distance=1821 kB, estimate=1821 kB; lsn=0/176BE68, redo lsn=0/174DBC0
+18:05:54.795 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:05:54.794 CST [31484] 错误:  列 "systemid" 的类型为 integer，但表达式的类型为 character varying 第 118 个字符处
+18:05:54.799 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:05:54.794 CST [31484] 提示:  你需要重写表达式或对其进行类型转换。
+18:05:54.801 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:05:54.794 CST [31484] 语句:  insert into model_detail (id ,modelid,creuserid,moduserid,systemid,depstatus,datastatus)
+18:05:54.802 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        values ($1,$2,$3,$4,$5,$6,$7)
+18:06:05.647 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:05.646 CST [31484] 错误:  列 "systemid" 的类型为 integer，但表达式的类型为 character varying 第 118 个字符处
+18:06:05.648 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:05.646 CST [31484] 提示:  你需要重写表达式或对其进行类型转换。
+18:06:05.649 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:05.646 CST [31484] 语句:  insert into model_detail (id ,modelid,creuserid,moduserid,systemid,depstatus,datastatus)
+18:06:05.650 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        values ($1,$2,$3,$4,$5,$6,$7)
+18:06:29.490 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:29.489 CST [31484] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:06:29.491 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:06:29.511 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:29.510 CST [5436] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:06:29.511 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:06:29.526 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:29.526 CST [27856] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:06:29.527 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:06:29.528 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:29.528 CST [33484] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:06:29.529 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:06:29.534 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:29.535 CST [31544] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:06:29.535 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:06:29.536 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:29.537 CST [36528] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:06:29.536 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:06:29.538 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:29.538 CST [36812] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:06:29.538 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:06:29.539 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:29.539 CST [18192] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:06:29.539 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:06:29.540 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:29.539 CST [31364] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:06:29.540 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:06:29.541 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:06:29.539 CST [22576] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:06:29.541 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:08:20.932 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:20.933 CST [33104] 错误:  关系 "model_detail" 的列 "id" 中的 NULL 值违反非空约束
+18:08:20.938 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:20.933 CST [33104] 详情:  出错的行包含 (null, 2501, ADMIN, ADMIN, 1, 0, 1)。
+18:08:20.939 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:20.933 CST [33104] 语句:  insert into model_detail (id ,modelid,creuserid,moduserid,systemid,depstatus,datastatus)
+18:08:20.940 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        values ($1,$2,$3,$4,CAST($5 AS DECIMAL(10,0)),$6,$7)
+18:08:32.957 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:32.957 CST [33104] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:08:32.958 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:08:32.982 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:32.983 CST [8628] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:08:32.983 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:08:33.017 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:33.018 CST [33604] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:08:33.019 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:08:33.020 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:33.018 CST [36612] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:08:33.021 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:08:33.033 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:33.033 CST [7972] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:08:33.033 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:08:33.034 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:33.034 CST [24968] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:08:33.035 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:08:33.037 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:33.037 CST [2480] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:08:33.037 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:08:33.037 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:33.037 CST [26916] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:08:33.038 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:08:33.038 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:33.038 CST [20056] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:08:33.039 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:08:33.040 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:08:33.038 CST [20912] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:08:33.041 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:09:39.291 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:09:39.291 CST [35892] ???:  ?????: time
+18:09:48.269 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:09:48.269 CST [35892] ???:  ???????: д?? 83 ??????????0.5%??; ??? 0 ?? WAL ???, ??? 0 ??, ???? 0 ??; write=8.950 s, sync=0.001 s, total=8.978 s; sync files=0, longest=0.000 s, average=0.000 s; distance=364 kB, estimate=1676 kB; lsn=0/17A8D58, redo lsn=0/17A8CC8
+18:10:19.670 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:19.670 CST [12292] 错误:  关系 "act_re_model" 的列 "m" 不存在 第 35 个字符处
+18:10:19.671 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:19.670 CST [12292] 提示:  SET 的目标列不能用关系名限定。
+18:10:19.673 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:19.670 CST [12292] 语句:  update ACT_RE_MODEL m
+18:10:19.673 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        set m.DEPLOYMENT_ID_ = $1
+18:10:19.674 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	        where m.ID_ = $2
+18:10:49.803 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:49.803 CST [12292] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:10:49.804 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:10:49.823 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:49.823 CST [36848] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:10:49.824 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:10:49.833 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:49.834 CST [24804] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:10:49.834 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:10:49.842 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:49.842 CST [31504] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:10:49.843 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:10:49.852 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:49.851 CST [29468] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:10:49.853 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:10:49.854 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:49.852 CST [34832] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:10:49.855 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:10:49.856 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:49.852 CST [3596] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:10:49.857 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:10:49.858 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:49.854 CST [34048] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:10:49.859 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:10:49.860 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:49.856 CST [7364] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:10:49.861 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:10:49.862 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:10:49.856 CST [15044] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:10:49.863 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:12:44.406 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:44.407 CST [34864] 错误:  关系 "act_cu_notifier_proc" 不存在 第 17 个字符处
+18:12:44.409 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:44.407 CST [34864] 语句:  SELECT a.* FROM ACT_CU_NOTIFIER_PROC a
+18:12:44.409 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	            LEFT JOIN ACT_RE_PROCDEF b ON a.PROC_DEF_ID=b.KEY_
+18:12:44.411 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	            RIGHT JOIN (SELECT * FROM ACT_HI_PROCINST WHERE PROC_INST_ID_=$1) c ON b.ID_=c.PROC_DEF_ID_
+18:12:44.411 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	            where a.DISABLED='N'
+18:12:57.490 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:57.490 CST [34864] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:12:57.491 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:12:57.501 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:57.501 CST [10900] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:12:57.502 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:12:57.516 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:57.516 CST [33168] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:12:57.517 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:12:57.524 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:57.525 CST [29408] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:12:57.526 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:12:57.529 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:57.528 CST [35560] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:12:57.529 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:12:57.530 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:57.530 CST [6552] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:12:57.531 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:12:57.531 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:57.531 CST [33856] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:12:57.532 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:12:57.533 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:57.532 CST [23612] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:12:57.533 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:12:57.534 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:57.533 CST [32288] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:12:57.534 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	
+18:12:57.535 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 18:12:57.533 CST [2856] 日志:  无法从客户端接收数据: An existing connection was forcibly closed by the remote host.
+18:12:57.535 [postgres:pid(21604)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 	

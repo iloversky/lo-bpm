@@ -1,0 +1,73 @@
+PG statements=12
+12:54:31.110 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- Detected a Windows x86_64 system
+12:54:31.128 [main] INFO io.zonky.test.db.postgres.embedded.DefaultPostgresBinaryResolver -- Detected distribution: 'Unknown'
+12:54:31.136 [main] INFO io.zonky.test.db.postgres.embedded.DefaultPostgresBinaryResolver -- System specific postgres binaries found: 'postgres-windows-x86_64.txz'
+12:54:31.472 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- Postgres binaries at C:\Users\ilove\AppData\Local\Temp\embedded-pg\PG-0d5b284448d674edaf29821e3b95fb0c
+12:54:32.265 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- �����ݿ�ϵͳ���ļ������û� "Lovin" ���С�
+12:54:32.266 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ���û�Ҳ����ӵ�з��������̡�
+12:54:32.266 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+12:54:32.276 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ���ݿ⼯�ؽ����������� "Chinese (Simplified)_China.936" ���г�ʼ����
+12:54:32.277 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- initdb: �޷�Ϊ�������� "Chinese (Simplified)_China.936" �ҵ����ʵ��ı���������
+12:54:32.277 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- Ĭ�ϵ��ı��������ý���Ϊ "simple"��
+12:54:32.277 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+12:54:32.277 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- �ѽ�������ҳУ��͡�
+12:54:32.277 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+12:54:32.278 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- �����޸��Ѵ���Ŀ¼ C:/Users/ilove/AppData/Local/Temp/epg11888644321131871300 ��Ȩ�� ... �ɹ�
+12:54:32.323 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ���ڴ�����Ŀ¼ ... �ɹ�
+12:54:32.328 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ����ѡ��̬�����ڴ�ʵ�� ... windows
+12:54:32.693 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ����ѡ��Ĭ�ϵ� "max_connections" ... 100
+12:54:33.086 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ����ѡ��Ĭ�ϵ� "shared_buffers" ... 128MB
+12:54:33.092 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ����ѡ��Ĭ��ʱ�� ... Asia/Shanghai
+12:54:33.126 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ���ڴ��������ļ� ... �ɹ�
+12:54:36.918 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- �������������ű� ... �ɹ�
+12:54:44.694 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ����ִ��������ĳ�ʼ�� ... �ɹ�
+12:54:45.898 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ���ڽ�����ͬ�������� ... �ɹ�
+12:54:45.899 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+12:54:45.900 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- �ɹ��������ڿ���������������������ݿ������:
+12:54:45.900 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+12:54:45.900 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres --     ^"C^:^\Users^\ilove^\AppData^\Local^\Temp^\embedded^-pg^\PG^-0d5b284448d674edaf29821e3b95fb0c^\bin^\pg^_ctl^" -D ^"C^:^\Users^\ilove^\AppData^\Local^\Temp^\epg11888644321131871300^" -l ��־�ļ� start
+12:54:45.900 [initdb:pid(2172)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 
+12:54:45.924 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 1b63cf87-3b81-455e-973c-a9ed727721b3 initdb completed in 00:00:14.439
+12:54:46.135 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 1b63cf87-3b81-455e-973c-a9ed727721b3 postmaster started as Process[pid=15732, exitValue="not exited"] on port 54615.  Waiting up to PT10S for server startup to finish.
+12:54:47.350 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ���ڵȴ�����������....2026-12-21 12:54:47.350 CST [30844] ��־:  �������� PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+12:54:47.856 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- .2026-12-21 12:54:47.856 CST [30844] ��־:  ���ڼ��� IPv6 ��ַ "::1", �˿� 54615
+12:54:47.857 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:47.857 CST [30844] ��־:  ���ڼ��� IPv4 ��ַ "127.0.0.1", �˿� 54615
+12:54:48.516 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:48.516 CST [11964] ��־:  ���ݿ�ϵͳ�ϴιر�ʱ��Ϊ 2026-12-21 12:54:44 CST
+12:54:48.889 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- .2026-12-21 12:54:48.890 CST [6000] ��������:  ���ݿ�ϵͳ��������
+12:54:48.957 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:48.957 CST [30844] ��־:  ���ݿ�ϵͳ��׼���ý�������
+12:54:49.030 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres --  ���
+12:54:49.031 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ������������
+12:54:49.915 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 1b63cf87-3b81-455e-973c-a9ed727721b3 postmaster startup finished in 00:00:03.975
+DDL round 1 OK
+DDL round 2 OK
+TABLE=bpm_api_audit_log
+TABLE=bpm_api_token
+TABLE=bpm_system
+INDEX=bpm_system_pkey
+INDEX=uk_bpm_system_code
+INDEX=uk_bpm_system_app_key
+INDEX=idx_bpm_system_status
+INDEX=bpm_api_token_pkey
+INDEX=uk_bpm_api_token_hash
+INDEX=idx_bpm_api_token_system
+INDEX=idx_bpm_api_token_prefix
+INDEX=bpm_api_audit_log_pkey
+INDEX=idx_bpm_audit_system_time
+INDEX=idx_bpm_audit_action_time
+INDEX=idx_bpm_audit_token
+JOIN_ROW=PG_SYS|STATIC|API_ACCESS
+12:54:50.769 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:50.769 CST [5948] 错误:  重复键值违反唯一约束 "uk_bpm_system_code"
+12:54:50.770 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:50.769 CST [5948] 详情:  键 (system_code)=(PG_SYS) 已存在。
+12:54:50.770 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:50.769 CST [5948] 语句:  INSERT INTO bpm_system (id, system_code, system_name, process_category, app_key, app_secret_hash) VALUES ('pg-sys-2','PG_SYS','dup','PG_SYS','AKDUP','h')
+UNIQUE_CONSTRAINT_OK=错误: 重复键值违反唯一约束 "uk_bpm_system_code"
+PG_DDL_ALL_PASS
+12:54:51.007 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:51.007 CST [30844] ��־:  �յ����ٹر�����
+12:54:51.009 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:51.009 CST [30844] ��־:  ������ֹ���л����
+12:54:51.029 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:51.029 CST [30844] ��־:  ��̨�������� "logical replication launcher"��PID 9348�����˳����˳���Ϊ 1
+12:54:51.038 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:51.038 CST [29748] ��־:  ���ڹر�
+12:54:51.040 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:51.040 CST [29748] ��־:  ���㿪ʼ: shutdown immediate
+12:54:51.141 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:51.141 CST [29748] ��־:  �������: д�� 84 ����������0.5%��; ��� 0 �� WAL �ļ�, ɾ�� 0 ��, ���� 0 ��; write=0.080 s, sync=0.001 s, total=0.103 s; sync files=0, longest=0.000 s, average=0.000 s; distance=296 kB, estimate=296 kB; lsn=0/15D0750, redo lsn=0/15D0750
+12:54:51.185 [postgres:pid(15732)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 2026-12-21 12:54:51.185 CST [30844] ��־:  ���ݿ�ϵͳ�ѹر�
+12:54:51.232 [pg_ctl:pid(8528)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ���ڵȴ��������ر�.... ���
+12:54:51.232 [pg_ctl:pid(8528)] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- ��������ֹͣ
+12:54:51.247 [main] INFO io.zonky.test.db.postgres.embedded.EmbeddedPostgres -- 1b63cf87-3b81-455e-973c-a9ed727721b3 shut down postmaster in 00:00:00.443

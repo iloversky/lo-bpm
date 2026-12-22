@@ -1,0 +1,20 @@
+# 开发环境（默认 profile）：本地联调，凭证为占位示例值，需按本地实际注入或命令行覆盖
+# 激活：spring.profiles.active=dev（不指定时也可通过启动脚本默认注入）
+spring:
+  datasource:
+    url: ${DEV_DB_URL:jdbc:mysql://localhost:3306/flowable7?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true}
+    username: ${DEV_DB_USERNAME:activiti}
+    password: ${DEV_DB_PASSWORD:change-me}
+  mail:
+    host: ${DEV_MAIL_HOST:localhost}
+    username: ${DEV_MAIL_USERNAME:change-me}
+    password: ${DEV_MAIL_PASSWORD:change-me}
+  flowable:
+    database-schema-update: true
+
+oa:
+  mock: true
+
+logging:
+  level:
+    com.cxt: debug

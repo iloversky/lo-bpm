@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.ApiReadRecordMapper">
+
+    <!--
+      知会阅读记录（U-15b）：
+      - receiver 统一 upper() 比对，兼容登录名大小写不一致的历史数据；
+      - 只做等值 / like 与 in，日期全部由 Java 传入，不用 date_format、IFNULL、反引号；
+      - 分页交给 PageHelper(DB_DIALECT)，MySQL 8 与 PostgreSQL 通用。
+    -->
+
+    <select id="listTodo" resultType="ReadRecordVo">
+        select r.id           as id,
+               r.title        as title,
+               r.cc_type      as ccType,
+               r.cc_value     as ccValue,
+               r.proc_inst_id as procInstId,
+               r.task_id      as taskId,
+               r.node_id      as nodeId,
+               r.node_name    as nodeName,
+               r.bus_key      as busKey,
+               r.sender       as sender,
+               r.receiver     as receiver,
+               r.read_flag    as readFlag,
+               r.create_time  as createTime,
+               r.read_time    as readTime
+        from act_cu_read_record r
+        where r.read_flag = 'N'
+          and upper(r.receiver) = upper(#{loginUser})
+        <if test="busKey != null and busKey != '' ">
+            and r.bus_key like concat('%', #{busKey}, '%')
+        </if>
+        <if test="ccType != null and ccType != '' ">
+            and r.cc_type = #{ccType}
+        </if>
+        order by r.create_time desc
+    </select>
+
+    <select id="listDone" resultType="ReadRecordVo">
+        select r.id           as id,
+               r.title        as title,
+               r.cc_type      as ccType,
+               r.cc_value     as ccValue,
+               r.proc_inst_id as procInstId,
+               r.task_id      as taskId,
+               r.node_id      as nodeId,
+               r.node_name    as nodeName,
+               r.bus_key      as busKey,
+               r.sender       as sender,
+               r.receiver     as receiver,
+               r.read_flag    as readFlag,
+               r.create_time  as createTime,
+               r.read_time    as readTime
+        from act_cu_read_record r
+        where r.read_flag = 'Y'
+          and upper(r.receiver) = upper(#{loginUser})
+        <if test="busKey != null and busKey != '' ">
+            and r.bus_key like concat('%', #{busKey}, '%')
+        </if>
+        <if test="ccType != null and ccType != '' ">
+            and r.cc_type = #{ccType}
+        </if>
+        order by r.read_time desc, r.create_time desc
+    </select>
+
+    <select id="countTodo" resultType="java.lang.Long">
+        select count(*) from act_cu_read_record r
+        where r.read_flag = 'N'
+          and upper(r.receiver) = upper(#{loginUser})
+    </select>
+
+    <select id="countByUniqueKey" resultType="java.lang.Integer">
+        select count(*) from act_cu_read_record r
+        where r.proc_inst_id = #{procInstId}
+          and r.node_id = #{nodeId}
+          and upper(r.receiver) = upper(#{receiver})
+    </select>
+
+    <insert id="insertReadRecord" parameterType="ReadRecord">
+        insert into act_cu_read_record
+            (id, title, cc_type, cc_value, proc_inst_id, task_id, node_id, node_name,
+             bus_key, sender, receiver, read_flag, create_time, read_time)
+        values
+            (#{id}, #{title}, #{ccType}, #{ccValue}, #{procInstId}, #{taskId}, #{nodeId}, #{nodeName},
+             #{busKey}, #{sender}, #{receiver}, #{readFlag}, #{createTime}, #{readTime})
+    </insert>
+
+    <update id="markRead">
+        update act_cu_read_record
+           set read_flag = 'Y',
+               read_time = #{readTime}
+         where read_flag = 'N'
+           and upper(receiver) = upper(#{loginUser})
+           and id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

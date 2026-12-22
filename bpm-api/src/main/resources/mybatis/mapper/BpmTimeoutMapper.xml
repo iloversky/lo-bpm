@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.BpmTimeoutMapper">
+
+    <sql id="CalendarColumns">
+        id, calendar_code, scope, name, version, workdays, morning_start, morning_end,
+        afternoon_start, afternoon_end, holidays_json, extra_workdays_json, status, created_by, created_at
+    </sql>
+
+    <select id="selectActiveCalendar" resultType="com.cxt.entity.BpmWorkCalendar">
+        SELECT <include refid="CalendarColumns"/>
+        FROM bpm_work_calendar
+        WHERE calendar_code = #{calendarCode} AND scope = #{scope} AND status = 'ACTIVE'
+        ORDER BY version DESC LIMIT 1
+    </select>
+
+    <select id="selectMaxVersion" resultType="java.lang.Integer">
+        SELECT MAX(version) FROM bpm_work_calendar
+        WHERE calendar_code = #{calendarCode} AND scope = #{scope}
+    </select>
+
+    <update id="archiveCalendars">
+        UPDATE bpm_work_calendar SET status = 'ARCHIVED'
+        WHERE calendar_code = #{calendarCode} AND scope = #{scope} AND status = 'ACTIVE'
+    </update>
+
+    <insert id="insertCalendar" parameterType="com.cxt.entity.BpmWorkCalendar">
+        INSERT INTO bpm_work_calendar
+        (id, calendar_code, scope, name, version, workdays, morning_start, morning_end,
+         afternoon_start, afternoon_end, holidays_json, extra_workdays_json, status, created_by, created_at)
+        VALUES
+        (#{id}, #{calendarCode}, #{scope}, #{name}, #{version}, #{workdays}, #{morningStart}, #{morningEnd},
+         #{afternoonStart}, #{afternoonEnd}, #{holidaysJson}, #{extraWorkdaysJson}, #{status}, #{createdBy}, #{createdAt})
+    </insert>
+
+    <sql id="TimeoutColumns">
+        id, system_code, task_id, proc_inst_id, node_id, node_name, assignee,
+        calendar_id, calendar_code, calendar_version, calendar_snapshot,
+        start_at, timeout_at, next_action_at, status,
+        remind_enabled, remind_max_count, remind_interval_minutes, remind_count, last_remind_at,
+        escalate_enabled, escalation_done, escalation_expression, auto_pass_enabled,
+        version, created_at, updated_at
+    </sql>
+
+    <select id="selectTimeoutByTaskId" resultType="com.cxt.entity.BpmTaskTimeout">
+        SELECT <include refid="TimeoutColumns"/> FROM bpm_task_timeout WHERE task_id = #{taskId}
+    </select>
+
+    <insert id="insertTimeout" parameterType="com.cxt.entity.BpmTaskTimeout">
+        INSERT INTO bpm_task_timeout
+        (id, system_code, task_id, proc_inst_id, node_id, node_name, assignee,
+         calendar_id, calendar_code, calendar_version, calendar_snapshot,
+         start_at, timeout_at, next_action_at, status,
+         remind_enabled, remind_max_count, remind_interval_minutes, remind_count, last_remind_at,
+         escalate_enabled, escalation_done, escalation_expression, auto_pass_enabled,
+         version, created_at, updated_at)
+        VALUES
+        (#{id}, #{systemCode}, #{taskId}, #{procInstId}, #{nodeId}, #{nodeName}, #{assignee},
+         #{calendarId}, #{calendarCode}, #{calendarVersion}, #{calendarSnapshot},
+         #{startAt}, #{timeoutAt}, #{nextActionAt}, #{status},
+         #{remindEnabled}, #{remindMaxCount}, #{remindIntervalMinutes}, #{remindCount}, #{lastRemindAt},
+         #{escalateEnabled}, #{escalationDone}, #{escalationExpression}, #{autoPassEnabled},
+         #{version}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateTimeout" parameterType="com.cxt.entity.BpmTaskTimeout">
+        UPDATE bpm_task_timeout
+        SET status = #{status},
+            timeout_at = #{timeoutAt},
+            next_action_at = #{nextActionAt},
+            remind_count = #{remindCount},
+            last_remind_at = #{lastRemindAt},
+            escalation_done = #{escalationDone},
+            version = version + 1,
+            updated_at = #{updatedAt}
+        WHERE id = #{id} AND version = #{version}
+    </update>
+
+    <update id="completeTimeout">
+        UPDATE bpm_task_timeout
+        SET status = 'COMPLETED', version = version + 1, updated_at = #{now}
+        WHERE task_id = #{taskId} AND status = 'ACTIVE'
+    </update>
+
+    <select id="selectDueTimeouts" resultType="com.cxt.entity.BpmTaskTimeout">
+        SELECT <include refid="TimeoutColumns"/>
+        FROM bpm_task_timeout
+        WHERE status = 'ACTIVE'
+          AND timeout_at &lt;= #{now}
+          AND (next_action_at IS NULL OR next_action_at &lt;= #{now})
+        ORDER BY timeout_at ASC
+        LIMIT #{limit}
+    </select>
+
+    <insert id="insertTimeoutEvent" parameterType="com.cxt.entity.BpmTimeoutEvent">
+        INSERT INTO bpm_timeout_event
+        (id, system_code, task_id, event_type, event_round, target_user, message, idempotency_key, created_at)
+        VALUES
+        (#{id}, #{systemCode}, #{taskId}, #{eventType}, #{eventRound}, #{targetUser}, #{message}, #{idempotencyKey}, #{createdAt})
+    </insert>
+
+    <select id="selectEventsByTask" resultType="com.cxt.entity.BpmTimeoutEvent">
+        SELECT id, system_code, task_id, event_type, event_round, target_user, message, idempotency_key, created_at
+        FROM bpm_timeout_event WHERE task_id = #{taskId} ORDER BY created_at ASC
+    </select>
+
+    <select id="selectLease" resultType="com.cxt.entity.BpmSchedulerLease">
+        SELECT lock_key, owner_id, lease_until, updated_at FROM bpm_scheduler_lease WHERE lock_key = #{lockKey}
+    </select>
+
+    <update id="updateLease" parameterType="com.cxt.entity.BpmSchedulerLease">
+        UPDATE bpm_scheduler_lease
+        SET owner_id = #{ownerId}, lease_until = #{leaseUntil}, updated_at = #{updatedAt}
+        WHERE lock_key = #{lockKey}
+          AND (owner_id IS NULL OR lease_until IS NULL OR lease_until &lt; #{updatedAt})
+    </update>
+
+    <insert id="insertLease" parameterType="com.cxt.entity.BpmSchedulerLease">
+        INSERT INTO bpm_scheduler_lease (lock_key, owner_id, lease_until, updated_at)
+        VALUES (#{lockKey}, #{ownerId}, #{leaseUntil}, #{updatedAt})
+    </insert>
+
+    <update id="releaseLease">
+        UPDATE bpm_scheduler_lease
+        SET owner_id = NULL, lease_until = NULL, updated_at = #{now}
+        WHERE lock_key = #{lockKey} AND owner_id = #{ownerId}
+    </update>
+</mapper>

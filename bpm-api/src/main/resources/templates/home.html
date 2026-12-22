@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" style="height: 100%">
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <meta charset="utf-8"/>
+    <title>workflow</title>
+
+    <!--<meta name="description" content="" />-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />-->
+
+    <!-- bootstrap & fontawesome -->
+    <link rel="stylesheet" href="../static/css/bootstrap.css"/>
+    <link rel="stylesheet" href="../static/css/font-awesome.min.css"/>
+    <link rel="stylesheet" href="../static/css/fonts.googleapis.com.css"/>
+    <link rel="stylesheet" href="../static/css/ace.min.css" class="ace-main-stylesheet" id="main-ace-style"/>
+    <link rel="stylesheet" href="../static/css/ace-skins.min.css"/>
+    <link rel="stylesheet" href="../static/css/ace-rtl.min.css"/>
+    <!-- ace settings handler -->
+
+    <style>
+        html {
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+
+    </style>
+
+    <![endif]-->
+</head>
+
+<body class="no-skin" style="height:100%;padding:0;margin:0;">
+<div id="navbar" class="navbar navbar-default ace-save-state" style="height:5%">
+    <div class="navbar-container ace-save-state" id="navbar-container">
+        <button type="button" class="navbar-toggle menu-toggler pull-left" id="menu-toggler" data-target="#sidebar">
+            <span class="sr-only">Toggle sidebar</span>
+
+            <span class="icon-bar"></span>
+
+            <span class="icon-bar"></span>
+
+            <span class="icon-bar"></span>
+        </button>
+
+        <div class="navbar-header pull-left">
+            <div class="navbar-brand">
+                <small>
+                    <i class="fa fa-leaf"></i>
+                    BPM Work Flow
+                </small>
+            </div>
+            <!--<div class="navbar-brand" style="font-size: small">-->
+            <!--操作员： BPM-->
+            <!--</div>-->
+
+        </div>
+
+        <div class="navbar-buttons navbar-header pull-right">
+            <ul class="nav ace-nav">
+                <li class="light-blue">
+                    <a href="#" class="dropdown-toggle">
+                        <i class="fa fa-user-circle" style="font-size: large"></i>
+                        &nbsp;
+                        <span class="user-info">
+                            <small>欢迎使用<br>BPM 流程平台</small>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div><!-- /.navbar-container -->
+</div>
+
+<div class="main-container ace-save-state" id="main-container" style="height:94%">
+    <!--<script type="text/javascript">-->
+    <!--try{ace.settings.loadState('main-container')}catch(e){}-->
+    <!--</script>-->
+
+    <div id="sidebar" class="sidebar responsive ace-save-state">
+        <!--<script type="text/javascript">-->
+        <!--try{ace.settings.loadState('sidebar')}catch(e){}-->
+        <!--</script>-->
+
+        <div class="sidebar-shortcuts" id="sidebar-shortcuts">
+            <div class="sidebar-shortcuts-large" id="sidebar-shortcuts-large">
+                <!--<button class="btn btn-success">-->
+                <!--<i class="ace-icon fa fa-signal"></i>-->
+                <!--</button>-->
+
+                <!--<button class="btn btn-info" style="width:25%">
+                    <i class="ace-icon fa fa-pencil"></i>
+                </button>
+                <button class="btn btn-warning" style="width:25%">
+                    <i class="ace-icon fa fa-user"></i>
+                </button>-->
+
+                <button class="btn btn-danger" style="width:25%" onclick="logOut()">
+                    <i class="ace-icon fa fa-power-off"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-shortcuts-mini" id="sidebar-shortcuts-mini">
+                <!--<span class="btn btn-success"></span>-->
+
+                <span class="btn btn-info"></span>
+
+                <span class="btn btn-warning"></span>
+
+                <span class="btn btn-danger"></span>
+            </div>
+        </div>
+
+        <ul class="nav nav-list">
+            <li class="" onclick="changeSrc('ProcDefManage')">
+                <a href="javascript:return false;">
+                    <i class="menu-icon fa fa fa-share-alt"></i>
+                    <span class="menu-text"> 流程定义管理 </span>
+                </a>
+
+                <b class="arrow"></b>
+            </li>
+
+            <li class="" onclick="changeSrc('ProcControl')">
+                <a href="javascript:return false;" class="dropdown-toggle">
+                    <i class="menu-icon fa fa-tasks"></i>
+                    <span class="menu-text">
+						流程实例管理
+                    </span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-toggle sidebar-collapse" id="sidebar-collapse">
+            <i id="sidebar-toggle-icon" class="ace-icon fa fa-angle-double-left ace-save-state"
+               data-icon1="ace-icon fa fa-angle-double-left" data-icon2="ace-icon fa fa-angle-double-right"></i>
+        </div>
+    </div>
+
+    <div class="main-content " style="height:100%">
+        <div class="main-content-inner" style="height:98%">
+            <div class="breadcrumbs ace-save-state" id="breadcrumbs" style="height:5%">
+                <ul class="breadcrumb">
+                    <li>
+                        <i class="ace-icon fa fa-home home-icon"></i>
+                        <a href="#" onclick="changeSrc('welcome')">首页</a>
+                    </li>
+                    <!--<li>-->
+                    <!--<a href="#">Other Pages</a>-->
+                    <!--</li>-->
+                    <li style="display: none;" id="procDefBread">流程定义管理</li>
+                    <li style="display: none;" id="procInstBread">流程实例管理</li>
+                </ul>
+
+                <!--<div class="nav-search" id="nav-search">-->
+                <!--<form class="form-search">-->
+                <!--<span class="input-icon">-->
+                <!--<input type="text" placeholder="搜索 ..." class="nav-search-input" id="nav-search-input" autocomplete="off" />-->
+                <!--<i class="ace-icon fa fa-search nav-search-icon"></i>-->
+                <!--</span>-->
+                <!--</form>-->
+                <!--</div>-->
+            </div>
+            <div class="page-content" style="height:95%">
+                <div class="panel panel-default panel-body" style="margin-top:5px;margin-bottom:0;height:100%">
+                    <iframe id="frame" width="100%" height="100%" src="welcome"
+                            frameborder="no" border="0"></iframe>
+                    <input type="hidden" id="aimPage" th:value="${aimPage}"/>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/ace-extra.min.js"></script>
+<script src="../static/js/jquery-3.4.1.min.js"></script>
+<script src="../static/js/bootstrap.min.js"></script>
+<script src="../static/js/ace-elements.min.js"></script>
+<script src="../static/js/ace.min.js"></script>
+<script src="../static/layer/layer.js"></script>
+
+<script>
+    if ('ontouchstart' in document.documentElement) document.write("<script src='assets/js/jquery.mobile.custom.min.js'>" + "<" + "/script>");
+
+    $(document).ready(function () {
+        //进入流程管理页面
+        if ($("#aimPage").val() == "1") {
+            $('#procDefBread').css('display', 'inline');
+            $('#procInstBread').css('display', 'none');
+            $("#frame").attr("src", "/procOperate/findAllModel");
+        }
+    });
+
+    changeSrc = function (MenuName) {
+        if (MenuName == 'ProcDefManage') {
+
+            $('#procDefBread').css('display', 'inline');
+            $('#procInstBread').css('display', 'none');
+            $('#frame').attr('src', '/procOperate/findAllModel');
+        }
+        if (MenuName == 'ProcControl') {
+            $('#procDefBread').css('display', 'none');
+            $('#procInstBread').css('display', 'inline');
+            $('#frame').attr('src', '/procOperate/findAllProcInst');
+        }
+        if (MenuName == 'welcome') {
+            $('#procDefBread').css('display', 'none');
+            $('#procInstBread').css('display', 'none');
+            $('#frame').attr('src', 'welcome');
+        }
+    }
+
+    function logOut() {
+        layer.confirm('确定退出登录吗？', {
+            btn: ['确定', '取消'], //按钮
+            closeBtn: 0
+        }, function () {
+            window.location.href = "/logOut";
+        });
+    }
+
+</script>
+</body>
+</html>

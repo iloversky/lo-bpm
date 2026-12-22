@@ -1,0 +1,22 @@
+# PostgreSQL 数据库 profile（DB_TYPE=pgsql）
+# 单库收口：Flowable 引擎表与 BPM 业务表统一放在 flowable7 库的 public schema。
+# 切换示例：DB_TYPE=pgsql DB_URL=jdbc:postgresql://host:5432/flowable7 DB_USERNAME=... DB_PASSWORD=...
+# 也可用 SPRING_PROFILES_ACTIVE=dev,pgsql 与环境 profile 组合
+spring:
+  datasource:
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/flowable7}
+    username: ${DB_USERNAME:activiti}
+    password: ${DB_PASSWORD:change-me}
+  # Q-11：pgsql profile 对应 db/migration/postgresql 目录（原配置按 DB_TYPE 拼出 pgsql 目录不存在）
+  flyway:
+    locations: classpath:db/migration/postgresql
+
+pagehelper:
+  helper-dialect: ${DB_DIALECT:postgresql}
+  reasonable: true
+
+# PG 使用当前数据库的 public schema，不设置 catalog / 独立 schema
+flowable:
+  database-catalog: ""
+  database-schema: ${FLOWABLE_DATABASE_SCHEMA:}

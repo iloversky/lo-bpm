@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../static/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="../static/css/procInstManage.css"/>
+    <link rel="stylesheet" href="../static/css/fakeLoader.css"/>
+    <title>流程实例管理</title>
+</head>
+<body>
+<div class="fakeLoader"></div>
+<div class="container-fluid">
+    <form class="form-inline" id="queryForm" action="/procOperate/queryProcInst" style="height: 20%">
+        <div class="row">
+            <div class="col-xs-4">
+                <div class="form-group">
+                    <label for="appName">系统别: </label>
+                    <!--<input type="text" class="form-control" id="appName"/>-->
+                    <select class="form-control " id="appName" name="systemId">
+                        <option value="">全部</option>
+                        <option th:each="system,systemStat : ${systemList}" th:value="${system.id}"
+                                th:selected="${systemId == system.id}">[[${system.sysName}]]
+                        </option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-xs-4">
+                <div class="form-group">
+                    <label for="procDelName">流程名称: </label>
+                    <input type="text" class="form-control " id="procDelName" style="width:50%" name="procName"
+                           th:value="${procName}"/>
+                </div>
+            </div>
+            <div class="col-xs-4">
+                <div class="form-group">
+                    <label for="busKey">单据编号: </label>
+                    <input type="text" class="form-control " id="busKey" style="width:50%" name="busKey"
+                           th:value="${busKey}"/>
+                </div>
+            </div>
+
+        </div>
+        <br/>
+        <div class="row">
+            <div class="col-xs-4">
+                <div class="form-group">
+                    <label for="submitUserName">流程开启人: </label>
+                    <input type="text" class="form-control" id="submitUserName" style="width:50%" name="submitUserName"
+                           th:value="${submitUserName}"/>
+                </div>
+            </div>
+            <div class="col-xs-4">
+                <div class="form-group">
+                    <label for="runStat">运行状态: </label>
+                    <!--<input type="text" class="form-control" id="procDelStat"/>-->
+                    <select class="form-control" id="runStat" name="runStat" style="width:50%">
+                        <option value="">全部</option>
+                        <option th:selected="${runStat eq '1'}" value="1">运行中</option>
+                        <option th:selected="${runStat eq '0'}" value="0">已结束</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-xs-4">
+                <button type="button" class="btn btn-primary" onclick="queryProcInst()" style="float:right">查询</button>
+            </div>
+        </div>
+
+        <br/>
+
+        <div class="row">
+            <table class="table table-striped table-hover table-condensed" id="modelTable">
+                <tr style="background-color: rgba(228,231,238,0.67)">
+                    <th>
+                        <label>
+                            <input type="checkbox" id="allCheck" value="" aria-label="...">
+                        </label>
+                    </th>
+                    <th>流程实例号</th>
+                    <th>系统别</th>
+                    <th>流程名称</th>
+                    <th>流程开启人</th>
+                    <th>业务单据号</th>
+                    <th>提交人</th>
+                    <th>开始时间</th>
+                    <th>结束时间</th>
+                    <th>当前节点</th>
+                </tr>
+                <tr th:each="procInst,procInstStat : ${pIList}">
+                    <td>
+                        <label>
+                            <input type="checkbox" name="checkedProcInst"
+                                   th:value="${procInst.procInstId}+':'+${procInst.modelId}" aria-label="...">
+                        </label>
+                    </td>
+                    <td th:text="${procInst.procInstId}"></td>
+                    <td th:text="${procInst.systemName}"></td>
+                    <td th:text="${procInst.procName}"></td>
+                    <td th:text="${procInst.startUser}"></td>
+                    <td th:text="${procInst.busKey}"></td>
+                    <td th:text="${procInst.submitUser}"></td>
+                    <td th:text="${#strings.substring(procInst.startTime ,0,19)}"></td>
+                    <td th:text="${#strings.substring(procInst.endTime ,0,19)}"></td>
+                    <td th:text="${procInst.curNode}"></td>
+                    <!--<td th:text="${procInst.depStatus == '1' ? '已部署' : '未部署'}"></td>-->
+                </tr>
+            </table>
+        </div>
+
+        <div class="row" style="float:right">
+            <button type="button" class="btn btn-primary btn-xs" onclick="showInst()">查看</button>
+            <!--<button type="button" class="btn btn-primary btn-xs" onclick="deleteModel()">删除</button>-->
+        </div>
+        <div class="row" th:include="pagination :: mypagination"></div>
+    </form>
+
+</div>
+<script src="../static/js/jquery-3.4.1.min.js"></script>
+<script src="../static/js/bootstrap.min.js"></script>
+<script src="../static/js/jquery-ui.min.js"></script>
+<script src="../static/js/bootstrap-paginator.js"></script>
+<script src="../static/js/fakeLoader.min.js"></script>
+<script src="../static/layer/layer.js"></script>
+
+<script>
+    $(document).ready(function () {
+        var options = {
+            currentPage: $('#pageNum').val(),
+            totalPages: $('#totalPage').val(),
+            size: 'small',
+            tooltipTitles: function (type, page, current) {
+                switch (type) {
+                    case "first":
+                        return "第一页";
+                    case "prev":
+                        return "上一页";
+                    case "next":
+                        return "下一页";
+                    case "last":
+                        return "最后一页";
+                    case "page":
+                        return "第" + page + "页";
+                }
+            },
+            onPageClicked: function (e, originalEvent, type, page) {
+                $('#pageNum').val(page);
+                $('#queryForm').submit();
+            }
+        };
+
+        $("#allCheck").click(function () {
+            $('input[name="checkedModel"]').prop("checked", this.checked);
+        });
+    });
+
+    function queryProcInst() {
+        $(".fakeLoader").fakeLoader();
+        $('#queryForm').submit();
+    }
+
+    function findSelModel() {
+        var $chkBoxes = $('#modelTable').find("tr:gt(0)").find('input:checked');   //找到被选中的checkboxs
+        if ($chkBoxes.length == 0 || $chkBoxes.length > 1) {
+            layer.msg('请选择一条记录!');
+            return false;
+        }
+        var modelIdAndName = $chkBoxes.attr('value');
+        return modelIdAndName;
+    }
+
+    function showInst() {
+        var $chkBoxes = $('#modelTable').find("tr:gt(0)").find('input:checked');   //找到被选中的checkboxs
+        if ($chkBoxes.length == 0 || $chkBoxes.length > 1) {
+            layer.msg('请选择一条记录!');
+            return false;
+        }
+        var modelIdAndInstId = $chkBoxes.attr('value');
+
+        if (!modelIdAndInstId) {
+            return false;
+        }
+//            window.parent.location.href = "/procOperate/showInst?modelIdAndInstId=" + modelIdAndInstId;
+        window.open("/procOperate/showInst?modelIdAndInstId=" + modelIdAndInstId, "查看流程", 'width=1300,height=700,left=100');
+    }
+
+    //    function deleteModel()
+    //    {
+    //        var modelIdAndName = findSelModel();
+    //        if (!modelIdAndName) {
+    //            return false;
+    //        }
+    //        if (confirm("确定删除吗？"))
+    //        {
+    //            $.ajax({
+    //                url: "/procOperate/deleteModel",
+    //                data: {"modelIdAndName": modelIdAndName},
+    //                type: "POST",
+    //                success: function (data) {
+    //                    if (data == 'error') {
+    //                        alert("该流程定义不存在，请刷新页面重新选择");
+    //                    }
+    //                    if (data == 'success') {
+    //                        alert("删除成功");
+    //                        $('#queryForm').submit();
+    //                    }
+    //                    if (data == 'fail') {
+    //                        alert("该流程定义有正在进行中的流程实例，不能删除");
+    //                    }
+    //                }
+    //            });
+    //        }
+    //    }
+
+    //检查输入是否为正整数
+    function checkNum(pageSize) {
+        var regu = "^[0-9]*[1-9][0-9]*$";             //判断字符串是否为数字并且是正整数/[1−9]+[0−9]∗]∗/
+        var re = new RegExp(regu);
+        if (pageSize.search(re) == -1) {
+            return false;
+        }
+        return true;
+    }
+
+    //改变每页显示页数
+    function changePageSize() {
+        var pageSize = $('#pageSize').val();
+        if (!checkNum(pageSize)) {
+            layer.tips('请输入正整数', '#pageSize', {tips: [1, '#666666']});
+            return false;
+        }
+        $(".fakeLoader").fakeLoader();
+        $('#queryForm').submit();
+    }
+
+    //跳转至指定页数
+    function changePageNum() {
+        var pageNum = $('#showPage').val();
+        if (!checkNum(pageNum)) {
+            layer.tips('请输入正整数', '#showPage', {tips: [1, '#666666']});
+            return false;
+        }
+        $(".fakeLoader").fakeLoader();
+        $('#pageNum').val(pageNum)
+        $('#queryForm').submit();
+    }
+
+</script>
+</body>
+</html>

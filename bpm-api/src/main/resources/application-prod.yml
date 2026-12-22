@@ -1,0 +1,41 @@
+# 生产环境：所有敏感项无安全默认值，必须由环境变量注入真实值，缺失即启动失败（fail-fast）
+# 激活：spring.profiles.active=prod
+# 运行环境：必须 JDK 8；Session 同域部署见 docs/生产部署配置说明.md
+spring:
+  datasource:
+    url: ${PROD_DB_URL}
+    username: ${PROD_DB_USERNAME}
+    password: ${PROD_DB_PASSWORD}
+    driver-class-name: ${PROD_DB_DRIVER:com.mysql.cj.jdbc.Driver}
+  mail:
+    host: ${PROD_MAIL_HOST}
+    username: ${PROD_MAIL_USERNAME}
+    password: ${PROD_MAIL_PASSWORD}
+    from: ${PROD_MAIL_FROM}
+  flowable:
+    database-schema-update: false
+
+debug: false
+
+server:
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        path: /
+        http-only: true
+        secure: true
+        same-site: lax
+
+oa:
+  mock: false
+  url: ${PROD_OA_URL}
+  authorizeData: ${PROD_OA_AUTHORIZE_DATA}
+
+ekp:
+  appName: ${PROD_EKP_APP_NAME}
+  todo:
+    username: ${PROD_EKP_TODO_USERNAME}
+    password: ${PROD_EKP_TODO_PASSWORD}
+    sendTodoUrl: ${PROD_EKP_SEND_TODO_URL}
+    todoDoneUrl: ${PROD_EKP_TODO_DONE_URL}

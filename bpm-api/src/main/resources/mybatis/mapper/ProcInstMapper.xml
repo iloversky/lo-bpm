@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.dao.mapper.ProcInstMapper">
+
+    <!-- Q-11：全部使用 MySQL 8 / PostgreSQL 通用语法（COALESCE、时间列原样输出、LIMIT/OFFSET、标量子查询） -->
+
+    <select id="findAllProcInst" resultType="ProcInstance">
+        select a.proc_inst_id_ as procInstId, h.sysName as systemName, b.name_ as procName,
+        a.start_user_id_ as startUser, a.business_key_ as busKey, e.text_ as submitUser,
+        a.start_time_ as startTime, a.end_time_ as endTime, f.id_ as modelId,
+        COALESCE(d.act_name_, '已结束') as curNode
+        from ACT_HI_PROCINST a
+        left join ACT_RE_PROCDEF b on a.proc_def_id_ = b.id_
+        left join ACT_RU_TASK c on c.proc_inst_id_ = a.proc_inst_id_
+        left join ACT_HI_ACTINST d on d.task_id_ = c.id_
+        left join ACT_HI_VARINST e on a.proc_inst_id_ = e.proc_inst_id_
+        left join ACT_RE_MODEL f on f.deployment_id_ = b.deployment_id_
+        left join model_detail g on f.id_ = g.modelid
+        left join act_system h on g.systemid = h.id
+        WHERE e.name_ = 'submitUser'
+    </select>
+
+    <select id="queryProcInst" resultType="ProcInstance">
+        select a.proc_inst_id_ as procInstId, h.sysName as systemName, b.name_ as procName,
+        a.start_user_id_ as startUser, a.business_key_ as busKey, e.text_ as submitUser,
+        a.start_time_ as startTime, a.end_time_ as endTime, f.id_ as modelId,
+        COALESCE(d.act_name_, '已结束') as curNode
+        from ACT_HI_PROCINST a
+        left join ACT_RE_PROCDEF b on a.proc_def_id_ = b.id_
+        left join ACT_RU_TASK c on c.proc_inst_id_ = a.proc_inst_id_
+        left join ACT_HI_ACTINST d on d.task_id_ = c.id_
+        left join ACT_HI_VARINST e on a.proc_inst_id_ = e.proc_inst_id_
+        left join ACT_RE_MODEL f on f.deployment_id_ = b.deployment_id_
+        left join model_detail g on f.id_ = g.modelid
+        left join act_system h on g.systemid = h.id
+        <where>
+            e.name_ = 'submitUser'
+            <if test="systemId != null and systemId != '' ">
+                and h.id = #{systemId}
+            </if>
+            <if test="procName != null and procName != '' ">
+                and b.name_ like concat('%', #{procName}, '%')
+            </if>
+            <if test="busKey != null and busKey != '' ">
+                and a.business_key_ like concat('%', #{busKey}, '%')
+            </if>
+            <if test="submitUserName != null and submitUserName != '' ">
+                and a.start_user_id_ like concat('%', #{submitUserName}, '%')
+            </if>
+            <if test='runStat == "1" '>
+                and a.end_time_ is null
+            </if>
+            <if test='runStat == "0" '>
+                and a.end_time_ is not null
+            </if>
+        </where>
+    </select>
+
+    <select id="findAllSystem" resultType="SystemType">
+        select a.id, a.sysName
+        from act_system a
+    </select>
+
+    <select id="queryCommentByProcInstId" resultType="ProcInstComment">
+        select b.ASSIGNEE_ as operateUserName, c.ispass as isPass,
+        a.MESSAGE_ as operateComment,
+        b.NAME_ as operateNode, b.END_TIME_ as operateTime
+        from ACT_HI_COMMENT a
+        left join ACT_HI_TASKINST b on a.TASK_ID_ = b.ID_
+        left join act_hi_ispass c on b.ID_ = c.taskid
+        where a.PROC_INST_ID_ = #{procInstId}
+        order by operateTime
+    </select>
+
+    <insert id="addIsPass">
+        insert into act_hi_ispass (taskid, ispass)
+        values (#{taskId}, #{isPass})
+    </insert>
+
+    <delete id="deleteIsPassByInstId">
+        delete from act_hi_ispass
+        where taskid in
+        (
+            select a.id_ from ACT_HI_TASKINST a
+            where a.proc_inst_id_ = #{InstId}
+        )
+    </delete>
+
+    <select id="findProcInstById" resultType="ProcInstance">
+        SELECT
+            a.proc_inst_id_ AS procInstId,
+            a.start_user_id_ AS startUser,
+            a.business_key_ AS busKey,
+            b.name_ AS procName,
+            e.text_ AS submitUser,
+            a.start_time_ AS startTime,
+            a.end_time_ AS endTime,
+            a.proc_def_id_ AS procDefId,
+            (SELECT MAX(m.ID_) FROM ACT_RE_MODEL m WHERE m.DEPLOYMENT_ID_ = b.DEPLOYMENT_ID_) AS modelId,
+            (SELECT MAX(m.CATEGORY_) FROM ACT_RE_MODEL m WHERE m.DEPLOYMENT_ID_ = b.DEPLOYMENT_ID_) AS modelCategory,
+            (SELECT MAX(d.ACT_ID_) FROM ACT_HI_ACTINST d
+                INNER JOIN ACT_RU_TASK t ON d.TASK_ID_ = t.ID_
+                WHERE t.PROC_INST_ID_ = a.PROC_INST_ID_) AS curNodeId,
+            (SELECT MAX(d.ACT_NAME_) FROM ACT_HI_ACTINST d
+                INNER JOIN ACT_RU_TASK t ON d.TASK_ID_ = t.ID_
+                WHERE t.PROC_INST_ID_ = a.PROC_INST_ID_) AS curNode,
+            (SELECT MAX(t.ASSIGNEE_) FROM ACT_RU_TASK t
+                WHERE t.PROC_INST_ID_ = a.PROC_INST_ID_) AS currUser
+        FROM ACT_HI_PROCINST a
+        LEFT JOIN ACT_RE_PROCDEF b ON a.proc_def_id_ = b.id_
+        LEFT JOIN ACT_HI_VARINST e ON a.proc_inst_id_ = e.proc_inst_id_
+        WHERE a.proc_inst_id_ = #{piid} AND e.name_ = 'submitUser'
+    </select>
+
+    <select id="findHistory" resultType="HistoryMessage">
+        SELECT b.ISPASS pass, a.*, c.MESSAGE_ comments FROM (
+            SELECT ID_ taskId, TASK_DEF_KEY_ actDefId, NAME_ actName, ASSIGNEE_ submitUser,
+                   START_TIME_ receiveDate, END_TIME_ submitDate
+            FROM ACT_HI_TASKINST WHERE PROC_INST_ID_ = #{procInstId}
+        ) a LEFT JOIN ACT_HI_ISPASS b ON a.taskId = b.TASKID
+        LEFT JOIN ACT_HI_COMMENT c ON a.taskId = c.TASK_ID_ AND c.TYPE_ = 'comment'
+        ORDER BY a.taskId asc
+    </select>
+
+    <select id="findApprovedCount" resultType="java.lang.Integer">
+        SELECT count(procInstId) totalCount FROM
+        (
+            SELECT ROW_NUMBER() OVER(ORDER BY a.createTime desc) RN, d.PROC_INST_ID_ procInstId, a.*,
+                   (SELECT MAX(c.ACT_NAME_) FROM ACT_HI_ACTINST c
+                        WHERE c.PROC_INST_ID_ = a.PROC_INST_ID_ AND c.END_TIME_ IS NULL) currNodeName,
+                   (SELECT MAX(c.ASSIGNEE_) FROM ACT_HI_ACTINST c
+                        WHERE c.PROC_INST_ID_ = a.PROC_INST_ID_ AND c.END_TIME_ IS NULL) currUser,
+                   e.text_ as submitUser
+            FROM (
+                SELECT DISTINCT b.PROC_INST_ID_ FROM (
+                    SELECT DISTINCT PROC_INST_ID_ FROM ACT_HI_COMMENT
+                    WHERE TYPE_ != 'Submit' AND USER_ID_ LIKE concat('%', #{userName}, '%')
+                ) e LEFT JOIN ACT_HI_ACTINST b ON b.PROC_INST_ID_ = e.PROC_INST_ID_ AND UPPER(b.ACT_ID_) != 'FIRST'
+                WHERE b.PROC_INST_ID_ IS NOT NULL
+            ) d LEFT JOIN (
+                select f.PROC_INST_ID_, BUSINESS_KEY_ busKey, PROC_DEF_ID_ procDefId,
+                       START_TIME_ createTime, END_TIME_ endTime, START_USER_ID_ startUser
+                from ACT_HI_PROCINST f RIGHT JOIN (
+                    select max(PROC_INST_ID_) PROC_INST_ID_ from ACT_HI_PROCINST WHERE PROC_DEF_ID_ LIKE concat(#{procDefId}, '%')
+                    <if test="flowStatus=='90'">
+                        AND END_TIME_ IS NOT NULL
+                    </if>
+                    <if test="flowStatus=='20'">
+                        AND END_TIME_ IS NULL
+                    </if>
+                    <if test="busKey != null and busKey != '' ">
+                        AND BUSINESS_KEY_ = #{busKey}
+                    </if>
+                    GROUP BY BUSINESS_KEY_
+                ) g ON f.PROC_INST_ID_ = g.PROC_INST_ID_
+            ) a ON a.PROC_INST_ID_ = d.PROC_INST_ID_
+            LEFT JOIN ACT_HI_VARINST e ON a.PROC_INST_ID_ = e.PROC_INST_ID_ AND e.NAME_ = 'submitUser'
+            WHERE a.PROC_INST_ID_ IS NOT NULL
+        ) t
+    </select>
+
+    <select id="findMyApproved" resultType="ApprovedVo">
+        SELECT * FROM (
+            SELECT ROW_NUMBER() OVER(ORDER BY a.createTime desc) RN, d.PROC_INST_ID_ procInstId, a.*,
+                   (SELECT MAX(c.ACT_NAME_) FROM ACT_HI_ACTINST c
+                        WHERE c.PROC_INST_ID_ = a.PROC_INST_ID_ AND c.END_TIME_ IS NULL) currNodeName,
+                   (SELECT MAX(c.ASSIGNEE_) FROM ACT_HI_ACTINST c
+                        WHERE c.PROC_INST_ID_ = a.PROC_INST_ID_ AND c.END_TIME_ IS NULL) currUser,
+                   e.text_ as submitUser
+            FROM (
+                SELECT DISTINCT b.PROC_INST_ID_ FROM (
+                    SELECT DISTINCT PROC_INST_ID_ FROM ACT_HI_COMMENT
+                    WHERE TYPE_ != 'Submit' AND USER_ID_ LIKE concat('%', #{userName}, '%')
+                ) e LEFT JOIN ACT_HI_ACTINST b ON b.PROC_INST_ID_ = e.PROC_INST_ID_ AND UPPER(b.ACT_ID_) != 'FIRST'
+                WHERE b.PROC_INST_ID_ IS NOT NULL
+            ) d LEFT JOIN (
+                select f.PROC_INST_ID_, BUSINESS_KEY_ busKey, PROC_DEF_ID_ procDefId,
+                       START_TIME_ createTime, END_TIME_ endTime, START_USER_ID_ startUser
+                from ACT_HI_PROCINST f RIGHT JOIN (
+                    select max(PROC_INST_ID_) PROC_INST_ID_ from ACT_HI_PROCINST WHERE PROC_DEF_ID_ LIKE concat(#{procDefId}, '%')
+                    <if test="flowStatus=='90'">
+                        AND END_TIME_ IS NOT NULL
+                    </if>
+                    <if test="flowStatus=='20'">
+                        AND END_TIME_ IS NULL
+                    </if>
+                    <if test="busKey != null and busKey != '' ">
+                        AND BUSINESS_KEY_ = #{busKey}
+                    </if>
+                    GROUP BY BUSINESS_KEY_
+                ) g ON f.PROC_INST_ID_ = g.PROC_INST_ID_
+            ) a ON a.PROC_INST_ID_ = d.PROC_INST_ID_
+            LEFT JOIN ACT_HI_VARINST e ON a.PROC_INST_ID_ = e.PROC_INST_ID_ AND e.NAME_ = 'submitUser'
+            WHERE a.PROC_INST_ID_ IS NOT NULL
+        ) t
+        WHERE RN > #{start} AND RN &lt;= #{end}
+    </select>
+
+    <select id="findTodoWithAgentCount" resultType="java.lang.Long">
+        select count(distinct RES.ID_) from ACT_RU_TASK RES
+            inner join ACT_RE_PROCDEF D on RES.PROC_DEF_ID_ = D.ID_
+            inner join ACT_RU_EXECUTION E on RES.PROC_INST_ID_ = E.ID_
+            WHERE RES.ASSIGNEE_ in
+            <foreach item="item" index="index" collection="agentList" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+            and D.KEY_ like concat(#{procDefId}, '%')
+        <if test="busKey != null and busKey != '' ">
+            and E.BUSINESS_KEY_ = #{busKey}
+        </if>
+    </select>
+
+    <select id="findTodoWithAgent" resultType="TaskVo">
+        select ID_ ID, PROC_INST_ID_ processInstanceId, PROC_DEF_ID_ processDefinitionId, NAME_ NAME,
+               TASK_DEF_KEY_ taskDefinitionKey, OWNER_ OWNER, ASSIGNEE_ ASSIGNEE, CREATE_TIME_ CREATE_TIME, FORM_KEY_ FORM_KEY
+        from ACT_RU_TASK RES
+        inner join ACT_RE_PROCDEF D on RES.PROC_DEF_ID_ = D.ID_
+        inner join ACT_RU_EXECUTION E on RES.PROC_INST_ID_ = E.ID_
+        WHERE RES.ASSIGNEE_ in
+        <foreach item="item" index="index" collection="agentList" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        and D.KEY_ like concat(#{procDefId}, '%')
+        <if test="busKey != null and busKey != '' ">
+            and E.BUSINESS_KEY_ = #{busKey}
+        </if>
+        order by RES.CREATE_TIME_ desc
+        LIMIT (#{end} - #{start}) OFFSET #{start}
+    </select>
+
+</mapper>

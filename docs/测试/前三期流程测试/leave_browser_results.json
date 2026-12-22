@@ -1,0 +1,155 @@
+{
+  "summary": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0,
+    "defects": [],
+    "instances": {
+      "D": {
+        "busKey": "LEAVE-UI-D-1797740278416",
+        "procInstId": "62725"
+      },
+      "E": {
+        "busKey": "LEAVE-UI-E-1797740278416",
+        "procInstId": "62759"
+      },
+      "G": {
+        "busKey": "LEAVE-UI-G-1797740278416",
+        "procInstId": "62793"
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "UI-01",
+      "name": "ADMIN 浏览器登录成功并进入驾驶舱，首页 KPI 与快捷入口渲染",
+      "ok": true,
+      "detail": "{\"path\":\"/home\",\"hasCockpit\":true}"
+    },
+    {
+      "id": "UI-02",
+      "name": "流程定义管理：常用请假流程已部署；表格已去掉「设计器」「流程图」旧列",
+      "ok": true,
+      "detail": "{\"headers\":[\"选择\",\"系统别\",\"流程名称\",\"创建人\",\"创建时间\",\"流程状态\",\"运行中实例数\"],\"row\":\" \\n\\t演示\\t常用请假流程\\tADMIN\\t2026-12-20 11:29:28\\t\\n已部署\\n\\t3\"}"
+    },
+    {
+      "id": "UI-03",
+      "name": "流程定义管理「查看流程图」→ 新版设计器查看态（/designer-v2?mode=view），画布加载 12 个图形",
+      "ok": true,
+      "detail": "{\"checked\":true,\"viewBtnClicked\":true,\"shapes\":20,\"url\":\"/designer-v2?mode=view&modelId=57554\"}"
+    },
+    {
+      "id": "UI-04",
+      "name": "我的待阅：筛选业务单号可见待阅记录（来源节点主管审批/知会来源 USER），点击「标记已阅」后移入已阅",
+      "ok": true,
+      "detail": "{\"readTodoFound\":true,\"readTodoRowText\":\" \\n\\t常用请假流程 / LEAVE-UI-D-1797740278416\\tLEAVE-UI-D-1797740278416\\t主管审批\\t\\n指定人员\\n\\tZHANGSAN\\t2026-12-20 12:18:02\\t62725\\t\\n标记已阅\\n详情\",\"markClicked\":true,\"markToast\":false,\"rowGone\":true,\"readDoneFound\":true}"
+    },
+    {
+      "id": "UI-05",
+      "name": "ZHANGSAN 我的待办：出现短假实例 D（当前节点主管审批、处理人 ZHANGSAN）",
+      "ok": true,
+      "detail": "常用请假流程\tLEAVE-UI-D-1797740278416\t主管审批\tADMIN\t2026-12-20 12:18:02\tZHANGSAN\t\n提交\n回退\n加签\n详情"
+    },
+    {
+      "id": "UI-06",
+      "name": "待办「详情」抽屉：展示流程字段（业务单号/当前节点）与审批历史（填写请假单/主管审批）",
+      "ok": true,
+      "detail": "{\"detailClicked\":true,\"drawerVisible\":true,\"excerpt\":\"流程详情\\n×\\n流程实例号\\t62725\\n流程名称\\t常用请假流程\\n业务单号\\tLEAVE-UI-D-1797740278416\\n当前节点\\t主管审批\\n当前处理人\\tZHANGSAN\\n发起人\\tADMIN\\n提交人\\tADMIN\\n发起时间\\t2026-12-20 12:18:02\\n接收时间\\t2026-12-20 12:18:02\\n审批历史\\n填写请假单\\n2026-12-20 12:18:02 UI短假2天全流程测试\\n主管审批\\n2026-12-20 12:18:02 -\\n查看流程轨迹\"}"
+    },
+    {
+      "id": "UI-07",
+      "name": "待办详情「查看流程轨迹」应可用并进入新版设计器追踪态（bpmn2 模型）",
+      "ok": true,
+      "detail": "{\"url\":\"/designer-v2?mode=trace&modelId=57554&procInstId=62725\",\"iframe\":\"\",\"btn\":{\"disabled\":false,\"text\":\"前处理人\\tZHANGSAN\\n发起人\\tADMIN\\n提交人\\tADMIN\\n发起时间\\t2026-12-20 12:18:02\\n接收时间\\t2026-12-20 12:18:02\\n审批历史\\n填写请假单\\n2026-12-20 12:18:02 UI短假2天全流程测试\\n主管审批\\n2026-12-20 12:18:02 -\\n查看流程轨迹\"}}"
+    },
+    {
+      "id": "UI-08",
+      "name": "新版设计器追踪态（直接路由）：画布加载、流程追踪图例/审批意见面板与当前节点高亮可见",
+      "ok": true,
+      "detail": "{\"shapes\":20,\"comments\":1,\"highlighted\":3}"
+    },
+    {
+      "id": "UI-09",
+      "name": "D-01：短假提交弹窗只读预览并行双分支（部门交接/行政备案），无目标节点下拉（由引擎自动路由）",
+      "ok": true,
+      "detail": "{\"targetSelectPresent\":false,\"previewNodes\":[\"行政备案\",\"部门交接\"],\"modal\":\"提交审批\\n审批意见 *\\n请输入审批意见\\n下一节点预览\\n行政备案\\n部门交接\\n提交后由流程引擎按流程定义自动流转，条件分支与并行分支自动判断。\\n取消\\n提交\"}"
+    },
+    {
+      "id": "UI-10",
+      "name": "D-01：短假 UI 提交走原生引擎路由，生成并行双待办（部门交接 WANGWU + 行政备案 LISI）",
+      "ok": true,
+      "detail": "{\"primaryClicked\":true,\"confirmingReady\":true,\"confirmClicked\":true,\"submitToast\":true,\"curNodeId\":\"Archive,Handover\",\"currUser\":\"LISI,WANGWU\",\"zsTodo\":0,\"wwTodo\":1,\"lsTodo\":1}"
+    },
+    {
+      "id": "UI-11",
+      "name": "ZHANGSAN 我的已办：出现刚提交的短假实例 D",
+      "ok": true,
+      "detail": "row found"
+    },
+    {
+      "id": "UI-12",
+      "name": "D-01：并行期间 LISI 待办见「行政备案」，WANGWU 的「部门交接」待办独立存在（未互相覆盖）",
+      "ok": true,
+      "detail": "{\"lTodoRowFound\":true,\"text\":\"常用请假流程\\tLEAVE-UI-D-1797740278416\\t行政备案\\tADMIN / WANGWU\\t2026-12-20 12:18:38\\tLISI\\t\\n提交\\n回退\\n加签\\n详情\",\"wwTodo\":[\"Handover\"]}"
+    },
+    {
+      "id": "UI-13",
+      "name": "并行汇合：WANGWU 完成部门交接后，LISI UI 提交行政备案 → 流程到达「归档确认」并生成 ZHANGSAN 待办；LISI 已办出现实例 D",
+      "ok": true,
+      "detail": "{\"toast\":true,\"wSubmitDUi\":{\"status\":200,\"data\":{\"data\":{\"procInstId\":\"62725\",\"systemName\":null,\"procName\":\"常用请假流程\",\"startUser\":\"ADMIN\",\"busKey\":\"LEAVE-UI-D-1797740278416\",\"submitUser\":\"WANGWU\",\"startTime\":\"2026-12-20 12:18:02\",\"endTime\":null,\"curNode\":\"行政备案\",\"runStat\":null,\"modelId\":\"57554\",\"modelCategory\":\"bpmn2\",\"count\":null,\"curNodeId\":\"Archive\",\"currUser\":\"LISI\",\"procDefId\":\"LeaveFlow:1:60008\",\"undoUsers\":null},\"state\":\"S\"},\"text\":\"{\\\"data\\\":{\\\"procInstId\\\":\\\"62725\\\",\\\"systemName\\\":null,\\\"procName\\\":\\\"常用请假流程\\\",\\\"startUser\\\":\\\"ADMIN\\\",\\\"busKey\\\":\\\"LEAVE-UI-D-1797740278416\\\",\\\"submitUser\\\":\\\"WANGWU\\\",\\\"startTime\\\":\\\"2026-12-20 12:18:02\\\",\\\"endTime\\\":null,\\\"curNode\\\":\\\"行政备案\\\",\\\"runStat\\\":null,\\\"modelId\\\":\\\"57554\\\",\\\"modelCategory\\\":\\\"bpmn2\\\",\\\"count\\\":null,\\\"curNodeId\\\":\\\"Archive\\\",\\\"currUser\\\":\\\"LISI\\\",\\\"procDefId\\\":\\\"LeaveFlow:1:60008\\\",\\\"undoUsers\\\":null},\\\"state\\\":\\\"S\\\"}\"},\"curNode\":\"Confirm\",\"currUser\":\"ZHANGSAN\",\"histNodes\":[\"Submit\",\"Leader\",\"Handover\",\"Archive\",\"Confirm\"],\"zhangsanTodo\":[\"Confirm\"],\"lisiDoneFound\":true}"
+    },
+    {
+      "id": "UI-14",
+      "name": "我的发起：ADMIN 终止运行中实例 D，提示成功；列表状态变为已结束，实例无残留待办",
+      "ok": true,
+      "detail": "{\"startedFound\":true,\"terminateClicked\":true,\"terminateModal\":true,\"confirmTermClicked\":true,\"termToast\":true,\"curNode\":\"已结束\",\"curNodeId\":\"End\",\"row\":\"常用请假流程\\tLEAVE-UI-D-1797740278416\\t已结束\\t\\n已结束\\n\\t2026-12-20 12:18:02\\t2026-12-20 12:18:54\\t-\"}"
+    },
+    {
+      "id": "UI-15",
+      "name": "D-02：长假 5 天提交弹窗只读预览命中排他网关条件分支「人事审批」，而非并行分支",
+      "ok": true,
+      "detail": "{\"eSelPresent\":false,\"ePreviewNodes\":[\"人事审批\"]}"
+    },
+    {
+      "id": "UI-16",
+      "name": "实例 E 经原生引擎提交到达人事审批 TESTLEADER（供后续 UI 加签/回退测试）",
+      "ok": true,
+      "detail": "{\"curNodeId\":\"HrApprove\",\"tlTodo\":1}"
+    },
+    {
+      "id": "UI-17",
+      "name": "我的待办「加签」弹窗：切到转办并选王五，确认后提示转办成功；WANGWU 收到人事审批待办、TESTLEADER 待办清空",
+      "ok": true,
+      "detail": "{\"reassignModal\":true,\"pickWang\":true,\"reassignConfirmClicked\":true,\"reassignToast\":true,\"wwTodo\":1,\"tlTodo\":0,\"text\":\"加签\\n当前为分办：重新指定当前任务的处理人；不含多人并行会签\\n加签方式\\n分办\\n处理人 *\\n请选择处理人\\n加签意见\\n请输入加签意见（选填）\\n取消\\n确认加签\"}"
+    },
+    {
+      "id": "UI-18",
+      "name": "人事审批 UI 回退：候选含「主管审批/填写请假单」，选主管审批确认后回退成功，实例回到主管审批 ZHANGSAN",
+      "ok": true,
+      "detail": "{\"backModal\":true,\"backTargets\":[\"填写请假单\",\"主管审批\"],\"pickLeader\":true,\"backPrimaryClicked\":true,\"backConfirmClicked\":true,\"backToast\":true,\"curNodeId\":\"Leader\",\"curUser\":\"ZHANGSAN\",\"zsTodo\":[\"Leader\"]}"
+    },
+    {
+      "id": "UI-19",
+      "name": "我的发起「撤回」：ADMIN 撤回实例 G 成功，流程回到发起人节点（填写请假单），ADMIN 收到待办",
+      "ok": true,
+      "detail": "{\"recallClicked\":true,\"recallModal\":true,\"recallConfirmClicked\":true,\"recallToast\":true,\"curNodeId\":\"Submit\",\"currUser\":\"ADMIN\",\"adminTodo\":[\"Submit\"]}"
+    }
+  ],
+  "screenshots": [
+    "08-驾驶舱-首页.png",
+    "09-流程定义管理-新布局.png",
+    "10-新版设计器-查看态.png",
+    "11-我的待阅-列表.png",
+    "12-我的已阅-列表.png",
+    "13-待办详情抽屉.png",
+    "14-详情-查看流程轨迹入口.png",
+    "15-新版设计器-追踪态.png",
+    "16-待办提交弹窗-短假.png",
+    "17-我的已办-列表.png",
+    "18-并行单分支-行政备案待办.png",
+    "19-我的发起-终止后.png",
+    "20-待办提交弹窗-长假.png",
+    "21-待办加签弹窗-转办.png",
+    "22-待办回退弹窗.png"
+  ]
+}

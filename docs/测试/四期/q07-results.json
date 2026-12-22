@@ -1,0 +1,73 @@
+{
+  "results": [
+    {
+      "id": "Q07-01",
+      "name": "登录并获取设计器字典",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "Q07-02",
+      "name": "新建模型落 bpmn2",
+      "ok": true,
+      "detail": "modelId=77507"
+    },
+    {
+      "id": "Q07-03",
+      "name": "保存模型 XML",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "Q07-04",
+      "name": "导出 BPMN XML（UTF-8 附件）",
+      "ok": true,
+      "detail": "len=1583"
+    },
+    {
+      "id": "Q07-05",
+      "name": "导入 BPMN XML 落 bpmn2",
+      "ok": true,
+      "detail": "importedId=77509"
+    },
+    {
+      "id": "Q07-06",
+      "name": "新版设计器编辑态打开",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Q07-07",
+      "name": "工具栏按钮存在（另存为/撤销/重做/编辑/对齐/导出 XML/缩放）",
+      "ok": true,
+      "detail": "返回列表 Q07-E2E-1797848352047 流程设计器 新建 另存为 保存 部署 撤销 重做 编辑 对齐 导出 XML － 100% ＋ 100% 适应画布 全屏"
+    },
+    {
+      "id": "Q07-08",
+      "name": "bpmn-js 画布渲染",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Q07-09",
+      "name": "模型管理列表展示新模型",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Q07-10",
+      "name": "待办页可打开",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Q07-11",
+      "name": "部署模型",
+      "ok": true,
+      "detail": "{\"code\":0,\"data\":{\"deploymentId\":\"77511\",\"processDefinitionId\":\"Q07Flow1797848352047:1:77514\",\"processDefinitionKey\":\"Q0"
+    }
+  ],
+  "modelId": 77507,
+  "importedId": 77509,
+  "ts": 1797848352047
+}

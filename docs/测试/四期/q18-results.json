@@ -1,0 +1,87 @@
+{
+  "results": [
+    {
+      "id": "Q18-01",
+      "name": "登录并获取设计器字典",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "Q18-02",
+      "name": "新建 bpmn2 模型",
+      "ok": true,
+      "detail": "modelId=10051"
+    },
+    {
+      "id": "Q18-03",
+      "name": "保存 flowable: 命名空间模型 XML",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "Q18-04",
+      "name": "导出 XML 保留 flowable 命名空间",
+      "ok": true,
+      "detail": "len=1994"
+    },
+    {
+      "id": "Q18-05",
+      "name": "新版设计器编辑态打开",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Q18-06",
+      "name": "bpmn-js 画布渲染",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Q18-07",
+      "name": "右下角 bpmn.io 标识已隐藏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Q18-08",
+      "name": "部署 flowable 流程定义",
+      "ok": true,
+      "detail": "defId=Q18Flow1797854791142:1:10056 key=Q18Flow1797854791142"
+    },
+    {
+      "id": "Q18-09",
+      "name": "启动流程实例并生成首节点待办",
+      "ok": true,
+      "detail": "procInstId=10057 {\"data\":{\"procInstId\":\"10057\",\"systemName\":null,\"procName\":\"Q18-E2E-1797854791142\",\"startUser\":\"ADMIN\",\"busKey\":\"Q18-BUS"
+    },
+    {
+      "id": "Q18-10",
+      "name": "追踪态接口返回当前节点与 XML",
+      "ok": true,
+      "detail": "active=[\"userTask2\"]"
+    },
+    {
+      "id": "Q18-11",
+      "name": "ADMIN 待办列表可见新任务",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "Q18-12",
+      "name": "待办页面渲染正常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Q18-13",
+      "name": "流程实例管理页面渲染正常",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "modelId": 10051,
+  "procDefKey": "Q18Flow1797854791142",
+  "procInstId": "10057",
+  "busKey": "Q18-BUS-1797854791142",
+  "ts": 1797854791142
+}

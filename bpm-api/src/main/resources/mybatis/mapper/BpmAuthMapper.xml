@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cxt.api.mapper.BpmAuthMapper">
+
+    <!--
+      B-01 鉴权与租户：
+      - 不使用反引号、方言函数、自增依赖；
+      - 时间由 Java 传入（#{createdAt} 等），MySQL / PostgreSQL 通用；
+      - 表名统一小写，与 Flowable / 新表命名约定一致。
+    -->
+
+    <insert id="insertSystem" parameterType="BpmSystem">
+        insert into bpm_system
+            (id, system_code, system_name, process_category, contact, status,
+             app_key, app_secret_hash, allowed_scopes, token_ttl_minutes, ip_whitelist,
+             created_by, created_at, updated_at)
+        values
+            (#{id}, #{systemCode}, #{systemName}, #{processCategory}, #{contact}, #{status},
+             #{appKey}, #{appSecretHash}, #{allowedScopes}, #{tokenTtlMinutes}, #{ipWhitelist},
+             #{createdBy}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateSystem" parameterType="BpmSystem">
+        update bpm_system
+        set system_name = #{systemName},
+            process_category = #{processCategory},
+            contact = #{contact},
+            status = #{status},
+            allowed_scopes = #{allowedScopes},
+            token_ttl_minutes = #{tokenTtlMinutes},
+            ip_whitelist = #{ipWhitelist},
+            updated_at = #{updatedAt}
+        where system_code = #{systemCode}
+    </update>
+
+    <update id="updateSystemSecret">
+        update bpm_system
+        set app_secret_hash = #{appSecretHash},
+            updated_at = #{updatedAt}
+        where system_code = #{systemCode}
+    </update>
+
+    <select id="selectSystemByCode" resultType="BpmSystem">
+        select id, system_code, system_name, process_category, contact, status,
+               app_key, app_secret_hash, allowed_scopes, token_ttl_minutes, ip_whitelist,
+               created_by, created_at, updated_at
+        from bpm_system
+        where system_code = #{systemCode}
+    </select>
+
+    <select id="selectSystemByAppKey" resultType="BpmSystem">
+        select id, system_code, system_name, process_category, contact, status,
+               app_key, app_secret_hash, allowed_scopes, token_ttl_minutes, ip_whitelist,
+               created_by, created_at, updated_at
+        from bpm_system
+        where app_key = #{appKey}
+    </select>
+
+    <select id="listSystems" resultType="BpmSystem">
+        select id, system_code, system_name, process_category, contact, status,
+               app_key, app_secret_hash, allowed_scopes, token_ttl_minutes, ip_whitelist,
+               created_by, created_at, updated_at
+        from bpm_system
+        order by created_at desc, system_code asc
+    </select>
+
+    <insert id="insertToken" parameterType="BpmApiToken">
+        insert into bpm_api_token
+            (id, system_code, token_type, token_prefix, token_hash, scopes, status,
+             expires_at, created_by, created_at, last_used_at, revoked_at, rotated_from)
+        values
+            (#{id}, #{systemCode}, #{tokenType}, #{tokenPrefix}, #{tokenHash}, #{scopes}, #{status},
+             #{expiresAt}, #{createdBy}, #{createdAt}, #{lastUsedAt}, #{revokedAt}, #{rotatedFrom})
+    </insert>
+
+    <select id="selectTokenByHash" resultType="BpmApiToken">
+        select id, system_code, token_type, token_prefix, token_hash, scopes, status,
+               expires_at, created_by, created_at, last_used_at, revoked_at, rotated_from
+        from bpm_api_token
+        where token_hash = #{tokenHash}
+    </select>
+
+    <select id="selectTokenById" resultType="BpmApiToken">
+        select id, system_code, token_type, token_prefix, token_hash, scopes, status,
+               expires_at, created_by, created_at, last_used_at, revoked_at, rotated_from
+        from bpm_api_token
+        where id = #{id}
+    </select>
+
+    <update id="revokeToken">
+        update bpm_api_token
+           set status = 'REVOKED',
+               revoked_at = #{revokedAt}
+         where id = #{id}
+           and status = 'ACTIVE'
+    </update>
+
+    <update id="updateTokenLastUsed">
+        update bpm_api_token
+           set last_used_at = #{lastUsedAt}
+         where id = #{id}
+    </update>
+
+    <select id="listTokensBySystem" resultType="BpmApiToken">
+        select id, system_code, token_type, token_prefix, token_hash, scopes, status,
+               expires_at, created_by, created_at, last_used_at, revoked_at, rotated_from
+        from bpm_api_token
+        where system_code = #{systemCode}
+        order by created_at desc, id asc
+    </select>
+
+    <insert id="insertAudit" parameterType="BpmApiAuditLog">
+        insert into bpm_api_audit_log
+            (id, system_code, token_id, action, target, result,
+             request_uri, request_method, client_ip, detail, created_at)
+        values
+            (#{id}, #{systemCode}, #{tokenId}, #{action}, #{target}, #{result},
+             #{requestUri}, #{requestMethod}, #{clientIp}, #{detail}, #{createdAt})
+    </insert>
+
+</mapper>
