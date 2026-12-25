@@ -14,7 +14,7 @@ import jakarta.annotation.Resource;
  * {@link StartedInstanceGateway} 的 Flowable 实现。
  *
  * <p>只读历史实例判断发起人/是否结束，终止走 RuntimeService.deleteProcessInstance，
- * 不修改存量 /restOperate/delete 逻辑。</p>
+ * 不复用 /api/v1/flow/process-instances/{id}/terminate 的权限校验逻辑。</p>
  *
  * @author WorkBuddy
  * @date 2026-12-18

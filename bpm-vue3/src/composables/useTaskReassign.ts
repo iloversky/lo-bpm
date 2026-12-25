@@ -52,8 +52,8 @@ export function usersToOptions(users: ParticipantItem[]): SelectOption[] {
 /**
  * 待办「加签」逻辑（U-07）。
  *
- * <p>按已确认口径提供三种方式：分办（POST /restOperate/assign）、
- * 委派（POST /restOperate/consult）、转办（POST /restOperate/taskAssign）。
+ * <p>按已确认口径提供三种方式：分办（POST /api/v1/flow/tasks/{taskId}/assign）、
+ * 委派（POST /api/v1/flow/tasks/{taskId}/delegate）、转办（POST /api/v1/flow/tasks/{taskId}/transfer）。
  * 分办/转办直接换处理人；委派保留原处理人（owner）在办结后交回。
  * 选人候选来自 GET /api/my/users（与登录同源的本地用户）。</p>
  */

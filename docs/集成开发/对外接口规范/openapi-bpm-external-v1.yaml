@@ -1,0 +1,725 @@
+openapi: 3.0.3
+info:
+  title: lo-bpm 对外接口（业务系统接入）
+  version: 1.0.0
+  description: |
+    业务系统调用 lo-bpm 的HTTP契约（前缀 /api/v1/**）。
+    - 认证：POST /api/v1/auth/token 用 appKey+appSecret 换 Bearer Token；其余接口带 Authorization: Bearer <accessToken>。
+    - 统一响应：{ code, message, data }；分页 data 为 { list, total, pageNum, pageSize }。
+    - 错误码：1001 参数错误 / 1003 未授权（Token 缺失-无效-过期）/ 1004 无权限 / 2001 业务校验失败。
+    - 说明文档：docs/集成开发/对外接口规范/接口说明.md
+    - 旧接口 /restOperate/**、/procOperate/** 已于四期删除，本契约不含旧路径。
+  contact:
+    name: BPM 平台组
+servers:
+  - url: http://localhost:8889
+    description: 本地/测试
+  - url: https://{domain}
+    description: 生产（Nginx 反代）
+    variables:
+      domain:
+        default: bpm.example.com
+tags:
+  - name: auth
+    description: 认证与 Token
+  - name: flow
+    description: 流程实例与任务办理
+  - name: definitions
+    description: 流程定义查询与治理
+  - name: events
+    description: 事件、通知与外部调用日志
+  - name: identity
+    description: 参与者解析
+  - name: timeout
+    description: 超时扫描与任务计时
+  - name: approval
+    description: 签批语义计算
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/auth/token:
+    post:
+      tags: [auth]
+      summary: appKey + appSecret 换取 Access Token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [appKey, appSecret]
+              properties:
+                appKey:
+                  type: string
+                  description: 系统接入时生成的 appKey（兼容旧字段 account）
+                appSecret:
+                  type: string
+      responses:
+        '200':
+          description: 换取成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Result'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/TokenVo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/me:
+    get:
+      tags: [auth]
+      summary: 当前 Token 主体信息
+      responses:
+        '200':
+          description: 主体信息（systemCode/tokenId/tokenType/authType/scopes/expiresAt）
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/flow/process-instances:
+    post:
+      tags: [flow]
+      summary: 启动流程实例（或对已存在实例再次提交）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartRequest'
+      responses:
+        '200':
+          description: 返回 ProcInstance
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/flow/process-instances/{procInstId}:
+    get:
+      tags: [flow]
+      summary: 查询实例详情
+      parameters:
+        - $ref: '#/components/parameters/ProcInstId'
+        - name: username
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: ProcInstance }
+  /api/v1/flow/process-instances/{procInstId}/history:
+    get:
+      tags: [flow]
+      summary: 审批历史
+      parameters:
+        - $ref: '#/components/parameters/ProcInstId'
+      responses:
+        '200': { description: 历史节点与意见列表 }
+  /api/v1/flow/process-instances/next-node-candidates:
+    post:
+      tags: [flow]
+      summary: 下一节点候选（含条件网关求值）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NextNodeRequest'
+      responses:
+        '200': { description: 候选节点列表 }
+  /api/v1/flow/tasks:
+    get:
+      tags: [flow]
+      summary: 我的待办（分页）
+      parameters:
+        - $ref: '#/components/parameters/Username'
+        - name: procDefId
+          in: query
+          schema: { type: string }
+        - name: busKey
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/PageNum'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: 分页待办
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Result'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PageResult'
+  /api/v1/flow/tasks/approved:
+    get:
+      tags: [flow]
+      summary: 我的已办（分页）
+      parameters:
+        - $ref: '#/components/parameters/Username'
+        - name: procDefId
+          in: query
+          schema: { type: string }
+        - name: busKey
+          in: query
+          schema: { type: string }
+        - name: flowStatus
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/PageNum'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: 分页已办 }
+  /api/v1/flow/tasks/pending:
+    get:
+      tags: [flow]
+      summary: 我的待办（不分页）
+      parameters:
+        - $ref: '#/components/parameters/Username'
+      responses:
+        '200': { description: 待办列表 }
+  /api/v1/flow/tasks/{taskId}:
+    get:
+      tags: [flow]
+      summary: 任务详情（带处理权限校验）
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - $ref: '#/components/parameters/Username'
+      responses:
+        '200': { description: ProcInstance }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/flow/tasks/{taskId}/previous-nodes:
+    get:
+      tags: [flow]
+      summary: 可退回节点
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200': { description: 可退回节点列表 }
+  /api/v1/flow/tasks/{taskId}/submit:
+    post:
+      tags: [flow]
+      summary: 提交任务
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitRequest'
+      responses:
+        '200': { description: ProcInstance }
+        '422':
+          $ref: '#/components/responses/BizError'
+  /api/v1/flow/tasks/{taskId}/back:
+    post:
+      tags: [flow]
+      summary: 退回任务
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackRequest'
+      responses:
+        '200': { description: ProcInstance }
+        '422':
+          $ref: '#/components/responses/BizError'
+  /api/v1/flow/tasks/{taskId}/assign:
+    post:
+      tags: [flow]
+      summary: 分办（指定下一处理人，variables.nextUser）
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskActionRequest'
+      responses:
+        '200': { description: ProcInstance }
+  /api/v1/flow/tasks/{taskId}/delegate:
+    post:
+      tags: [flow]
+      summary: 委派
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskActionRequest'
+      responses:
+        '200': { description: ProcInstance }
+  /api/v1/flow/tasks/{taskId}/delegate-complete:
+    post:
+      tags: [flow]
+      summary: 完成委派
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskActionRequest'
+      responses:
+        '200': { description: ProcInstance }
+  /api/v1/flow/tasks/{taskId}/transfer:
+    post:
+      tags: [flow]
+      summary: 转办（按任务）
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+      responses:
+        '200': { description: 是否成功 }
+  /api/v1/flow/process-instances/{procInstId}/transfer:
+    post:
+      tags: [flow]
+      summary: 转办（按实例，仅单待办）
+      parameters:
+        - $ref: '#/components/parameters/ProcInstId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+      responses:
+        '200': { description: 是否成功 }
+  /api/v1/flow/process-instances/{procInstId}/terminate:
+    post:
+      tags: [flow]
+      summary: 终止流程实例
+      parameters:
+        - $ref: '#/components/parameters/ProcInstId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TerminateRequest'
+      responses:
+        '200': { description: ProcInstance }
+  /api/v1/flow/tasks/recall:
+    post:
+      tags: [flow]
+      summary: 撤回任务（支持批量）
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecallRequest'
+      responses:
+        '200': { description: ProcInstance }
+  /api/v1/flow/agents:
+    get:
+      tags: [flow]
+      summary: 代理人列表
+      parameters:
+        - $ref: '#/components/parameters/Username'
+      responses:
+        '200': { description: 代理人账号列表 }
+  /api/v1/definitions:
+    get:
+      tags: [definitions]
+      summary: 查询可发起的流程定义（按授权过滤）
+      responses:
+        '200': { description: 流程定义列表 }
+  /api/v1/definitions/{definitionId}:
+    get:
+      tags: [definitions]
+      summary: 流程定义详情
+      parameters:
+        - name: definitionId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: 定义详情 }
+  /api/v1/definitions/{definitionId}/instances/count:
+    get:
+      tags: [definitions]
+      summary: 在途实例数
+      parameters:
+        - name: definitionId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: 实例数 }
+  /api/v1/definitions/supported-elements:
+    get:
+      tags: [definitions]
+      summary: 支持的 BPMN 图元与属性清单
+      responses:
+        '200': { description: 图元清单 }
+  /api/v1/events/publish:
+    post:
+      tags: [events]
+      summary: 发布业务事件（写 Outbox 并按订阅投递）
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                eventType: { type: string }
+                bizId: { type: string }
+                idempotencyKey:
+                  type: string
+                  description: 相同键只落一条事件
+                payload:
+                  type: object
+                  additionalProperties: true
+      responses:
+        '200': { description: 事件已接收或已存在 }
+  /api/v1/events/notify/send:
+    post:
+      tags: [events]
+      summary: 主动发一条通知（模板 + 渠道）
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                templateCode: { type: string }
+                channel: { type: string, enum: [EMAIL, DINGTALK] }
+                target: { type: string }
+                variables:
+                  type: object
+                  additionalProperties: true
+      responses:
+        '200': { description: 发送日志 }
+  /api/v1/events/notify/logs:
+    get:
+      tags: [events]
+      summary: 通知发送日志
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 100 }
+      responses:
+        '200': { description: 日志列表 }
+  /api/v1/events/external-calls:
+    get:
+      tags: [events]
+      summary: 外部调用日志
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 100 }
+      responses:
+        '200': { description: 调用日志列表 }
+  /api/v1/identity/resolve:
+    post:
+      tags: [identity]
+      summary: 参与者表达式解析
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                systemCode: { type: string }
+                expression: { type: string, description: '如 deptLeader:u1001:1、role:R1、user:u1,u2' }
+                variables:
+                  type: object
+                  additionalProperties: true
+      responses:
+        '200': { description: 人员列表 }
+  /api/v1/timeout/scheduler:
+    get:
+      tags: [timeout]
+      summary: 调度器描述（建议周期与入参）
+      responses:
+        '200': { description: 调度描述 }
+  /api/v1/timeout/scan:
+    post:
+      tags: [timeout]
+      summary: 执行一次超时扫描
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                limit: { type: integer, default: 500 }
+                now: { type: integer, format: int64, description: 指定扫描时间（毫秒），缺省当前时间 }
+      responses:
+        '200':
+          description: 扫描结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanResult'
+  /api/v1/timeout/tasks:
+    post:
+      tags: [timeout]
+      summary: 登记/更新任务超时配置
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeoutTaskRegister'
+      responses:
+        '200': { description: 任务状态 }
+  /api/v1/timeout/tasks/{taskId}:
+    get:
+      tags: [timeout]
+      summary: 任务超时状态
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200': { description: 任务状态（timeoutAt/nextActionAt/remindCount 等） }
+  /api/v1/timeout/tasks/{taskId}/complete:
+    post:
+      tags: [timeout]
+      summary: 标记任务完成，停止计时
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200': { description: 状态 }
+  /api/v1/timeout/tasks/{taskId}/events:
+    get:
+      tags: [timeout]
+      summary: 任务超时事件流水
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200': { description: 事件列表 }
+  /api/v1/approval/dedupe:
+    post:
+      tags: [approval]
+      summary: 重复审批人去重计算
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200': { description: 去重结果 }
+  /api/v1/approval/adjacent/evaluate:
+    post:
+      tags: [approval]
+      summary: 相邻节点重复审批人策略求值
+      responses:
+        '200': { description: 求值结果 }
+  /api/v1/approval/multi-instance/evaluate:
+    post:
+      tags: [approval]
+      summary: 多实例（会签/或签）结果求值
+      responses:
+        '200': { description: 求值结果 }
+  /api/v1/approval/node-config/parse:
+    post:
+      tags: [approval]
+      summary: 解析节点签批语义配置
+      responses:
+        '200': { description: 解析结果 }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+  parameters:
+    ProcInstId:
+      name: procInstId
+      in: path
+      required: true
+      schema: { type: string }
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema: { type: string }
+    Username:
+      name: username
+      in: query
+      required: true
+      description: 实际操作人账号（与 Token 无关）
+      schema: { type: string }
+    PageNum:
+      name: pageNum
+      in: query
+      schema: { type: integer, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, default: 10 }
+  responses:
+    BadRequest:
+      description: 参数错误（code 1001）
+    Unauthorized:
+      description: 未授权（code 1003，Token 缺失/无效/过期/吊销）
+    Forbidden:
+      description: 无权限（code 1004，Scope 不足或流程不在授权范围）
+    BizError:
+      description: 业务校验失败（code 2001）
+  schemas:
+    Result:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: ok
+        data:
+          type: object
+    PageResult:
+      type: object
+      properties:
+        list:
+          type: array
+          items:
+            type: object
+        total: { type: integer }
+        pageNum: { type: integer }
+        pageSize: { type: integer }
+    TokenVo:
+      type: object
+      properties:
+        tokenType: { type: string, example: Bearer }
+        accessToken: { type: string }
+        tokenId: { type: string }
+        systemCode: { type: string }
+        expiresIn: { type: integer, description: 有效期（秒） }
+        expiresAt: { type: string }
+        scopes: { type: string, example: 'flow:read,flow:write' }
+    ProcInstance:
+      type: object
+      properties:
+        procInstId: { type: string }
+        procName: { type: string }
+        busKey: { type: string }
+        startUser: { type: string }
+        submitUser: { type: string }
+        curNode: { type: string }
+        curNodeId: { type: string }
+        currUser: { type: string }
+        runStat: { type: string }
+        startTime: { type: string }
+        endTime: { type: string }
+        modelId: { type: string }
+    StartRequest:
+      type: object
+      required: [procDefId, busKey, username]
+      properties:
+        procDefId: { type: string }
+        instId: { type: string }
+        busKey: { type: string }
+        startNodeId: { type: string }
+        username: { type: string }
+        variables:
+          type: object
+          additionalProperties: true
+    SubmitRequest:
+      type: object
+      required: [username]
+      properties:
+        actDefId: { type: string, description: 当前节点 ID }
+        destinationNodeId: { type: string, description: 目标节点 ID（可选） }
+        username: { type: string }
+        variables:
+          type: object
+          additionalProperties: true
+    BackRequest:
+      type: object
+      required: [username]
+      properties:
+        targetNodeId: { type: string }
+        username: { type: string }
+        variables:
+          type: object
+          additionalProperties: true
+    TaskActionRequest:
+      type: object
+      properties:
+        procInstId: { type: string }
+        username: { type: string }
+        variables:
+          type: object
+          additionalProperties: true
+    TransferRequest:
+      type: object
+      required: [procInstId, targetUserId]
+      properties:
+        procInstId: { type: string }
+        targetUserId: { type: string }
+    TerminateRequest:
+      type: object
+      properties:
+        taskId: { type: string }
+        reason: { type: string }
+        username: { type: string }
+    RecallRequest:
+      type: object
+      properties:
+        taskIds:
+          type: array
+          items: { type: string }
+        targetNodeId: { type: string }
+        comment: { type: string }
+        nextUser: { type: string }
+        username: { type: string }
+    NextNodeRequest:
+      type: object
+      properties:
+        procDefId: { type: string }
+        actDefId: { type: string }
+        procInstId: { type: string }
+        username: { type: string }
+        variables:
+          type: object
+          additionalProperties: true
+    ScanResult:
+      type: object
+      properties:
+        skipped: { type: boolean }
+        skipReason: { type: string }
+        scanned: { type: integer }
+        reminded: { type: integer }
+        escalated: { type: integer }
+        autoPassed: { type: integer }
+        autoPassFailed: { type: integer }
+        errors: { type: integer }
+        details:
+          type: array
+          items: { type: string }
+    TimeoutTaskRegister:
+      type: object
+      required: [systemCode, taskId]
+      properties:
+        systemCode: { type: string }
+        taskId: { type: string }
+        procInstId: { type: string }
+        processKey: { type: string }
+        nodeId: { type: string }
+        nodeName: { type: string }
+        assignee: { type: string }
+        dueHours: { type: number, description: 工作小时数 }
+        dueExpression: { type: string, description: '如 +24h、+3d（1d=8 工作小时）' }
+        calendarCode: { type: string }
+        remindEnabled: { type: boolean }
+        remindMaxCount: { type: integer }
+        remindIntervalMinutes: { type: integer }
+        escalateEnabled: { type: boolean }
+        escalationExpression: { type: string }
+        autoPassEnabled: { type: boolean }
+        startAt: { type: integer, format: int64, description: 任务创建时间（毫秒），便于回放 }

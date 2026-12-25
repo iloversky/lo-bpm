@@ -28,7 +28,7 @@ import { useProcOps } from '@/composables/useProcOps'
  * 流程实例管理页（T-24 列表 + T-25 详情/轨迹跳转，替代旧页 procInstManage.html）。
  *
  * <p>列表数据来自 GET /api/proc-insts（JSON 分页）；详情来自存量
- * GET /restOperate/procInstInfo；轨迹直接跳设计器三态路由
+ * GET /api/v1/flow/process-instances/{procInstId}；轨迹直接跳设计器三态路由
  * `/designer?mode=trace&modelId=xxx&procInstId=yyy`（iframe 指向 showInstModeler.html）。</p>
  */
 const dict = useDictStore()
@@ -234,15 +234,15 @@ const columns: DataTableColumns<ProcInstItem> = [
         }
       })
   },
-  { title: '流程实例号', key: 'procInstId', render: (row) => row.procInstId },
-  { title: '系统别', key: 'systemName', render: (row) => row.systemName ?? '-' },
-  { title: '流程名称', key: 'procName', render: (row) => row.procName ?? '-' },
-  { title: '流程开启人', key: 'startUser', render: (row) => row.startUser ?? '-' },
-  { title: '业务单据号', key: 'busKey', render: (row) => row.busKey ?? '-' },
-  { title: '提交人', key: 'submitUser', render: (row) => row.submitUser ?? '-' },
-  { title: '开始时间', key: 'startTime', render: (row) => formatTime(row.startTime) },
-  { title: '结束时间', key: 'endTime', render: (row) => formatTime(row.endTime) },
-  { title: '当前节点', key: 'curNode', render: (row) => row.curNode ?? '-' }
+  { title: '流程实例号', key: 'procInstId', width: 110, ellipsis: { tooltip: true }, render: (row) => row.procInstId },
+  { title: '系统别', key: 'systemName', width: 110, ellipsis: { tooltip: true }, render: (row) => row.systemName ?? '-' },
+  { title: '流程名称', key: 'procName', width: 170, ellipsis: { tooltip: true }, render: (row) => row.procName ?? '-' },
+  { title: '流程开启人', key: 'startUser', width: 120, ellipsis: { tooltip: true }, render: (row) => row.startUser ?? '-' },
+  { title: '业务单据号', key: 'busKey', width: 150, ellipsis: { tooltip: true }, render: (row) => row.busKey ?? '-' },
+  { title: '提交人', key: 'submitUser', width: 120, ellipsis: { tooltip: true }, render: (row) => row.submitUser ?? '-' },
+  { title: '开始时间', key: 'startTime', width: 165, ellipsis: { tooltip: true }, render: (row) => formatTime(row.startTime) },
+  { title: '结束时间', key: 'endTime', width: 165, ellipsis: { tooltip: true }, render: (row) => formatTime(row.endTime) },
+  { title: '当前节点', key: 'curNode', width: 150, ellipsis: { tooltip: true }, render: (row) => row.curNode ?? '-' }
 ]
 
 /** 详情展示字段：详情接口优先，缺失字段回退列表行（旧详情 SQL 不返回系统别/流程名/runStat） */
@@ -295,7 +295,7 @@ defineExpose({
 </script>
 
 <template>
-  <n-card title="流程实例管理">
+  <n-card title="流程实例">
     <n-space vertical :size="16">
       <!-- 查询区：系统别 / 流程名称 / 业务单号 / 提交人 / 运行状态，对齐旧页面筛选条件 -->
       <n-space align="center" :size="12">
@@ -364,6 +364,7 @@ defineExpose({
         :loading="loading"
         :bordered="false"
         :single-line="false"
+        :scroll-x="1320"
         :row-key="(row: ProcInstItem) => row.procInstId"
       />
 

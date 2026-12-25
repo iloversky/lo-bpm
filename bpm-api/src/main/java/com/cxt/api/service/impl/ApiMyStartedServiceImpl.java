@@ -22,7 +22,7 @@ import java.util.List;
  * 我的发起查询与操作服务实现（U-11 列表、U-13 发起人终止）。
  *
  * <p>发起人固定取会话登录名；分页使用 PageHelper，Mapper 返回 null 归一为空列表。
- * 终止只允许发起人操作本人发起的运行中实例，与存量 /restOperate/delete（要求当前处理人）
+ * 终止只允许发起人操作本人发起的运行中实例，与通用终止接口 /api/v1/flow/process-instances/{id}/terminate（要求当前处理人）
  * 解耦，不修改存量实现。</p>
  *
  * @author WorkBuddy

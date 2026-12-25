@@ -39,11 +39,17 @@ public class BpmNotifyServiceImpl {
             throw new IllegalArgumentException("模板请求不能为空");
         }
         String systemCode = BpmEventMaps.str(req, "systemCode", "GLOBAL");
-        String templateCode = BpmEventMaps.str(req, "templateCode");
+        String rawTemplateCode = BpmEventMaps.str(req, "templateCode");
+        BpmNotifyTemplateType templateType = BpmNotifyTemplateType.fromCode(rawTemplateCode);
+        if (rawTemplateCode == null || templateType == null) {
+            throw new IllegalArgumentException("模板类型不支持：" + rawTemplateCode
+                    + "，可选值：" + BpmNotifyTemplateType.supportedCodes());
+        }
+        String templateCode = templateType.code();
         String channel = normalizeChannel(BpmEventMaps.str(req, "channel"));
         String content = BpmEventMaps.str(req, "contentTemplate");
-        if (templateCode == null || channel == null || content == null || content.trim().isEmpty()) {
-            throw new IllegalArgumentException("templateCode、channel、contentTemplate 不能为空");
+        if (channel == null || content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("channel、contentTemplate 不能为空");
         }
         Map<String, Object> existing = mapper.selectTemplate(systemCode, templateCode, channel);
         Date now = new Date();

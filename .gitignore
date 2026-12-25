@@ -1,0 +1,28 @@
+# 构建产物
+target/
+dist/
+node_modules/
+*.class
+*.jar
+!release/**/*.jar
+
+# 运行日志（含本地联调日志）
+*.log
+log/
+bpmLog/
+logs/
+
+# 临时/本地文件
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+.idea/
+.vscode/
+*.iml
+.workbuddy/
+
+# 本地环境变量
+.env
+.env.local
+*.env.local

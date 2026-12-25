@@ -182,8 +182,8 @@ function needsFallbackUsers(ctx: SubmitContext): boolean {
 /**
  * 待办「提交」逻辑（U-05）。
  *
- * <p>提交前先取详情（GET /restOperate/procInstInfo）补齐 procDefId/actDefId/procInstId，
- * 再取下一节点候选（GET /restOperate/getNextNodeInfo）；确认后 POST /restOperate/submit，
+ * <p>提交前先取详情（GET /api/v1/flow/process-instances/{procInstId}）补齐 procDefId/actDefId/procInstId，
+ * 再取下一节点候选（GET /api/v1/flow/process-instances/next-node-candidates）；确认后 POST /api/v1/flow/tasks/{taskId}/submit，
  * variables 携带 comment / nextUser / action / skip（skip 留空走常规 submit 分支）。
  * userName 由适配层自动注入登录名（C-04）。</p>
  */

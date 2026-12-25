@@ -21,6 +21,10 @@ public class BpmNotifyConfigService {
     public static final String KEY_RETRY_MAX = "notify.retry.max";
     public static final String KEY_RETRY_INTERVAL = "notify.retry.intervalSeconds";
 
+    private static final List<String> POLICY_SCOPES = Arrays.asList("PROCESS", "SYSTEM", "GLOBAL");
+    private static final List<String> POLICY_KEYS = Arrays.asList(
+            KEY_CHANNELS, KEY_PROCESS_URL, KEY_RETRY_MAX, KEY_RETRY_INTERVAL);
+
     private final BpmNotifyServiceImpl notifyService;
     private final BpmConfigCenterService configCenter;
     private final JdbcTemplate jdbcTemplate;
@@ -45,45 +49,147 @@ public class BpmNotifyConfigService {
         return notifyService.channelNames();
     }
 
-    public Map<String, Object> getPolicy(String systemCode, String processKey, String nodeId) {
+    /** 统一通知策略（待办 + 超时），按 PROCESS > SYSTEM > GLOBAL 逐级覆盖，不支持节点作用域。 */
+    public Map<String, Object> getPolicy(String systemCode, String processKey) {
         Map<String, Object> result = new LinkedHashMap<String, Object>();
         result.put("systemCode", systemCode);
         result.put("processKey", processKey);
-        result.put("nodeId", nodeId);
-        result.put("channels", parseChannels(configCenter.getValue(KEY_CHANNELS, systemCode, processKey, nodeId,
+        result.put("channels", parseChannels(configCenter.getValue(KEY_CHANNELS, systemCode, processKey, null,
                 "[\"EMAIL\",\"DINGTALK\"]")));
-        result.put("processUrl", configCenter.getValue(KEY_PROCESS_URL, systemCode, processKey, nodeId,
+        result.put("processUrl", configCenter.getValue(KEY_PROCESS_URL, systemCode, processKey, null,
                 "/task/todo?taskId=${taskId}"));
-        result.put("retryMax", parseInt(configCenter.getValue(KEY_RETRY_MAX, systemCode, processKey, nodeId, "3")));
+        result.put("retryMax", parseInt(configCenter.getValue(KEY_RETRY_MAX, systemCode, processKey, null, "3")));
         result.put("retryIntervalSeconds",
-                parseInt(configCenter.getValue(KEY_RETRY_INTERVAL, systemCode, processKey, nodeId, "60")));
+                parseInt(configCenter.getValue(KEY_RETRY_INTERVAL, systemCode, processKey, null, "60")));
+        Map<String, Object> sources = new LinkedHashMap<String, Object>();
+        sources.put("channels", scopeOf(KEY_CHANNELS, systemCode, processKey));
+        sources.put("processUrl", scopeOf(KEY_PROCESS_URL, systemCode, processKey));
+        sources.put("retryMax", scopeOf(KEY_RETRY_MAX, systemCode, processKey));
+        sources.put("retryIntervalSeconds", scopeOf(KEY_RETRY_INTERVAL, systemCode, processKey));
+        result.put("sources", sources);
         result.put("availableChannels", notifyService.channelNames());
         return result;
+    }
+
+    /** 兼容旧调用：通知策略不再支持节点作用域，nodeId 会被忽略。 */
+    public Map<String, Object> getPolicy(String systemCode, String processKey, String nodeId) {
+        return getPolicy(systemCode, processKey);
+    }
+
+    /** 列出已配置的统一通知策略（可按 PROCESS / SYSTEM / GLOBAL 过滤）。 */
+    public List<Map<String, Object>> listPolicies(String scopeType) {
+        String scope = null;
+        if (notBlank(scopeType)) {
+            scope = normalizePolicyScope(scopeType);
+        }
+        List<Map<String, Object>> rows = configCenter.listItems(scope, null, null);
+        Map<String, Map<String, Object>> grouped = new LinkedHashMap<String, Map<String, Object>>();
+        for (Map<String, Object> row : rows) {
+            String configKey = str(row.get("configKey"));
+            if (!POLICY_KEYS.contains(configKey)) {
+                continue;
+            }
+            String rowScope = str(row.get("scopeType"));
+            String rowKey = str(row.get("scopeKey"));
+            if (!POLICY_SCOPES.contains(rowScope)) {
+                continue;
+            }
+            String groupKey = rowScope + "|" + rowKey;
+            Map<String, Object> policy = grouped.get(groupKey);
+            if (policy == null) {
+                policy = new LinkedHashMap<String, Object>();
+                policy.put("scopeType", rowScope);
+                policy.put("scopeKey", rowKey);
+                policy.put("systemCode", "SYSTEM".equals(rowScope) ? rowKey : null);
+                policy.put("processKey", "PROCESS".equals(rowScope) ? rowKey : null);
+                policy.put("channels", null);
+                policy.put("processUrl", null);
+                policy.put("retryMax", null);
+                policy.put("retryIntervalSeconds", null);
+                policy.put("updatedBy", null);
+                policy.put("updatedAt", null);
+                grouped.put(groupKey, policy);
+            }
+            Object value = row.get("value");
+            if (KEY_CHANNELS.equals(configKey)) {
+                policy.put("channels", parseChannels(value == null ? null : String.valueOf(value)));
+            } else if (KEY_PROCESS_URL.equals(configKey)) {
+                policy.put("processUrl", value == null ? "" : String.valueOf(value));
+            } else if (KEY_RETRY_MAX.equals(configKey)) {
+                policy.put("retryMax", parseInt(value == null ? null : String.valueOf(value)));
+            } else if (KEY_RETRY_INTERVAL.equals(configKey)) {
+                policy.put("retryIntervalSeconds", parseInt(value == null ? null : String.valueOf(value)));
+            }
+            Object updatedAt = row.get("updatedAt");
+            if (updatedAt instanceof java.util.Date
+                    && (!(policy.get("updatedAt") instanceof java.util.Date)
+                    || ((java.util.Date) updatedAt).after((java.util.Date) policy.get("updatedAt")))) {
+                policy.put("updatedAt", updatedAt);
+                policy.put("updatedBy", row.get("updatedBy"));
+            }
+        }
+        return new ArrayList<Map<String, Object>>(grouped.values());
+    }
+
+    /** 删除某个作用域下的通知策略，删除后自动回退到上层策略。 */
+    public boolean deletePolicy(String scopeType, String scopeKey, String operator) {
+        String scope = normalizePolicyScope(scopeType);
+        String key = "GLOBAL".equals(scope) ? "GLOBAL" : trimToNull(str(scopeKey));
+        if (!"GLOBAL".equals(scope) && key == null) {
+            throw new IllegalArgumentException(scope + " 作用域必须指定作用域键");
+        }
+        List<Map<String, Object>> rows = configCenter.listItems(scope, key, null);
+        int deleted = 0;
+        for (Map<String, Object> row : rows) {
+            if (POLICY_KEYS.contains(str(row.get("configKey")))) {
+                configCenter.delete(str(row.get("id")), operator);
+                deleted++;
+            }
+        }
+        return deleted > 0;
     }
 
     public Map<String, Object> savePolicy(Map<String, Object> body, String operator) {
         if (body == null) {
             throw new IllegalArgumentException("通知策略请求不能为空");
         }
-        String systemCode = str(body.get("systemCode"));
-        String processKey = str(body.get("processKey"));
-        String nodeId = str(body.get("nodeId"));
-        String scopeType = str(body.get("scopeType"));
-        String scopeKey = str(body.get("scopeKey"));
+        String systemCode = trimToNull(str(body.get("systemCode")));
+        String processKey = trimToNull(str(body.get("processKey")));
+        String scopeType = trimToNull(str(body.get("scopeType")));
+        String scopeKey = trimToNull(str(body.get("scopeKey")));
         if (scopeType == null) {
-            if (notBlank(nodeId)) {
-                scopeType = "NODE";
-                scopeKey = nodeId;
-            } else if (notBlank(processKey)) {
+            if (notBlank(str(body.get("nodeId")))) {
+                throw new IllegalArgumentException("通知策略不支持节点作用域，仅支持 流程 / 系统 / 全局");
+            }
+            if (processKey != null) {
                 scopeType = "PROCESS";
                 scopeKey = processKey;
-            } else if (notBlank(systemCode)) {
+            } else if (systemCode != null) {
                 scopeType = "SYSTEM";
                 scopeKey = systemCode;
             } else {
                 scopeType = "GLOBAL";
                 scopeKey = "GLOBAL";
             }
+        } else {
+            scopeType = normalizePolicyScope(scopeType);
+            if ("GLOBAL".equals(scopeType)) {
+                scopeKey = "GLOBAL";
+            } else if (scopeKey == null) {
+                if ("PROCESS".equals(scopeType)) {
+                    scopeKey = processKey;
+                } else {
+                    scopeKey = systemCode;
+                }
+            }
+            if (scopeKey == null) {
+                throw new IllegalArgumentException(scopeType + " 作用域必须指定作用域键");
+            }
+        }
+        if ("SYSTEM".equals(scopeType)) {
+            systemCode = scopeKey;
+        } else if ("PROCESS".equals(scopeType)) {
+            processKey = scopeKey;
         }
         List<String> saved = new ArrayList<String>();
         if (body.containsKey("channels")) {
@@ -126,7 +232,7 @@ public class BpmNotifyConfigService {
         result.put("scopeType", scopeType);
         result.put("scopeKey", scopeKey);
         result.put("savedKeys", saved);
-        result.put("effective", getPolicy(systemCode, processKey, nodeId));
+        result.put("effective", getPolicy(systemCode, processKey));
         return result;
     }
 
@@ -139,8 +245,22 @@ public class BpmNotifyConfigService {
         String channel = str(body.get("channel"));
         String target = str(body.get("target"));
         String bizId = strOr(body.get("bizId"), "test-" + System.currentTimeMillis());
-        if (!notBlank(templateCode) || !notBlank(channel) || !notBlank(target)) {
-            throw new IllegalArgumentException("templateCode、channel、target 不能为空");
+        BpmNotifyTemplateType templateType = BpmNotifyTemplateType.fromCode(templateCode);
+        if (templateType == null) {
+            throw new IllegalArgumentException("模板类型不支持：" + templateCode
+                    + "，可选值：" + BpmNotifyTemplateType.supportedCodes());
+        }
+        templateCode = templateType.code();
+        String normalizedChannel = BpmNotifyServiceImpl.normalizeChannel(channel);
+        if (!notBlank(normalizedChannel)) {
+            throw new IllegalArgumentException("channel 不能为空");
+        }
+        if ("DINGTALK".equals(normalizedChannel) && !notBlank(target)) {
+            // 钉钉使用全局群机器人，target 仅作为通知日志中的目标标识。
+            target = "默认钉钉群";
+        }
+        if (!notBlank(target)) {
+            throw new IllegalArgumentException("target 不能为空");
         }
         Map<String, Object> variables = new LinkedHashMap<String, Object>();
         variables.put("taskId", "T-TEST-001");
@@ -186,10 +306,39 @@ public class BpmNotifyConfigService {
                 null);
     }
 
-    public String processUrl(String systemCode, String processKey, String nodeId, String taskId) {
-        String template = configCenter.getValue(KEY_PROCESS_URL, systemCode, processKey, nodeId,
+    public String processUrl(String systemCode, String processKey, String taskId) {
+        String template = configCenter.getValue(KEY_PROCESS_URL, systemCode, processKey, null,
                 "/task/todo?taskId=${taskId}");
         return template == null ? "" : template.replace("${taskId}", taskId == null ? "" : taskId);
+    }
+
+    /** 兼容旧调用：通知策略不再使用节点作用域，nodeId 会被忽略。 */
+    public String processUrl(String systemCode, String processKey, String nodeId, String taskId) {
+        return processUrl(systemCode, processKey, taskId);
+    }
+
+    private String scopeOf(String key, String systemCode, String processKey) {
+        BpmConfigCenterService.EffectiveConfig effective =
+                configCenter.resolveEffective(key, systemCode, processKey, null);
+        if (effective == null || effective.scopeType == null) {
+            return "DEFAULT";
+        }
+        return effective.scopeType;
+    }
+
+    private static String normalizePolicyScope(String scopeType) {
+        String normalized = trimToNull(str(scopeType));
+        if (normalized == null) {
+            throw new IllegalArgumentException("作用域类型不能为空");
+        }
+        normalized = normalized.toUpperCase();
+        if ("NODE".equals(normalized)) {
+            throw new IllegalArgumentException("通知策略不支持节点作用域，仅支持 流程 / 系统 / 全局");
+        }
+        if (!POLICY_SCOPES.contains(normalized)) {
+            throw new IllegalArgumentException("作用域类型不支持：" + scopeType + "，可选值：PROCESS、SYSTEM、GLOBAL");
+        }
+        return normalized;
     }
 
     private void saveItem(String scopeType, String scopeKey, String key, String value, String type,
@@ -202,7 +351,7 @@ public class BpmNotifyConfigService {
         item.put("valueType", type);
         item.put("secret", secret);
         item.put("enabled", true);
-        item.put("description", "Q-21 待办通知策略");
+        item.put("description", "Q-21 统一通知策略（待办+超时）");
         configCenter.upsert(item, operator);
     }
 
@@ -253,6 +402,14 @@ public class BpmNotifyConfigService {
 
     private static String str(Object value) {
         return value == null ? null : String.valueOf(value).trim();
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private static String strOr(Object value, String defaultValue) {

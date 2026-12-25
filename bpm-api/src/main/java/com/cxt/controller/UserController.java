@@ -3,13 +3,14 @@ package com.cxt.controller;
 import com.cxt.entity.User;
 import com.cxt.security.LoginAttemptService;
 import com.cxt.service.UserService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +34,10 @@ public class UserController {
 
     @Resource
     private LoginAttemptService loginAttemptService;
+
+    /** 后端根路径/落地页跳转的前端地址；为空时返回提示页（部署部署方按需配置） */
+    @Value("${bpm.web.home-url:}")
+    private String homeUrl;
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
     public ModelAndView toLogin() {
@@ -111,19 +116,35 @@ public class UserController {
         return "redirect:/home";
     }
 
-    //通用跳转方法
-    @RequestMapping(value = "/{viewName}", method = RequestMethod.GET)
-    public String toProcOperate(@PathVariable("viewName") String viewName, ModelMap modelMap, HttpServletRequest req,
-                                @RequestParam(value = "aimPage", required = false) String aimPage) {
-//        if(req.getParameter("closeEditor") != null)
-//        {
-//            modelMap.addAttribute("closeEditor",req.getParameter("closeEditor").toString());
-//        }
-//        System.out.println(modelMap.get("procInstId"));
-        if (aimPage != null) {
-            modelMap.addAttribute("aimPage", aimPage);
+    /**
+     * 登录成功后的落地页（前端 SPA 入口）。
+     *
+     * <p>历史实现是一条通配的 {@code @RequestMapping("/{viewName}")} 视图转发，把 /home 当成视图名交给
+     * 视图解析器，而服务端已无 home 视图，导致 “Circular view path [home]” 500。前端 VUE 化后不再需要
+     * 服务端渲染，这里直接返回一张 200 的中转页：配置了 {@code bpm.web.home-url} 就跳转到前端地址，
+     * 未配置则提示部署方配置。
+     */
+    @RequestMapping(value = {"/", "/home"}, method = RequestMethod.GET, produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
+    public String toHomePage() {
+        String target = homeUrl == null ? "" : homeUrl.trim();
+        StringBuilder html = new StringBuilder();
+        html.append("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">")
+                .append("<title>lo-bpm</title>")
+                .append("<style>body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;padding:48px;color:#1f2329}")
+                .append("a{color:#3370ff}</style></head><body>");
+        if (target.isEmpty()) {
+            html.append("<h2>登录成功</h2>")
+                    .append("<p>后端服务运行正常。前端页面由 VUE 站点提供，请访问前端地址（如 http://localhost:5173/home）。</p>")
+                    .append("<p>可通过配置项 <code>bpm.web.home-url</code> 指定访问后端根路径时自动跳转的前端地址。</p>");
+        } else {
+            html.append("<h2>登录成功，正在进入系统…</h2>")
+                    .append("<p>若未自动跳转，请点击 <a href=\"").append(target).append("\">").append(target)
+                    .append("</a></p>")
+                    .append("<script>location.replace('").append(target).append("')</script>");
         }
-        return viewName;
+        html.append("</body></html>");
+        return html.toString();
     }
 
 }

@@ -1,11 +1,6 @@
 import { ref } from 'vue'
 import type { ModelItem } from '@/api/types'
-import {
-  LEGACY_DEPLOY_SUCCESS,
-  LEGACY_SUCCESS,
-  deployModels,
-  joinModelIdAndName
-} from '@/api/legacy'
+import { deployDesignerModel } from '@/api/designer'
 
 /** 列表 depStatus 中表示“已部署”的取值，与后端 ModelVo.depStatus 契约一致 */
 const DEPLOYED_STATUS = '1'
@@ -16,22 +11,20 @@ export const DEPLOYED_DEPLOY_ERROR = '流程已在部署状态！'
 /** 未选中任何流程时的提示文案 */
 export const DEPLOY_EMPTY_ERROR = '请选择要部署的流程'
 
+/** 部署成功的固定文案（与旧页面提示保持一致） */
+export const DEPLOY_SUCCESS = '部署成功！'
+
 /**
- * 批量部署流程定义逻辑（T-16）。
+ * 批量部署流程定义逻辑（T-16，新版 `/api/designer/**` 口径）。
  *
- * <p>对齐旧页面 deployModel()：先本地拦截已部署流程（不进入确认弹层），
- * 再把选中行的 `id:name` 用英文逗号拼接，调存量 `/procOperate/deployModels`。
- * 后端成功返回固定文本“部署成功！”，业务失败（XML 错误 / BusinessException）
- * 返回中文错误串；业务错误原样抛出交给组件层展示，刷新由调用方负责。</p>
- *
- * <p>冒号参数统一由 joinModelIdAndName 生成（AC-02.3）；部署不改变状态约束，
- * 故不额外调用 checkModelStat（旧页部署同样只做本地已部署判断）。
- * 请求层网络/会话异常仍由 T-10 统一提示，不在本层重复弹窗。</p>
+ * <p>先本地拦截已部署流程（不进入确认弹层），再逐条调用
+ * `POST /api/designer/models/{id}/deploy`（后端按模型 XML 直接部署）。
+ * 任一条失败即中断并抛出带流程名的错误，避免"部分成功却提示成功"。</p>
  */
 export function useModelDeploy() {
   const submitting = ref(false)
 
-  /** 校验并批量部署；成功返回后端文本，失败抛 Error（文案可直接展示） */
+  /** 校验并批量部署；成功返回固定文案，失败抛 Error（文案可直接展示） */
   async function deploy(rows: ModelItem[]): Promise<string> {
     if (rows.length === 0) {
       throw new Error(DEPLOY_EMPTY_ERROR)
@@ -42,15 +35,15 @@ export function useModelDeploy() {
 
     submitting.value = true
     try {
-      const modelIds = rows
-        .map((row) => joinModelIdAndName(row.modelId, row.modelName))
-        .join(',')
-      const result = (await deployModels(modelIds)).trim()
-      // 兼容后端固定文案；'success' 仅作为旧接口风格兜底，不改变后端契约
-      if (result !== LEGACY_DEPLOY_SUCCESS && result !== LEGACY_SUCCESS) {
-        throw new Error(result || '部署失败')
+      for (const row of rows) {
+        try {
+          await deployDesignerModel(row.modelId)
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error)
+          throw new Error(`「${row.modelName}」部署失败：${reason}`)
+        }
       }
-      return result
+      return DEPLOY_SUCCESS
     } finally {
       submitting.value = false
     }

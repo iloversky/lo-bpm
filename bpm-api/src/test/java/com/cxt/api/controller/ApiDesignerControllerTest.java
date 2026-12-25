@@ -3,6 +3,7 @@ package com.cxt.api.controller;
 import com.cxt.api.common.Result;
 import com.cxt.api.common.ResultCodeEnum;
 import com.cxt.api.common.SessionUserHelper;
+import com.cxt.api.dto.DesignerCopyRequest;
 import com.cxt.api.dto.DesignerImportRequest;
 import com.cxt.api.dto.DesignerCreateRequest;
 import com.cxt.api.dto.DesignerSaveRequest;
@@ -10,6 +11,7 @@ import com.cxt.api.service.DesignerService;
 import com.cxt.api.service.impl.DesignerServiceImpl;
 import com.cxt.vo.DesignerDeployVo;
 import com.cxt.vo.DesignerDictVo;
+import com.cxt.vo.DesignerModelStatVo;
 import com.cxt.vo.DesignerModelVo;
 import com.cxt.vo.DesignerTraceVo;
 import org.junit.Assert;
@@ -383,6 +385,113 @@ public class ApiDesignerControllerTest {
         Assert.assertEquals(ResultCodeEnum.NOT_LOGIN.getCode(), controller.importModel(body, new MockHttpSession()).getCode());
     }
 
+    @Test
+    public void checkNameShouldReturnTrueWhenAvailable() {
+        Result<Boolean> result = controller.checkName("报销流程", "4", sessionOf("ADMIN"));
+        Assert.assertTrue(result.isSuccess());
+        Assert.assertEquals(Boolean.TRUE, result.getData());
+        Assert.assertEquals(1, fakeService.checkNameCount);
+    }
+
+    @Test
+    public void checkNameShouldReturnParamErrorWhenParamInvalid() {
+        Assert.assertEquals(ResultCodeEnum.PARAM_ERROR.getCode(),
+                controller.checkName("  ", "4", sessionOf("ADMIN")).getCode());
+        Assert.assertEquals(ResultCodeEnum.PARAM_ERROR.getCode(),
+                controller.checkName("报销流程", "abc", sessionOf("ADMIN")).getCode());
+        Assert.assertEquals(0, fakeService.checkNameCount);
+    }
+
+    @Test
+    public void checkNameShouldMapDuplicateToBizError() {
+        fakeService.checkNameError = new Exception("流程名称重复，操作失败！");
+        Result<Boolean> result = controller.checkName("报销流程", "4", sessionOf("ADMIN"));
+        Assert.assertEquals(ResultCodeEnum.BIZ_ERROR.getCode(), result.getCode());
+        Assert.assertTrue(result.getMessage().contains("流程名称重复"));
+    }
+
+    @Test
+    public void copyModelShouldReturnNewIdWhenParamsValid() {
+        fakeService.copiedId = 456;
+        DesignerCopyRequest body = new DesignerCopyRequest();
+        body.setName("报销流程_copy");
+        body.setDescription("副本");
+        body.setSystemId(4);
+
+        Result<Integer> result = controller.copyModel("41", body, sessionOf("ADMIN"));
+
+        Assert.assertTrue(result.isSuccess());
+        Assert.assertEquals(Integer.valueOf(456), result.getData());
+        Assert.assertEquals(1, fakeService.copyCount);
+        Assert.assertEquals("41", fakeService.lastModelId);
+        Assert.assertSame(body, fakeService.lastCopyRequest);
+    }
+
+    @Test
+    public void copyModelShouldValidateBodyAndLogin() {
+        Assert.assertEquals(ResultCodeEnum.PARAM_ERROR.getCode(),
+                controller.copyModel("41", null, sessionOf("ADMIN")).getCode());
+        Assert.assertEquals(ResultCodeEnum.NOT_LOGIN.getCode(),
+                controller.copyModel("41", copyBody(), new MockHttpSession()).getCode());
+        Assert.assertEquals(0, fakeService.copyCount);
+    }
+
+    @Test
+    public void modelStatShouldReturnStatAndRequireLogin() {
+        DesignerModelStatVo vo = new DesignerModelStatVo();
+        vo.setModelId(41);
+        vo.setDeployed(Boolean.FALSE);
+        vo.setDeletable(Boolean.TRUE);
+        fakeService.statVo = vo;
+
+        Result<DesignerModelStatVo> result = controller.modelStat("41", sessionOf("ADMIN"));
+
+        Assert.assertTrue(result.isSuccess());
+        Assert.assertSame(vo, result.getData());
+        Assert.assertEquals(1, fakeService.statCount);
+        Assert.assertEquals(ResultCodeEnum.NOT_LOGIN.getCode(),
+                controller.modelStat("41", new MockHttpSession()).getCode());
+    }
+
+    @Test
+    public void modelStatShouldMapBizError() {
+        fakeService.statError = new Exception("该流程不存在，操作失败！");
+        Result<DesignerModelStatVo> result = controller.modelStat("41", sessionOf("ADMIN"));
+        Assert.assertEquals(ResultCodeEnum.BIZ_ERROR.getCode(), result.getCode());
+        Assert.assertTrue(result.getMessage().contains("流程不存在"));
+    }
+
+    @Test
+    public void offlineModelShouldCallServiceAndMapBizError() {
+        Result<Void> ok = controller.offlineModel("41", sessionOf("ADMIN"));
+        Assert.assertTrue(ok.isSuccess());
+        Assert.assertEquals(1, fakeService.offlineCount);
+
+        fakeService.offlineError = new Exception("该流程有正在运行中的实例，无法下线！");
+        Result<Void> failed = controller.offlineModel("41", sessionOf("ADMIN"));
+        Assert.assertEquals(ResultCodeEnum.BIZ_ERROR.getCode(), failed.getCode());
+        Assert.assertTrue(failed.getMessage().contains("无法下线"));
+    }
+
+    @Test
+    public void deleteModelShouldCallServiceAndMapBizError() {
+        Result<Void> ok = controller.deleteModel("41", sessionOf("ADMIN"));
+        Assert.assertTrue(ok.isSuccess());
+        Assert.assertEquals(1, fakeService.deleteCount);
+
+        fakeService.deleteError = new Exception("流程已被部署，不能删除！");
+        Result<Void> failed = controller.deleteModel("41", sessionOf("ADMIN"));
+        Assert.assertEquals(ResultCodeEnum.BIZ_ERROR.getCode(), failed.getCode());
+        Assert.assertTrue(failed.getMessage().contains("不能删除"));
+    }
+
+    private static DesignerCopyRequest copyBody() {
+        DesignerCopyRequest body = new DesignerCopyRequest();
+        body.setName("报销流程_copy");
+        body.setSystemId(4);
+        return body;
+    }
+
     private static class FakeExportService extends FakeDesignerService {
         @Override
         public byte[] exportModel(String modelId) throws Exception {
@@ -536,6 +645,68 @@ public class ApiDesignerControllerTest {
                 throw thumbnailError;
             }
             return thumbnail;
+        }
+
+        private DesignerModelStatVo statVo;
+        private Exception statError;
+        private Exception deleteError;
+        private Exception offlineError;
+        private Exception checkNameError;
+        private Exception copyError;
+        private Integer copiedId;
+        private DesignerCopyRequest lastCopyRequest;
+        private int checkNameCount;
+        private int copyCount;
+        private int statCount;
+        private int offlineCount;
+        private int deleteCount;
+
+        @Override
+        public void checkModelName(String name, Integer systemId) throws Exception {
+            checkNameCount++;
+            if (checkNameError != null) {
+                throw checkNameError;
+            }
+        }
+
+        @Override
+        public Integer copyModel(String loginUser, String sourceModelId, DesignerCopyRequest request) throws Exception {
+            copyCount++;
+            lastLoginUser = loginUser;
+            lastModelId = sourceModelId;
+            lastCopyRequest = request;
+            if (copyError != null) {
+                throw copyError;
+            }
+            return copiedId;
+        }
+
+        @Override
+        public DesignerModelStatVo modelStat(String modelId) throws Exception {
+            statCount++;
+            lastModelId = modelId;
+            if (statError != null) {
+                throw statError;
+            }
+            return statVo;
+        }
+
+        @Override
+        public void offlineModel(String modelId) throws Exception {
+            offlineCount++;
+            lastModelId = modelId;
+            if (offlineError != null) {
+                throw offlineError;
+            }
+        }
+
+        @Override
+        public void deleteModel(String modelId) throws Exception {
+            deleteCount++;
+            lastModelId = modelId;
+            if (deleteError != null) {
+                throw deleteError;
+            }
         }
     }
 }

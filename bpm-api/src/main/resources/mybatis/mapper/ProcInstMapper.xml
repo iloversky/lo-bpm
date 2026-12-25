@@ -114,13 +114,20 @@
         WHERE a.proc_inst_id_ = #{piid} AND e.name_ = 'submitUser'
     </select>
 
+    <!-- 审批历史：按任务聚合意见，一个任务只返回一行，同一任务的多条意见用换行合并，
+         避免同一任务被多个 TASK_ID_ 关联分裂成重复行 -->
     <select id="findHistory" resultType="HistoryMessage">
-        SELECT b.ISPASS pass, a.*, c.MESSAGE_ comments FROM (
+        SELECT b.ISPASS pass, a.*, c.comments FROM (
             SELECT ID_ taskId, TASK_DEF_KEY_ actDefId, NAME_ actName, ASSIGNEE_ submitUser,
                    START_TIME_ receiveDate, END_TIME_ submitDate
             FROM ACT_HI_TASKINST WHERE PROC_INST_ID_ = #{procInstId}
         ) a LEFT JOIN ACT_HI_ISPASS b ON a.taskId = b.TASKID
-        LEFT JOIN ACT_HI_COMMENT c ON a.taskId = c.TASK_ID_ AND c.TYPE_ = 'comment'
+        LEFT JOIN (
+            SELECT TASK_ID_ taskId, GROUP_CONCAT(MESSAGE_ ORDER BY TIME_ SEPARATOR '\n') comments
+            FROM ACT_HI_COMMENT
+            WHERE PROC_INST_ID_ = #{procInstId} AND TYPE_ = 'comment'
+            GROUP BY TASK_ID_
+        ) c ON a.taskId = c.taskId
         ORDER BY a.taskId asc
     </select>
 

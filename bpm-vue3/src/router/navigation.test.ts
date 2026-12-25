@@ -51,8 +51,8 @@ describe('resolveNavigation 导航决策', () => {
   })
 })
 
-describe('菜单与路由常量（U-01 任务管理）', () => {
-  it('一级菜单依次为驾驶舱/流程定义/流程实例/任务管理/系统设置，系统设置位于最后', () => {
+describe('菜单与路由常量', () => {
+  it('一级菜单依次为工作台/流程定义/流程实例/任务中心/系统设置，系统设置位于最后', () => {
     expect(MENU_ITEMS.map((item) => item.key)).toEqual([
       ROUTE_NAME.HOME,
       ROUTE_NAME.MODEL_MANAGE,
@@ -62,11 +62,12 @@ describe('菜单与路由常量（U-01 任务管理）', () => {
     ])
     expect(MENU_ITEMS.some((item) => item.key === ROUTE_NAME.SYSTEM_CONFIG)).toBe(false)
     expect(MENU_ITEMS.some((item) => item.key === ROUTE_NAME.DESIGNER)).toBe(false)
-    // U-22：一级菜单显示名为「驾驶舱」，路由路径仍为 /home
-    expect(MENU_ITEMS[0].label).toBe('驾驶舱')
+    expect(MENU_ITEMS[0].label).toBe('工作台')
     expect(MENU_ITEMS[0].path).toBe(NAV_PATH.HOME)
+    expect(MENU_ITEMS[1].label).toBe('流程定义')
+    expect(MENU_ITEMS[2].label).toBe('流程实例')
     const taskGroup = MENU_ITEMS.find((item) => item.key === MENU_GROUP_KEY.TASK_MANAGE)
-    expect(taskGroup?.label).toBe('任务管理')
+    expect(taskGroup?.label).toBe('任务中心')
     expect(taskGroup?.path).toBeUndefined()
     expect(taskGroup?.children).toBe(TASK_MENU_ITEMS)
     const systemGroup = MENU_ITEMS[MENU_ITEMS.length - 1]
@@ -75,30 +76,30 @@ describe('菜单与路由常量（U-01 任务管理）', () => {
     expect(systemGroup.children).toBe(SYSTEM_CONFIG_MENU_ITEMS)
   })
 
-  it('系统设置包含引擎系统别管理 + 原系统配置 7 个二级菜单', () => {
+  it('系统设置包含系统注册与系统接入二级菜单', () => {
     expect(SYSTEM_CONFIG_MENU_ITEMS.map((item) => item.label)).toEqual([
-      '系统别管理',
-      '业务系统与凭证',
-      '配置中心',
-      '待办通知',
-      '超时与工作日历',
-      '统一待办',
-      '外部人员接口',
-      '代理配置'
+      '系统注册',
+      '系统接入',
+      '消息通知',
+      '超时配置',
+      '待办推送',
+      '人员组织接口',
+      '待办代理',
+      '参数配置'
     ])
     expect(SYSTEM_CONFIG_MENU_ITEMS.map((item) => item.path)).toEqual([
       '/system-config/system-categories',
       '/system-config/systems',
-      '/system-config/config',
       '/system-config/notify',
       '/system-config/timeout',
       '/system-config/todo',
       '/system-config/identity',
-      '/system-config/agent'
+      '/system-config/agent',
+      '/system-config/config'
     ])
   })
 
-  it('任务管理包含 5 个二级菜单：我的发起/待办/已办/待阅/已阅', () => {
+  it('任务中心包含 5 个二级菜单：我的发起/待办/已办/待阅/已阅', () => {
     expect(TASK_MENU_ITEMS.map((item) => item.key)).toEqual([
       ROUTE_NAME.TASK_STARTED,
       ROUTE_NAME.TASK_TODO,

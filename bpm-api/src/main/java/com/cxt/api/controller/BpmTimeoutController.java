@@ -30,6 +30,36 @@ public class BpmTimeoutController {
         this.timeoutService = timeoutService;
     }
 
+    @GetMapping("/scheduler")
+    public ResponseEntity<Result<?>> schedulerDescriptor() {
+        if (BpmTenantContext.currentSystemCode() == null) {
+            return unauthorized();
+        }
+        java.util.Map<String, Object> descriptor = new java.util.LinkedHashMap<String, Object>();
+        descriptor.put("jobCode", "bpm-timeout-scan");
+        descriptor.put("jobName", "BPM 超时任务扫描");
+        descriptor.put("endpoint", "/api/v1/timeout/scan");
+        descriptor.put("method", "POST");
+        descriptor.put("authType", "BEARER");
+        descriptor.put("suggestedCron", "0 * * * * ?");
+        descriptor.put("bodySample", java.util.Collections.singletonMap("limit", 200));
+        descriptor.put("description", "扫描已到期的超时任务并执行提醒、升级与到期自动跳过；需由统一定时任务管理中心调度。");
+        return ResponseEntity.ok(Result.success(descriptor));
+    }
+
+    @PostMapping("/scan")
+    public ResponseEntity<Result<?>> scan(@RequestBody(required = false) BpmTimeoutModels.ScanRequest req) {
+        if (BpmTenantContext.currentSystemCode() == null) {
+            return unauthorized();
+        }
+        try {
+            return ResponseEntity.ok(Result.success(timeoutService.scan(req)));
+        } catch (Exception e) {
+            LOGGER.error("[B-04] 超时扫描失败", e);
+            return error(HttpStatus.INTERNAL_SERVER_ERROR, "超时扫描失败");
+        }
+    }
+
     @PostMapping("/tasks")
     public ResponseEntity<Result<?>> register(@RequestBody(required = false) BpmTimeoutModels.TaskRegisterRequest req) {
         String systemCode = BpmTenantContext.currentSystemCode();

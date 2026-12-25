@@ -50,6 +50,9 @@ export function revokeAdminToken(tokenId: string): Promise<boolean> {
 }
 
 // ---------------- Q-20 配置中心 ----------------
+export function listConfigKeys(): Promise<Record<string, unknown>[]> {
+  return get<Record<string, unknown>[]>('/api/admin/config-center/keys')
+}
 export function listConfigItems(params: Record<string, unknown>): Promise<Record<string, unknown>[]> {
   return get<Record<string, unknown>[]>('/api/admin/config-center/items', params)
 }
@@ -82,11 +85,23 @@ export function saveNotifyTemplate(body: Record<string, unknown>): Promise<Recor
 export function listNotifyChannels(): Promise<string[]> {
   return get<string[]>('/api/admin/notify-config/channels')
 }
+export function getNotifyChannelSettings(): Promise<Record<string, unknown>> {
+  return get<Record<string, unknown>>('/api/admin/notify-config/channel-settings')
+}
+export function saveNotifyChannelSettings(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+  return put<Record<string, unknown>>('/api/admin/notify-config/channel-settings', body)
+}
 export function getNotifyPolicy(params: Record<string, unknown>): Promise<Record<string, unknown>> {
   return get<Record<string, unknown>>('/api/admin/notify-config/policy', params)
 }
 export function saveNotifyPolicy(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   return post<Record<string, unknown>>('/api/admin/notify-config/policy', body)
+}
+export function listNotifyPolicies(params: Record<string, unknown> = {}): Promise<Record<string, unknown>[]> {
+  return get<Record<string, unknown>[]>('/api/admin/notify-config/policies', params)
+}
+export function deleteNotifyPolicy(scopeType: string, scopeKey: string): Promise<boolean> {
+  return del<boolean>(`/api/admin/notify-config/policies/${encodeURIComponent(scopeType)}/${encodeURIComponent(scopeKey)}`)
 }
 export function testSendNotify(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   return post<Record<string, unknown>>('/api/admin/notify-config/test-send', body)
@@ -98,12 +113,24 @@ export function retryNotifyLog(id: string): Promise<Record<string, unknown>> {
   return post<Record<string, unknown>>(`/api/admin/notify-config/logs/${encodeURIComponent(id)}/retry`)
 }
 
-// ---------------- Q-22 超时策略与工作日历 ----------------
+// ---------------- Q-22 超时配置与工作日历 ----------------
+export function listTimeoutPolicies(params: Record<string, unknown> = {}): Promise<Record<string, unknown>[]> {
+  return get<Record<string, unknown>[]>('/api/admin/timeout-config/policies', params)
+}
 export function getTimeoutPolicy(params: Record<string, unknown>): Promise<Record<string, unknown>> {
   return get<Record<string, unknown>>('/api/admin/timeout-config/policy', params)
 }
 export function saveTimeoutPolicy(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   return post<Record<string, unknown>>('/api/admin/timeout-config/policy', body)
+}
+export function deleteTimeoutPolicy(scopeType: string, scopeKey: string): Promise<boolean> {
+  return del<boolean>('/api/admin/timeout-config/policy', { params: { scopeType, scopeKey } })
+}
+export function listTimeoutProcessNodes(processKey: string): Promise<Record<string, unknown>[]> {
+  return get<Record<string, unknown>[]>('/api/admin/timeout-config/process-nodes', { processKey })
+}
+export function saveWorkCalendar(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+  return post<Record<string, unknown>>('/api/admin/timeout/calendars', body)
 }
 export function ensureDefaultCalendar(): Promise<Record<string, unknown>> {
   return post<Record<string, unknown>>('/api/admin/timeout-config/default-calendar/ensure')

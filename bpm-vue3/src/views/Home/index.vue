@@ -149,7 +149,7 @@ function handleScopeChange(enabled: boolean): void {
           欢迎使用 <span class="grad">BPM 流程管理平台</span>
         </h1>
         <p class="hero-desc">
-          驾驶舱聚合待办、发起、已办事项，并按节点到期日期识别超时风险，帮助高效推进每一条工作流。
+          工作台聚合待办、发起、已办事项，并按节点到期日期识别超时风险，帮助高效推进每一条工作流。
         </p>
       </div>
       <div class="hero-side">

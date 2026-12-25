@@ -1,18 +1,23 @@
-import { get, post, put, requestRaw } from '@/utils/request'
-import { parseExportFilename } from '@/api/legacy'
+import { del, get, post, put, requestRaw } from '@/utils/request'
+import { parseExportFilename } from '@/utils/filename'
 
 /**
  * 新版流程设计器接口封装（三期 D-03）。
  *
  * <p>后端接口统一返回 Result<T>，请求层已解包 data 并统一处理错误提示；
- * 路由与参数契约见 docs/三期-流程设计器重构开发计划.md §4.2。</p>
+ * 路由与参数契约见 docs/研发内部/三期开发计划.md 与 docs/集成开发/接口文档-分类版.md。</p>
  */
 
 export const DESIGNER_ENDPOINTS = {
   MODELS: '/api/designer/models',
+  checkName: '/api/designer/models/check-name',
   modelXml: (id: string | number) => `/api/designer/models/${encodeURIComponent(String(id))}/xml`,
   thumbnail: (id: string | number) => `/api/designer/models/${encodeURIComponent(String(id))}/thumbnail`,
   deployModel: (id: string | number) => `/api/designer/models/${encodeURIComponent(String(id))}/deploy`,
+  modelStat: (id: string | number) => `/api/designer/models/${encodeURIComponent(String(id))}/stat`,
+  copyModel: (id: string | number) => `/api/designer/models/${encodeURIComponent(String(id))}/copy`,
+  offlineModel: (id: string | number) => `/api/designer/models/${encodeURIComponent(String(id))}/offline`,
+  deleteModel: (id: string | number) => `/api/designer/models/${encodeURIComponent(String(id))}`,
   trace: (procInstId: string) => `/api/designer/trace/${encodeURIComponent(procInstId)}`,
   importModel: '/api/designer/models/import',
   exportModel: (id: string | number) => `/api/designer/models/${encodeURIComponent(String(id))}/export`,
@@ -155,9 +160,58 @@ export interface DesignerImportPayload {
   xml: string
 }
 
+/** 导入文件大小上限（10MB，前端预校验；后端校验 XML 长度 2MB 字符） */
+export const IMPORT_MAX_FILE_SIZE = 10 * 1024 * 1024
+
 /** 导入 BPMN 文件为新版 bpmn2 模型 */
 export function importDesignerModel(payload: DesignerImportPayload): Promise<number> {
   return post<number>(DESIGNER_ENDPOINTS.importModel, payload)
+}
+
+/** 复制模型请求体（POST /api/designer/models/{id}/copy） */
+export interface DesignerCopyPayload {
+  name: string
+  description?: string
+  /** 为空时沿用源模型的系统别 */
+  systemId?: number
+}
+
+/** 模型可操作状态（GET /api/designer/models/{id}/stat） */
+export interface DesignerModelStat {
+  modelId: number
+  deployed: boolean
+  runningTaskCount: number
+  editable: boolean
+  offlineable: boolean
+  deletable: boolean
+}
+
+/** 校验流程名称在系统别下是否可用（true 表示可用） */
+export function checkDesignerModelName(name: string, systemId: string | number): Promise<boolean> {
+  return get<boolean>(DESIGNER_ENDPOINTS.checkName, { name, systemId })
+}
+
+/** 复制模型，返回新模型 id */
+export function copyDesignerModel(
+  sourceModelId: string | number,
+  payload: DesignerCopyPayload
+): Promise<number> {
+  return post<number>(DESIGNER_ENDPOINTS.copyModel(sourceModelId), payload)
+}
+
+/** 查询模型可操作状态 */
+export function getDesignerModelStat(modelId: string | number): Promise<DesignerModelStat> {
+  return get<DesignerModelStat>(DESIGNER_ENDPOINTS.modelStat(modelId))
+}
+
+/** 下线模型（删除部署，保留历史实例） */
+export function offlineDesignerModel(modelId: string | number): Promise<void> {
+  return post<void>(DESIGNER_ENDPOINTS.offlineModel(modelId))
+}
+
+/** 删除模型（仅未部署可删） */
+export function deleteDesignerModel(modelId: string | number): Promise<void> {
+  return del<void>(DESIGNER_ENDPOINTS.deleteModel(modelId))
 }
 
 /** 导出新版模型原始 XML（Q-02），返回 blob 与按 Content-Disposition 解析的文件名 */

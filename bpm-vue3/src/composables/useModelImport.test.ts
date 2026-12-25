@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/api/legacy', () => ({
-  IMPORT_MAX_FILE_SIZE: 10 * 1024 * 1024
-}))
-
 vi.mock('@/api/designer', () => ({
+  IMPORT_MAX_FILE_SIZE: 10 * 1024 * 1024,
   importDesignerModel: vi.fn()
 }))
 

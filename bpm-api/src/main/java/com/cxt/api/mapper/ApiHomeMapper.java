@@ -19,7 +19,7 @@ import java.util.List;
  */
 public interface ApiHomeMapper {
 
-    /** 我的待办数（与 /restOperate/todo 一致：按登录人查活跃任务） */
+    /** 我的待办数（与 /api/v1/flow/tasks/pending 口径一致：按登录人查活跃任务） */
     long countTodo(@Param("loginUser") String loginUser);
 
     /** 我的发起数（与 /api/my/started 一致：按发起人查历史实例） */

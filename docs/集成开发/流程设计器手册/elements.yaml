@@ -1,0 +1,277 @@
+# lo-bpm 流程设计器图元清单（机器可读）
+# 配套文档：docs/集成开发/流程设计器手册/流程设计器手册.md
+# 用途：AI/脚本按 id 检索图元、属性、锚点；与 toolbox.ts、属性面板组件一一对应
+version: 1.0.0
+updated: 2026-12-24
+namespace:
+  engine: flowable
+  bpmn: bpmn
+  doc: docs/集成开发/流程设计器手册/流程设计器手册.md
+conventions:
+  anchor_rule: "#el-<element_id> 对应图元，#prop-<prop_id> 对应属性"
+  stable_ids: "图元 id 与属性 id 不随中文标题调整而变化"
+  source_of_truth:
+    - bpm-vue3/src/views/DesignerV2/bpmn/toolbox.ts
+    - bpm-vue3/src/views/DesignerV2/components/properties/*.vue
+    - bpm-vue3/src/utils/bpmn/participant.ts
+    - bpm-vue3/src/utils/bpmn/ccConfig.ts
+
+groups:
+  - id: event
+    label: 事件
+    default_open: true
+  - id: extended-event
+    label: 扩展事件（冷门）
+    default_open: false
+  - id: task
+    label: 任务
+    default_open: true
+  - id: gateway
+    label: 网关
+    default_open: false
+  - id: collaboration
+    label: 子流程与泳道
+    default_open: false
+  - id: data
+    label: 数据与批注
+    default_open: false
+
+elements:
+  - id: start
+    label: 开始事件
+    group: event
+    bpmn_type: bpmn:StartEvent
+    anchor: "#el-start"
+    common: true
+    props: [prop-common]
+    usage: 流程唯一入口
+  - id: intermediate
+    label: 中间/边界事件
+    group: event
+    bpmn_type: bpmn:IntermediateThrowEvent
+    also_types: [bpmn:IntermediateCatchEvent, bpmn:BoundaryEvent]
+    anchor: "#el-intermediate"
+    props: [prop-common, prop-event-def]
+    usage: 定时/消息/信号/错误/补偿；拖到任务边框吸附为边界事件
+  - id: end
+    label: 结束事件
+    group: event
+    bpmn_type: bpmn:EndEvent
+    anchor: "#el-end"
+    props: [prop-common]
+  - id: user-task
+    label: 用户任务
+    group: task
+    bpmn_type: bpmn:UserTask
+    anchor: "#el-user-task"
+    props: [prop-common, prop-assignee, prop-participant-rule, prop-form, prop-approval, prop-multi, prop-cc, prop-listener]
+    usage: 人工审批/填写节点；最核心图元
+  - id: service-task
+    label: 服务任务
+    group: task
+    bpmn_type: bpmn:ServiceTask
+    anchor: "#el-service-task"
+    props: [prop-common, prop-service, prop-listener]
+  - id: other-tasks
+    label: 其它任务（通用/脚本/业务规则/手工/接收/发送）
+    group: task
+    bpmn_types: [bpmn:Task, bpmn:ScriptTask, bpmn:BusinessRuleTask, bpmn:ManualTask, bpmn:ReceiveTask, bpmn:SendTask]
+    anchor: "#el-other-tasks"
+    props: [prop-common]
+    usage: 了解即可，业务建模少用
+  - id: call-activity
+    label: 调用活动
+    group: task
+    bpmn_type: bpmn:CallActivity
+    anchor: "#el-call-activity"
+    props: [prop-common, prop-call]
+    usage: 复用另一个已部署流程
+  - id: xor
+    label: 排他网关
+    group: gateway
+    bpmn_type: bpmn:ExclusiveGateway
+    anchor: "#el-xor"
+    props: [prop-common]
+    usage: 只走一条出口，条件写在连线上
+  - id: parallel
+    label: 并行网关
+    group: gateway
+    bpmn_type: bpmn:ParallelGateway
+    anchor: "#el-parallel"
+    props: [prop-common]
+    usage: 所有出口同时走，汇合等待
+  - id: other-gateways
+    label: 包容/事件/复杂网关
+    group: gateway
+    bpmn_types: [bpmn:InclusiveGateway, bpmn:EventBasedGateway, bpmn:ComplexGateway]
+    anchor: "#el-other-gateways"
+    props: [prop-common]
+  - id: flow
+    label: 顺序流
+    group: connection
+    bpmn_type: bpmn:SequenceFlow
+    anchor: "#el-flow"
+    props: [prop-flow-condition]
+    usage: 条件表达式写在连线上
+  - id: subprocess
+    label: 子流程（展开）
+    group: collaboration
+    bpmn_type: bpmn:SubProcess
+    anchor: "#el-subprocess"
+    props: [prop-common, prop-multi]
+    action: subprocess
+  - id: event-subprocess
+    label: 事件子流程
+    group: collaboration
+    bpmn_type: bpmn:SubProcess
+    anchor: "#el-event-subprocess"
+    props: [prop-common]
+    action: eventSubprocess
+    note: triggeredByEvent=true，无入口连线
+  - id: participant
+    label: 泳道/参与者
+    group: collaboration
+    bpmn_type: bpmn:Participant
+    anchor: "#el-participant"
+    props: [prop-common]
+    action: participant
+    note: 纯展示，不影响引擎
+  - id: data
+    label: 数据对象/数据存储
+    group: data
+    bpmn_types: [bpmn:DataObjectReference, bpmn:DataStoreReference]
+    anchor: "#el-data"
+    props: [prop-common, prop-data-ref]
+    note: 文档化建模
+  - id: annotation
+    label: 分组/文本注释
+    group: data
+    bpmn_types: [bpmn:Group, bpmn:TextAnnotation]
+    anchor: "#el-annotation"
+    props: [prop-common]
+    note: 不参与执行
+
+props:
+  - id: prop-common
+    label: 通用
+    fields:
+      - { name: 节点ID, xml: id, readonly: true }
+      - { name: 名称, xml: name }
+      - { name: 描述, xml: documentation }
+      - { name: 异步, xml: "flowable:async", values: [true, false] }
+      - { name: 独占, xml: "flowable:exclusive", values: [true, false] }
+      - { name: 事件子流程, xml: triggeredByEvent, scope: subprocess }
+  - id: prop-assignee
+    label: 分配
+    fields:
+      - { name: 办理人, xml: "flowable:assignee", example: "${approver}" }
+      - { name: 候选人, xml: "flowable:candidateUsers", example: "lisi,wangwu" }
+      - { name: 候选组, xml: "flowable:candidateGroups", example: "DEPT_RD" }
+      - { name: 所有人, xml: "flowable:owner" }
+  - id: prop-participant-rule
+    label: 参与者规则（formKey DSL）
+    xml: "flowable:formKey"
+    types:
+      - { type: BPM, pattern: "BPM:<变量名>", meaning: 取流程变量里的账号 }
+      - { type: DEPT, pattern: "Dept:<Start|Submit|Bpm>[:<变量名>][:Casecade]:<层级>", meaning: 按组织向上取领导 }
+      - { type: ROLE, pattern: "Role[:<Start|Submit>]:<角色编码>", meaning: 角色下人员 }
+      - { type: NODE, pattern: "Node:<节点ID>", meaning: 指定节点的审批人 }
+      - { type: ROLEGRP, pattern: "RoleGrp:<角色组编码>", meaning: 角色组下人员 }
+      - { type: CLAZZ, pattern: "<原样透传>", meaning: 后端 SPI 扩展点 }
+    validation: "变量名/编码仅允许 [A-Za-z0-9_.-]；DEPT 层级为正整数"
+    examples:
+      - { want: 发起人的部门领导, value: "Dept:Start:1" }
+      - { want: 发起人上级2级并级联, value: "Dept:Start:Casecade:2" }
+      - { want: 变量指定部门的领导, value: "Dept:Bpm:deptId:1" }
+      - { want: 财务角色（限发起人组织）, value: "Role:Start:R_FIN" }
+  - id: prop-form
+    label: 表单属性
+    xml: "flowable:formProperty"
+    fields:
+      - { name: 属性ID, xml: id }
+      - { name: 显示名称, xml: name }
+      - { name: 类型, xml: type, values: [string, long, date, boolean, enum] }
+      - { name: 变量名, xml: variable }
+      - { name: 日期格式, xml: datePattern, scope: date }
+      - { name: 默认值, xml: default }
+      - { name: 表达式, xml: expression }
+      - { name: 枚举值, xml: value, scope: enum }
+  - id: prop-approval
+    label: 签批语义
+    fields:
+      - { name: 同节点重复人员去重, xml: "flowable:approvalDedupe", values: [true, false], default: true }
+      - { name: 相邻重复审批人策略, xml: "flowable:approvalAdjacentPolicy", values: [keep, skip, merge], default: keep }
+      - { name: 驳回条件, xml: "flowable:approvalRejectPolicy", values: [none, any, all, "count:N", "ratio:0.x"], default: none }
+      - { name: 自动通过开关, xml: "flowable:approvalAutoPassEnabled", values: [true, false] }
+      - { name: 自动通过环路保护上限, xml: "flowable:approvalMaxAutoPassChain", default: 20 }
+  - id: prop-multi
+    label: 多实例（会签/或签）
+    xml: multiInstanceLoopCharacteristics
+    fields:
+      - { name: 多实例类型, values: [none, parallel, sequential] }
+      - { name: 集合变量, xml: "flowable:collection", example: "${approvers}" }
+      - { name: 元素变量, xml: "flowable:elementVariable", example: approver }
+      - { name: 基数, xml: loopCardinality, example: "3 或 ${count}" }
+      - { name: 完成条件, xml: completionCondition, example: "${nrOfCompletedInstances >= nrOfInstances}" }
+    templates:
+      - { name: 会签, config: "parallel + ${approvers} + 完成条件留空" }
+      - { name: 或签, config: "parallel + ${approvers} + 完成条件 ${nrOfCompletedInstances >= 1}" }
+  - id: prop-cc
+    label: 知会（待阅）
+    xml: "flowable:ccConfig"
+    fields:
+      - { name: 知会对象类型, xml: ccType, values: [USER, ROLE, STARTER, SUBMITTER, VAR] }
+      - { name: 知会对象值, xml: ccValue, required_for: [USER, ROLE, VAR] }
+  - id: prop-listener
+    label: 监听器
+    fields:
+      - { name: 类型, values: [任务监听器, 执行监听器] }
+      - { name: 事件, values: [create, assignment, complete, delete, update, timeout, start, end, take] }
+      - { name: 实现方式, values: [class, delegateExpression, expression] }
+      - { name: 实现内容 }
+      - { name: 字段, xml: fields }
+  - id: prop-service
+    label: 服务任务
+    fields:
+      - { name: 实现方式, values: [class, delegateExpression, expression] }
+      - { name: 实现内容 }
+      - { name: 字段, xml: fields }
+  - id: prop-call
+    label: 调用活动参数
+    fields:
+      - { name: 被调用流程, xml: calledElement }
+      - { name: 输入参数, xml: in, format: "源=目标" }
+      - { name: 输出参数, xml: out, format: "源=目标" }
+  - id: prop-event-def
+    label: 事件定义
+    fields:
+      - { name: 消息定义, xml: messageRef }
+      - { name: 信号定义, xml: signalRef }
+      - { name: 错误定义, xml: errorRef }
+      - { name: 日期, xml: timeDate, example: "2026-12-31T18:00:00" }
+      - { name: 时长, xml: timeDuration, example: PT2H }
+      - { name: 周期, xml: timeCycle, example: R3/PT1H }
+      - { name: 条件表达式, xml: condition }
+  - id: prop-flow-condition
+    label: 流转条件
+    fields:
+      - { name: 条件表达式, xml: conditionExpression, example: "${amount > 5000}" }
+      - { name: 默认流, note: 网关兜底出口不写条件 }
+  - id: prop-data-ref
+    label: 数据引用
+    fields:
+      - { name: 数据存储引用, xml: dataStoreRef }
+      - { name: 数据对象引用, xml: dataObjectRef }
+
+process_level_definitions:
+  - { name: 消息定义, type: bpmn:Message }
+  - { name: 信号定义, type: bpmn:Signal }
+  - { name: 数据存储, type: bpmn:DataStore }
+  - { name: 错误定义, type: bpmn:Error }
+
+boundaries:
+  not_in_designer:
+    - { item: 节点到期时间/超时提醒/升级/自动跳过, where: 系统设置 → 超时配置, doc: "docs/使用手册/系统功能说明-按菜单.md#menu-timeout" }
+    - { item: 通知模板/策略/渠道, where: 系统设置 → 消息通知, doc: "docs/使用手册/系统功能说明-按菜单.md#menu-notify" }
+    - { item: 待办推送, where: 系统设置 → 待办推送, doc: "docs/使用手册/系统功能说明-按菜单.md#menu-todo" }
+    - { item: 人员组织接口, where: 系统设置 → 人员组织接口, doc: "docs/使用手册/系统功能说明-按菜单.md#menu-identity" }

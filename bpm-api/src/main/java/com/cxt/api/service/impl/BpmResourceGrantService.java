@@ -202,11 +202,12 @@ public class BpmResourceGrantService {
         }
         Set<String> categories = normalizeValues(categoryIds);
         Set<String> processes = normalizeValues(processKeys);
-        if (categories.isEmpty() && processes.isEmpty()) {
-            throw new BusinessException("请至少选择一个授权系统别或流程模板");
+        if (categories.isEmpty()) {
+            throw new BusinessException("请至少选择一个授权系统");
         }
         validateCategoryValues(categories);
         validateProcessValues(processes);
+        validateProcessesInCategories(processes, categories);
         replaceGrants(SUBJECT_SYSTEM, code, categories, processes, operator);
         return toGrantMap(listRows(SUBJECT_SYSTEM, code));
     }
@@ -233,22 +234,27 @@ public class BpmResourceGrantService {
         }
         Set<String> categories = normalizeValues(categoryIds);
         Set<String> processes = normalizeValues(processKeys);
-        if (categories.isEmpty() && processes.isEmpty()) {
-            throw new BusinessException("Token 收窄授权不能为空，若继承业务系统授权请不要选择收窄项");
+        if (categories.isEmpty()) {
+            throw new BusinessException("Token 收窄授权请至少选择一个授权系统");
         }
         validateCategoryValues(categories);
         validateProcessValues(processes);
+        validateProcessesInCategories(processes, categories);
         List<BpmResourceGrant> systemRows = listRows(SUBJECT_SYSTEM, systemCode);
         if (!systemRows.isEmpty() && !containsAll(systemRows)) {
-            Set<String> allowed = toKeys(systemRows);
-            for (String category : categories) {
-                if (!allowed.contains(TYPE_CATEGORY + ":" + category)) {
-                    throw new BusinessException("Token 授权范围超出业务系统授权范围");
-                }
+            Set<String> systemCategories = categoriesOf(systemRows);
+            Set<String> systemProcesses = processesOf(systemRows);
+            if (systemCategories.isEmpty()) {
+                throw new BusinessException("业务系统未配置授权系统范围，Token 仅支持继承凭证授权");
             }
-            for (String process : processes) {
-                if (!allowed.contains(TYPE_PROCESS + ":" + process)) {
-                    throw new BusinessException("Token 授权范围超出业务系统授权范围");
+            if (!systemCategories.containsAll(categories)) {
+                throw new BusinessException("Token 授权范围超出业务系统授权系统范围");
+            }
+            if (!systemProcesses.isEmpty()) {
+                for (String process : processes) {
+                    if (!systemProcesses.contains(process)) {
+                        throw new BusinessException("Token 授权流程模板超出业务系统授权模板范围：" + process);
+                    }
                 }
             }
         }
@@ -331,17 +337,105 @@ public class BpmResourceGrantService {
     }
 
     public boolean canAccess(String systemCode, String tokenId, String processKey, String categoryId) {
-        Set<String> effective = effectiveGrantKeys(systemCode, tokenId);
-        if (effective.contains(TYPE_ALL)) {
+        return isAllowed(systemCode, tokenId, processKey, categoryId);
+    }
+
+    /**
+     * Q-19 授权模型：授权系统为必选范围，流程模板为可选收窄条件。
+     * <ul>
+     *   <li>系统授权记录为空或 ALL：兼容旧配置，不限制；</li>
+     *   <li>只配置系统（无流程模板）：允许该系统下全部流程；</li>
+     *   <li>同时配置系统与流程模板：仅允许所选系统下的所选流程模板。</li>
+     * </ul>
+     * Token 收窄授权按同样规则再与业务系统授权取交集。
+     */
+    public boolean isAllowed(String systemCode, String tokenId, String processKey, String categoryId) {
+        List<BpmResourceGrant> systemRows = listRows(SUBJECT_SYSTEM, systemCode);
+        if (!rowsAllow(systemRows, processKey, categoryId)) {
+            return false;
+        }
+        List<BpmResourceGrant> tokenRows = tokenId == null
+                ? Collections.<BpmResourceGrant>emptyList() : listRows(SUBJECT_TOKEN, tokenId);
+        return rowsAllow(tokenRows, processKey, categoryId);
+    }
+
+    private static boolean rowsAllow(List<BpmResourceGrant> rows, String processKey, String categoryId) {
+        if (rows.isEmpty() || containsAll(rows)) {
             return true;
         }
-        if (processKey != null && effective.contains(TYPE_PROCESS + ":" + processKey)) {
-            return true;
+        Set<String> categories = categoriesOf(rows);
+        Set<String> processes = processesOf(rows);
+        if (!processes.isEmpty()) {
+            if (processKey == null || !processes.contains(processKey)) {
+                return false;
+            }
+            return categories.isEmpty() || (categoryId != null && categories.contains(categoryId));
         }
-        if (categoryId != null && effective.contains(TYPE_CATEGORY + ":" + categoryId)) {
-            return true;
+        return categoryId != null && categories.contains(categoryId);
+    }
+
+    private static Set<String> categoriesOf(List<BpmResourceGrant> rows) {
+        Set<String> categories = new LinkedHashSet<String>();
+        for (BpmResourceGrant row : rows) {
+            if (row != null && TYPE_CATEGORY.equals(row.getGrantType()) && row.getGrantValue() != null) {
+                categories.add(row.getGrantValue());
+            }
         }
-        return false;
+        return categories;
+    }
+
+    private static Set<String> processesOf(List<BpmResourceGrant> rows) {
+        Set<String> processes = new LinkedHashSet<String>();
+        for (BpmResourceGrant row : rows) {
+            if (row != null && TYPE_PROCESS.equals(row.getGrantType()) && row.getGrantValue() != null) {
+                processes.add(row.getGrantValue());
+            }
+        }
+        return processes;
+    }
+
+    private void validateProcessesInCategories(Set<String> processes, Set<String> categories) {
+        if (processes == null || processes.isEmpty()) {
+            return;
+        }
+        for (String processKey : processes) {
+            String categoryId = resolveProcessCategoryId(processKey);
+            if (categoryId == null) {
+                throw new BusinessException("授权流程模板未归属任何系统：" + processKey);
+            }
+            if (!categories.contains(categoryId)) {
+                throw new BusinessException("授权流程模板不属于所选授权系统：" + processKey);
+            }
+        }
+    }
+
+    private String resolveProcessCategoryId(String processKey) {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "select md.systemid as SYSTEM_ID from ACT_RE_PROCDEF p "
+                        + "left join ACT_RE_MODEL m on m.DEPLOYMENT_ID_ = p.DEPLOYMENT_ID_ "
+                        + "left join model_detail md on md.modelid = m.ID_ "
+                        + "where p.KEY_ = ? order by p.VERSION_ desc limit 1", processKey);
+        if (!rows.isEmpty()) {
+            Object systemId = rows.get(0).get("SYSTEM_ID");
+            if (systemId == null) {
+                systemId = rows.get(0).get("systemid");
+            }
+            if (systemId != null) {
+                return String.valueOf(systemId);
+            }
+        }
+        List<Map<String, Object>> models = jdbcTemplate.queryForList(
+                "select md.systemid as SYSTEM_ID from ACT_RE_MODEL m "
+                        + "left join model_detail md on md.modelid = m.ID_ "
+                        + "where m.KEY_ = ? limit 1", processKey);
+        if (models.isEmpty()) {
+            return null;
+        }
+        Object systemId = models.get(0).get("SYSTEM_ID");
+        if (systemId == null) {
+            systemId = models.get(0).get("systemid");
+        }
+        return systemId == null ? null : String.valueOf(systemId);
     }
 
     // ---------------------------------------------------------------------

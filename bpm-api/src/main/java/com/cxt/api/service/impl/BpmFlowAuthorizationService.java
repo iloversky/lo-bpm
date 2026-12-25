@@ -11,9 +11,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 外部流程调用（/restOperate/**）的资源级授权校验。
+ * 流程调用（/api/v1/flow/**）的资源级授权校验。
  *
- * <p>当业务系统/Tokens 配置了资源授权时，根据请求中的 procDefId / procInstId / taskId / busKey
+ * <p>当业务系统/Tokens 配置了资源授权时，根据 procDefId / procInstId / taskId / busKey
  * 解析目标流程的 processKey 与所属引擎系统别（act_system.id），再与有效授权比对。</p>
  */
 @Service
@@ -27,8 +27,20 @@ public class BpmFlowAuthorizationService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public boolean isRequestAllowed(BpmAuthPrincipal principal, String path, HttpServletRequest request) {
-        if (principal == null || path == null || !path.startsWith("/restOperate")) {
+    /**
+     * 按流程定位参数校验 Token/业务系统有效资源授权（供 /api/v1/flow/** 控制器显式调用）。
+     *
+     * @param principal   已认证的 Token 主体，为空表示浏览器 Session 请求
+     * @param procDefId   流程定义 ID 或 KEY
+     * @param processKey  流程定义 KEY
+     * @param procInstId  流程实例 ID
+     * @param taskId      任务 ID
+     * @param busKey      业务单号
+     * @return true 表示允许访问
+     */
+    public boolean isAllowed(BpmAuthPrincipal principal, String procDefId, String processKey,
+                             String procInstId, String taskId, String busKey) {
+        if (principal == null) {
             return true;
         }
         String systemCode = principal.getSystemCode();
@@ -36,16 +48,12 @@ public class BpmFlowAuthorizationService {
         if (systemCode == null) {
             return true;
         }
-        Set<String> effective = grantService.effectiveGrantKeys(systemCode, tokenId);
-        if (effective.contains(BpmResourceGrantService.TYPE_ALL)) {
-            return true;
-        }
 
-        String procDefId = trimToNull(request.getParameter("procDefId"));
-        String processKey = trimToNull(request.getParameter("processKey"));
-        String procInstId = trimToNull(request.getParameter("procInstId"));
-        String taskId = trimToNull(request.getParameter("taskId"));
-        String busKey = trimToNull(request.getParameter("busKey"));
+        procDefId = trimToNull(procDefId);
+        processKey = trimToNull(processKey);
+        procInstId = trimToNull(procInstId);
+        taskId = trimToNull(taskId);
+        busKey = trimToNull(busKey);
 
         List<ProcessTarget> targets = new ArrayList<ProcessTarget>();
         List<String> unresolvedProcessKeys = new ArrayList<String>();
@@ -93,26 +101,17 @@ public class BpmFlowAuthorizationService {
             return true;
         }
         for (ProcessTarget target : targets) {
-            if (!matches(effective, target.processKey, target.categoryId)) {
+            if (!grantService.isAllowed(systemCode, tokenId, target.processKey, target.categoryId)) {
                 return false;
             }
         }
         for (String raw : unresolvedProcessKeys) {
             // 无法解析到系统别/定义时，仅允许按 processKey 精确授权的调用
-            if (!effective.contains(BpmResourceGrantService.TYPE_PROCESS + ":" + raw)) {
+            if (!grantService.isAllowed(systemCode, tokenId, raw, null)) {
                 return false;
             }
         }
         return true;
-    }
-
-    private boolean matches(Set<String> effective, String processKey, String categoryId) {
-        if (processKey != null
-                && effective.contains(BpmResourceGrantService.TYPE_PROCESS + ":" + processKey)) {
-            return true;
-        }
-        return categoryId != null
-                && effective.contains(BpmResourceGrantService.TYPE_CATEGORY + ":" + categoryId);
     }
 
     private ProcessTarget resolveByProcessKey(String processKey) {

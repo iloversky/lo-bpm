@@ -19,83 +19,83 @@ const routes: RouteRecordRaw[] = [
         path: 'home',
         name: ROUTE_NAME.HOME,
         component: () => import('@/views/Home/index.vue'),
-        meta: { title: '驾驶舱' }
+        meta: { title: '工作台' }
       },
       {
         path: 'model-manage',
         name: ROUTE_NAME.MODEL_MANAGE,
         // T-11 流程定义列表页（筛选/分页/JSON，替代 ProcDefManage.html 列表区）
         component: () => import('@/views/ModelManage/index.vue'),
-        meta: { title: '流程定义管理' }
+        meta: { title: '流程定义' }
       },
       {
         path: 'proc-inst-manage',
         name: ROUTE_NAME.PROC_INST_MANAGE,
         // T-24/T-25 流程实例列表 + 详情/轨迹跳转（替代旧页 procInstManage.html）
         component: () => import('@/views/ProcInstManage/index.vue'),
-        meta: { title: '流程实例管理' }
+        meta: { title: '流程实例' }
       },
       {
         path: 'system-config',
         // 旧入口兼容：重定向到系统设置第一个二级菜单
         redirect: NAV_PATH.SYSTEM_CONFIG_SYSTEMS
       },
-      // 四期 Q-19~Q-25 系统设置（原系统配置页 7 个 Tab 改为二级菜单 + 引擎系统别管理）
+      // 四期 Q-19~Q-25 系统设置（原系统配置页 7 个 Tab 改为二级菜单）
       {
         path: 'system-config/system-categories',
         name: ROUTE_NAME.SYSTEM_CONFIG_SYSTEM_CATEGORIES,
         component: () => import('@/views/SystemConfig/index.vue'),
         props: { tab: 'system-categories' },
-        meta: { title: '系统别管理' }
+        meta: { title: '系统注册' }
       },
       {
         path: 'system-config/systems',
         name: ROUTE_NAME.SYSTEM_CONFIG_SYSTEMS,
         component: () => import('@/views/SystemConfig/index.vue'),
         props: { tab: 'systems' },
-        meta: { title: '业务系统与凭证' }
+        meta: { title: '系统接入' }
       },
       {
         path: 'system-config/config',
         name: ROUTE_NAME.SYSTEM_CONFIG_CONFIG,
         component: () => import('@/views/SystemConfig/index.vue'),
         props: { tab: 'config' },
-        meta: { title: '配置中心' }
+        meta: { title: '参数配置' }
       },
       {
         path: 'system-config/notify',
         name: ROUTE_NAME.SYSTEM_CONFIG_NOTIFY,
         component: () => import('@/views/SystemConfig/index.vue'),
         props: { tab: 'notify' },
-        meta: { title: '待办通知' }
+        meta: { title: '消息通知' }
       },
       {
         path: 'system-config/timeout',
         name: ROUTE_NAME.SYSTEM_CONFIG_TIMEOUT,
         component: () => import('@/views/SystemConfig/index.vue'),
         props: { tab: 'timeout' },
-        meta: { title: '超时与工作日历' }
+        meta: { title: '超时配置' }
       },
       {
         path: 'system-config/todo',
         name: ROUTE_NAME.SYSTEM_CONFIG_TODO,
         component: () => import('@/views/SystemConfig/index.vue'),
         props: { tab: 'todo' },
-        meta: { title: '统一待办' }
+        meta: { title: '待办推送' }
       },
       {
         path: 'system-config/identity',
         name: ROUTE_NAME.SYSTEM_CONFIG_IDENTITY,
         component: () => import('@/views/SystemConfig/index.vue'),
         props: { tab: 'identity' },
-        meta: { title: '外部人员接口' }
+        meta: { title: '人员组织接口' }
       },
       {
         path: 'system-config/agent',
         name: ROUTE_NAME.SYSTEM_CONFIG_AGENT,
         component: () => import('@/views/SystemConfig/index.vue'),
         props: { tab: 'agent' },
-        meta: { title: '代理配置' }
+        meta: { title: '待办代理' }
       },
       {
         path: 'task/started',

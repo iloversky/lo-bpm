@@ -19,7 +19,7 @@ function normalizeId(value: string | number | null | undefined): string {
 /**
  * 流程实例轨迹跳转逻辑（T-25，对应 FR-04.3 / AC-04.3）。
  *
- * <p>旧页 `showInst()` 新窗口打开 `/procOperate/showInst?modelIdAndInstId=instId:modelId`，
+ * <p>旧页 `showInst()` 新窗口打开 `/designer?mode=trace?modelIdAndInstId=instId:modelId`，
  * 后端仅 302 到追踪页；SPA 直接进入三态设计器路由 `/designer?mode=trace&modelId=xxx&procInstId=yyy`，
  * 由 Designer 壳 iframe 指向 `/showInstModeler.html?modelIdAndInstId=procInstId:modelId`
  * （T-21 已实现三态与参数编码）。</p>

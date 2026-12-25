@@ -92,8 +92,8 @@ export function buildTodoDetailFields(row: DetailRow | null, detail: ProcInstDet
 /**
  * 待办「详情」抽屉逻辑（U-08）。
  *
- * <p>打开时并行加载 GET /restOperate/procInstInfo（taskId 维度，含权限校验）与
- * GET /restOperate/findHistory（审批历史时间线）。轨迹跳转沿用 T-25 的
+ * <p>打开时并行加载 GET /api/v1/flow/process-instances/{procInstId}（taskId 维度，含权限校验）与
+ * GET /api/v1/flow/process-instances/{procInstId}/history（审批历史时间线）。轨迹跳转沿用 T-25 的
  * `/designer?mode=trace&modelId=&procInstId=`；缺少 modelId 时只提示不跳转。</p>
  */
 export function useTaskDetail() {

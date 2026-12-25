@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>超时配置 · 概念原型</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --line: #e6ebf2;
+    --line-strong: #d7dee9;
+    --text: #1f2937;
+    --sub: #64748b;
+    --muted: #94a3b8;
+    --primary: #2563eb;
+    --primary-soft: #eef4ff;
+    --primary-line: #bfd3ff;
+    --green: #047857;
+    --green-soft: #ecfdf5;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --orange: #b45309;
+    --orange-soft: #fffbeb;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  button, input, select { font-family: inherit; font-size: 13px; }
+  button { cursor: pointer; }
+
+  /* ===== App shell ===== */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 204px; flex: 0 0 204px; background: #fff; border-right: 1px solid var(--line);
+    padding: 16px 10px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 4px 8px 20px; }
+  .brand-icon {
+    width: 28px; height: 28px; border-radius: 9px; background: linear-gradient(135deg, #2563eb, #60a5fa);
+    display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  }
+  .brand-name { font-size: 15px; font-weight: 700; letter-spacing: .2px; }
+  .brand-name span { color: var(--primary); }
+  .nav-group { margin-bottom: 2px; }
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-radius: 9px; color: #475569; font-size: 13px; margin: 2px 0;
+  }
+  .nav-item:hover { background: #f5f8fc; }
+  .nav-item .chev { color: #94a3b8; font-size: 11px; }
+  .subnav { margin: 2px 0 8px 8px; padding-left: 10px; border-left: 1px solid #eef1f6; }
+  .subnav .nav-item { padding: 8px 10px; font-size: 12.5px; }
+  .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .nav-item.expanded { color: var(--primary); font-weight: 600; }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    height: 64px; background: #fff; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 26px;
+  }
+  .topbar-title { font-size: 16px; font-weight: 700; }
+  .topbar-right { display: flex; align-items: center; gap: 22px; color: #475569; font-size: 12.5px; }
+
+  .content { padding: 18px 28px 40px; max-width: 1480px; width: 100%; margin: 0 auto; }
+  .breadcrumb { font-size: 12px; color: #64748b; margin-bottom: 12px; }
+  .breadcrumb .sep { margin: 0 7px; color: #cbd5e1; }
+
+  .page-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 24px 26px; box-shadow: var(--shadow);
+  }
+  .page-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .page-title { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; }
+  .demo-chip {
+    font-size: 11px; color: #7c3aed; background: #f5f3ff; border: 1px solid #ddd6fe;
+    border-radius: 999px; padding: 2px 8px; font-weight: 600;
+  }
+
+  /* ===== Tabs ===== */
+  .tabs { display: flex; gap: 34px; border-bottom: 1px solid var(--line); margin-top: 10px; }
+  .tab {
+    border: 0; background: transparent; padding: 12px 0 11px; color: #64748b; font-size: 14px;
+    position: relative; font-weight: 500;
+  }
+  .tab.active { color: var(--primary); font-weight: 700; }
+  .tab.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+    background: var(--primary); border-radius: 3px 3px 0 0;
+  }
+
+  .pane { padding-top: 16px; }
+  .pane[hidden] { display: none; }
+
+  /* ===== Toolbars ===== */
+  .policy-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .hint { color: var(--sub); font-size: 12.5px; line-height: 1.7; }
+  .hint b { color: #334155; font-weight: 600; }
+  .hint .priority { color: var(--primary); font-weight: 600; }
+  .head-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px; background: #f8fafc; border: 1px solid #edf1f6; border-radius: 12px; margin-bottom: 14px;
+  }
+  .filter-item { display: flex; align-items: center; gap: 6px; }
+  .filter-item label { color: #64748b; font-size: 12px; white-space: nowrap; }
+  .select, .input {
+    height: 34px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff;
+    padding: 0 10px; color: #334155; outline: none; min-width: 120px;
+  }
+  .select:focus, .input:focus { border-color: #7aa7ff; box-shadow: 0 0 0 3px rgba(37, 99, 235, .10); }
+  .select:disabled, .input:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+  .select.sm { min-width: 118px; }
+  .select.md { min-width: 160px; }
+  .btn {
+    height: 34px; border-radius: 8px; border: 1px solid var(--line-strong); background: #fff;
+    color: #334155; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap; transition: .15s;
+  }
+  .btn:hover { border-color: #b6c4d8; background: #fbfdff; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(37, 99, 235, .2); }
+  .btn.primary:hover { background: #1d4ed8; }
+  .btn.ghost { background: #fff; }
+  .btn.small { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 7px; }
+  .btn.danger-soft { color: var(--red); border-color: #fecaca; background: #fff; }
+  .link-btn { border: 0; background: transparent; color: var(--primary); padding: 2px 4px; font-size: 12.5px; }
+  .link-btn:hover { text-decoration: underline; }
+  .link-btn.danger { color: var(--red); }
+
+  /* ===== Table ===== */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table.data-table { width: 100%; border-collapse: collapse; min-width: 1040px; }
+  .data-table th {
+    text-align: left; padding: 11px 12px; background: #f8fafc; color: #64748b; font-size: 12px;
+    font-weight: 600; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  .data-table td {
+    padding: 12px; border-bottom: 1px solid #eef2f6; vertical-align: middle; color: #334155; font-size: 12.5px;
+  }
+  .data-table tr:last-child td { border-bottom: 0; }
+  .data-table tbody tr:hover td { background: #fbfdff; }
+  .empty-row td { text-align: center; color: #94a3b8; padding: 38px 12px; }
+
+  .scope-pill, .tag {
+    display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px;
+    font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  }
+  .scope-node { background: var(--purple-soft); color: var(--purple); border: 1px solid #e9d5ff; }
+  .scope-process { background: var(--green-soft); color: var(--green); border: 1px solid #c7f0df; }
+  .scope-system { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-line); }
+  .scope-global { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+  .tag.on { background: #ecfdf5; color: #047857; border: 1px solid #bbf7d0; }
+  .tag.off { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
+  .tag.severe { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+  .tag.source-node { background: var(--purple-soft); color: var(--purple); }
+  .tag.source-process { background: var(--green-soft); color: var(--green); }
+  .tag.source-system { background: var(--primary-soft); color: var(--primary); }
+  .tag.source-global { background: #f1f5f9; color: #475569; }
+
+  .object-cell { display: flex; flex-direction: column; gap: 3px; min-width: 150px; }
+  .object-main { color: #1e293b; font-weight: 500; }
+  .object-sub { color: #64748b; font-size: 12px; }
+  .object-path { color: #64748b; font-size: 12px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .muted { color: #94a3b8; }
+  .summary-cell { line-height: 1.6; }
+  .summary-main { color: #334155; }
+  .summary-sub { color: #8895a7; font-size: 11.5px; }
+  .actions-cell { white-space: nowrap; }
+  .footer-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; color: #64748b; font-size: 12px; }
+  .pagination { display: flex; gap: 6px; align-items: center; }
+  .page-num { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); background: #fff; color: #475569; }
+  .page-num.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+
+  /* ===== Calendar tab ===== */
+  .cal-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cal-identity { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cal-identity strong { font-size: 14px; color: #1e293b; }
+  .cal-scope-badge { font-size: 11px; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 2px 7px; }
+  .cal-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat-box { border: 1px solid var(--line); background: #fbfdff; border-radius: 10px; padding: 10px 13px; }
+  .stat-label { color: #64748b; font-size: 11.5px; margin-bottom: 3px; }
+  .stat-value { color: #1e293b; font-size: 18px; font-weight: 700; line-height: 1.25; }
+  .stat-value small { font-size: 11.5px; font-weight: 500; color: #64748b; margin-left: 3px; }
+  .cal-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr); gap: 16px; align-items: start; }
+  .panel { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .panel-title { font-size: 14px; font-weight: 700; margin: 0; color: #1e293b; }
+  .cal-month-nav { display: flex; align-items: center; gap: 6px; }
+  .month-label { font-size: 14px; font-weight: 700; min-width: 108px; text-align: center; color: #1e293b; }
+  .icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-strong); background: #fff; color: #475569; font-size: 15px; display: grid; place-items: center; }
+  .icon-btn:hover { border-color: #b6c4d8; background: #f8fbff; }
+  .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal-weekdays { margin-top: 2px; }
+  .cal-weekday { text-align: center; color: #64748b; font-size: 12px; font-weight: 600; padding: 7px 0; }
+  .cal-weekday.weekend { color: #b48a8a; }
+  .cal-grid { border: 1px solid #e9eef5; border-radius: 10px; overflow: hidden; background: #fff; }
+  .cal-cell {
+    min-height: 72px; border-right: 1px solid #edf1f6; border-bottom: 1px solid #edf1f6;
+    padding: 7px 8px 6px; position: relative; background: #fff; cursor: pointer; transition: .12s;
+  }
+  .cal-cell:nth-child(7n) { border-right: 0; }
+  .cal-cell:nth-last-child(-n + 7) { border-bottom: 0; }
+  .cal-cell:hover { background: #f7faff; }
+  .cal-cell.blank { cursor: default; background: #fbfcfe; }
+  .cal-cell.blank:hover { background: #fbfcfe; }
+  .cal-cell.rest { background: #fafbfc; }
+  .cal-cell.holiday { background: #fff8f8; }
+  .cal-cell.makeup { background: #f3f8ff; }
+  .cal-cell.selected { box-shadow: inset 0 0 0 2px var(--primary); z-index: 1; }
+  .cal-day-num { color: #334155; font-weight: 600; font-size: 12.5px; }
+  .cal-cell.rest .cal-day-num { color: #94a3b8; }
+  .cal-cell.holiday .cal-day-num { color: #b91c1c; }
+  .cal-cell.makeup .cal-day-num { color: var(--primary); }
+  .cal-day-tag { display: inline-block; margin-top: 6px; font-size: 10.5px; line-height: 1; padding: 3px 5px; border-radius: 4px; font-weight: 600; }
+  .cal-day-tag.rest-tag { color: #94a3b8; background: #f1f5f9; }
+  .cal-day-tag.holiday-tag { color: #b91c1c; background: #fee2e2; }
+  .cal-day-tag.makeup-tag { color: var(--primary); background: #dbeafe; }
+  .cal-day-name { display: block; color: #7f8ea3; font-size: 10.5px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: #64748b; font-size: 11.5px; margin-top: 10px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; border: 1px solid transparent; }
+  .legend-dot.work { background: #fff; border-color: #dbe3ee; }
+  .legend-dot.rest { background: #f1f5f9; border-color: #e2e8f0; }
+  .legend-dot.holiday { background: #fee2e2; border-color: #fecaca; }
+  .legend-dot.makeup { background: #dbeafe; border-color: #bfdbfe; }
+
+  .cal-side { display: grid; gap: 16px; }
+  .day-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .day-date { font-size: 14px; font-weight: 700; color: #1e293b; }
+  .day-week { color: #64748b; font-size: 12px; margin-left: 6px; font-weight: 500; }
+  .day-status-line { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 9px 10px; background: #f8fafc; border: 1px solid #edf1f6; border-radius: 9px; font-size: 12px; color: #475569; }
+  .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg-btn { border: 1px solid var(--line-strong); background: #fff; color: #475569; border-radius: 8px; height: 32px; font-size: 12px; }
+  .seg-btn:hover { border-color: #a9bdd8; }
+  .seg-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .seg-btn.active.holiday { border-color: #fca5a5; background: #fff1f2; color: #b91c1c; }
+  .seg-btn.active.makeup { border-color: #93c5fd; background: #eff6ff; color: var(--primary); }
+  .day-editor-tip { color: #94a3b8; font-size: 11.5px; margin-top: 9px; line-height: 1.55; }
+
+  .weekday-picker { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+  .weekday-check { position: relative; display: inline-flex; }
+  .weekday-check input { position: absolute; opacity: 0; pointer-events: none; }
+  .weekday-check span { width: 34px; height: 30px; border: 1px solid var(--line-strong); border-radius: 7px; display: grid; place-items: center; font-size: 12px; color: #64748b; cursor: pointer; background: #fff; }
+  .weekday-check input:checked + span { background: var(--primary-soft); border-color: var(--primary-line); color: var(--primary); font-weight: 600; }
+  .time-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .time-row label { width: 34px; color: #64748b; font-size: 12px; flex-shrink: 0; }
+  .time-input { height: 32px; border: 1px solid var(--line-strong); border-radius: 7px; padding: 0 7px; color: #334155; background: #fff; width: 100%; min-width: 0; }
+  .time-sep { color: #94a3b8; font-size: 12px; flex-shrink: 0; }
+  .time-summary { margin-top: 9px; padding: 8px 10px; background: #f8fafc; border: 1px solid #edf1f6; border-radius: 8px; color: #475569; font-size: 12px; }
+  .time-summary b { color: var(--primary); }
+  .inline-link { border: 0; background: transparent; color: var(--primary); font-size: 12px; padding: 0; }
+  .inline-link:hover { text-decoration: underline; }
+  .sync-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sync-row .select { min-width: 120px; height: 32px; padding: 0 8px; }
+  .sync-row .input { width: 78px; height: 32px; padding: 0 8px; min-width: 0; }
+
+  .exception-panel { margin-top: 16px; }
+  .exception-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .exception-toolbar .input { height: 32px; width: 138px; min-width: 0; }
+  .exception-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .exception-table th, .exception-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #eef2f6; font-size: 12.5px; }
+  .exception-table th { color: #64748b; background: #f8fafc; font-weight: 600; font-size: 12px; }
+  .exception-table tr:last-child td { border-bottom: 0; }
+  .exception-empty { color: #94a3b8; text-align: center !important; padding: 22px 10px !important; }
+
+  @media (max-width: 1160px) {
+    .cal-layout { grid-template-columns: 1fr; }
+    .cal-side { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 960px) {
+    .cal-side { grid-template-columns: 1fr; }
+    .cal-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ===== Drawer ===== */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .32); display: none;
+    z-index: 50; align-items: stretch; justify-content: flex-end;
+  }
+  .overlay.open { display: flex; }
+  .drawer {
+    width: min(540px, 100vw); background: #fff; height: 100%; display: flex; flex-direction: column;
+    box-shadow: -14px 0 40px rgba(15, 23, 42, .15); animation: slide-in .18s ease-out;
+  }
+  @keyframes slide-in { from { transform: translateX(26px); opacity: .7; } to { transform: translateX(0); opacity: 1; } }
+  .drawer-head { padding: 18px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+  .drawer-title { font-size: 16px; font-weight: 700; margin: 0; }
+  .close-btn { width: 28px; height: 28px; border: 0; border-radius: 7px; background: #f1f5f9; color: #64748b; font-size: 16px; }
+  .drawer-body { padding: 18px 22px 24px; overflow-y: auto; flex: 1; }
+  .drawer-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+  .form-item { margin-bottom: 14px; }
+  .form-item > label { display: block; color: #475569; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
+  .form-item .input, .form-item .select { width: 100%; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field-hint { color: #94a3b8; font-size: 11.5px; margin-top: 5px; line-height: 1.5; }
+  .section { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 4px; margin-bottom: 14px; background: #fcfdff; }
+  .section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #334155; }
+  .switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: .16s; cursor: pointer; }
+  .slider::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .16s; box-shadow: 0 1px 4px rgba(15,23,42,.2); }
+  .switch input:checked + .slider { background: var(--primary); }
+  .switch input:checked + .slider::before { transform: translateX(16px); }
+  .switch.danger input:checked + .slider { background: #dc2626; }
+  .danger-callout {
+    border: 1px solid #fecaca; background: #fff7f7; color: #991b1b; border-radius: 10px;
+    padding: 10px 12px; font-size: 12px; line-height: 1.65; margin-top: 10px;
+  }
+  .info-callout {
+    border: 1px solid #dbeafe; background: #f7fbff; color: #1e40af; border-radius: 10px;
+    padding: 10px 12px; font-size: 12px; line-height: 1.65; margin-bottom: 14px;
+  }
+  .preview-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  .preview-table th, .preview-table td { padding: 10px 8px; border-bottom: 1px solid #eef2f6; text-align: left; font-size: 12.5px; }
+  .preview-table th { color: #64748b; font-weight: 600; background: #f8fafc; }
+  .preview-table tr:last-child td { border-bottom: 0; }
+
+  .toast {
+    position: fixed; left: 50%; top: 22px; transform: translate(-50%, -12px); background: #1f2937; color: #fff;
+    padding: 9px 16px; border-radius: 9px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: .2s; z-index: 100;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .22);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 960px) {
+    .sidebar { display: none; }
+    .content { padding: 14px; }
+    .cal-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">B</div>
+      <div class="brand-name">BPM<span>WorkFlow</span></div>
+    </div>
+    <div class="nav-item">工作台</div>
+    <div class="nav-item">流程定义</div>
+    <div class="nav-item">流程实例</div>
+    <div class="nav-item">任务中心 <span class="chev">⌄</span></div>
+    <div class="nav-group">
+      <div class="nav-item expanded">系统设置 <span class="chev">⌃</span></div>
+      <div class="subnav">
+        <div class="nav-item">系统注册</div>
+        <div class="nav-item">系统接入</div>
+        <div class="nav-item">参数配置</div>
+        <div class="nav-item">消息通知</div>
+        <div class="nav-item active">超时配置</div>
+        <div class="nav-item">待办推送</div>
+        <div class="nav-item">人员组织接口</div>
+        <div class="nav-item">待办代理</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <!-- ===== Topbar ===== -->
+    <header class="topbar">
+      <div class="topbar-title">WorkFlow 流程管理</div>
+      <div class="topbar-right">
+        <span>主题：跟随系统（亮色）</span>
+        <span>用户</span>
+        <span>退出登录</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="breadcrumb">工作台 <span class="sep">/</span> 超时配置</div>
+
+      <section class="page-card">
+        <div class="page-head">
+          <h1 class="page-title">系统设置 - 超时配置</h1>
+          <span class="demo-chip">概念原型 · 演示数据</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="policy" onclick="switchTab('policy')">超时策略</button>
+          <button class="tab" data-tab="calendar" onclick="switchTab('calendar')">工作日历</button>
+        </div>
+
+        <!-- ===== Pane: policy ===== -->
+        <section class="pane" id="pane-policy">
+          <div class="policy-head">
+            <div class="hint">
+              按 <span class="priority">节点策略 &gt; 流程策略 &gt; 业务系统策略 &gt; 全局默认</span> 逐级继承；未配置字段取上层，配置即覆盖。<br />
+              到期工时按工作日历折算，首页超时统计以任务生效的到期时间为准。
+            </div>
+            <div class="head-actions">
+              <button class="btn ghost" onclick="openPreview()">生效预览</button>
+              <button class="btn primary" onclick="openPolicyDrawer()">＋ 新增策略</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-item">
+              <label>策略类型</label>
+              <select class="select sm" id="filterType" onchange="syncFilterProcessOptions()">
+                <option value="">全部</option>
+                <option value="NODE">节点策略</option>
+                <option value="PROCESS">流程策略</option>
+                <option value="SYSTEM">系统策略</option>
+                <option value="GLOBAL">全局默认</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label>业务系统</label>
+              <select class="select md" id="filterSystem" onchange="syncFilterProcessOptions()">
+                <option value="">全部业务系统</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label>流程模板</label>
+              <select class="select md" id="filterProcess">
+                <option value="">全部流程模板</option>
+              </select>
+            </div>
+            <button class="btn" onclick="resetFilters()">重置</button>
+            <button class="btn primary" onclick="applyFilters()">查询</button>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 94px;">策略作用域</th>
+                  <th>生效对象</th>
+                  <th style="width: 92px;">到期工时</th>
+                  <th style="width: 160px;">提醒设置</th>
+                  <th style="width: 176px;">升级设置</th>
+                  <th style="width: 130px;">到期自动跳过</th>
+                  <th style="width: 132px;">最近更新</th>
+                  <th style="width: 96px;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="policyTbody"></tbody>
+            </table>
+          </div>
+          <div class="footer-bar">
+            <span id="policyCount">共 0 条策略</span>
+            <div class="pagination">
+              <button class="page-num">‹</button>
+              <button class="page-num active">1</button>
+              <button class="page-num">›</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Pane: calendar ===== -->
+        <section class="pane" id="pane-calendar" hidden>
+          <div class="hint" style="margin-bottom: 12px;">
+            点击日历中的任意日期可快速标记为“节假日休息”或“调休上班”；常规工作日与上下班时段在右侧统一设置。<br />
+            保存后生成新的日历版本，仅影响保存后新注册的超时任务，不回溯已在途任务。
+          </div>
+
+          <div class="cal-topbar">
+            <div class="cal-identity">
+              <strong id="calendarTitle">默认工作日历</strong>
+              <span class="tag on" id="calendarStatus">启用</span>
+              <span class="cal-scope-badge" id="calendarMeta">DEFAULT · GLOBAL · v3</span>
+            </div>
+            <div class="head-actions">
+              <button class="btn" onclick="toast('原型演示：从已创建日历中切换')">切换日历</button>
+              <button class="btn" onclick="restoreCalendarDefaults()">恢复默认设置</button>
+              <button class="btn primary" onclick="saveCalendar()">保存日历</button>
+            </div>
+          </div>
+
+          <div class="cal-stats" id="calendarStats"></div>
+
+          <div class="cal-layout">
+            <!-- Left: month calendar -->
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">日历视图</h3>
+                  <div class="field-hint" style="margin-top:4px;">点击日期后在右侧编辑当天例外，空白日为无日期。</div>
+                </div>
+                <div class="cal-month-nav">
+                  <button class="icon-btn" title="上个月" onclick="changeMonth(-1)">‹</button>
+                  <span class="month-label" id="calendarMonthLabel"></span>
+                  <button class="icon-btn" title="下个月" onclick="changeMonth(1)">›</button>
+                </div>
+              </div>
+              <div class="cal-weekdays">
+                <div class="cal-weekday">一</div><div class="cal-weekday">二</div><div class="cal-weekday">三</div>
+                <div class="cal-weekday">四</div><div class="cal-weekday">五</div>
+                <div class="cal-weekday weekend">六</div><div class="cal-weekday weekend">日</div>
+              </div>
+              <div class="cal-grid" id="calendarGrid"></div>
+              <div class="cal-legend">
+                <span class="legend-item"><i class="legend-dot work"></i>常规工作日</span>
+                <span class="legend-item"><i class="legend-dot rest"></i>常规休息日</span>
+                <span class="legend-item"><i class="legend-dot holiday"></i>节假日休息</span>
+                <span class="legend-item"><i class="legend-dot makeup"></i>调休上班</span>
+                <span style="margin-left:auto;">蓝色边框为当前选中日期</span>
+              </div>
+            </div>
+
+            <!-- Right: side panels -->
+            <div class="cal-side">
+              <div class="panel">
+                <div class="panel-head" style="margin-bottom:8px;">
+                  <h3 class="panel-title">日期例外设置</h3>
+                  <span class="muted" style="font-size:11.5px;">点击左侧日期切换</span>
+                </div>
+                <div id="dayEditor"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head" style="margin-bottom:10px;">
+                  <h3 class="panel-title">常规工作时段</h3>
+                  <button class="inline-link" onclick="restoreRegularDefaults()">恢复 8 小时/日</button>
+                </div>
+                <div class="weekday-picker" id="weekdayPicker"></div>
+                <div class="time-row">
+                  <label>上午</label>
+                  <input class="time-input" type="time" id="morningStart" onchange="setCalendarTime('morningStart', this.value)" />
+                  <span class="time-sep">至</span>
+                  <input class="time-input" type="time" id="morningEnd" onchange="setCalendarTime('morningEnd', this.value)" />
+                </div>
+                <div class="time-row">
+                  <label>下午</label>
+                  <input class="time-input" type="time" id="afternoonStart" onchange="setCalendarTime('afternoonStart', this.value)" />
+                  <span class="time-sep">至</span>
+                  <input class="time-input" type="time" id="afternoonEnd" onchange="setCalendarTime('afternoonEnd', this.value)" />
+                </div>
+                <div class="time-summary" id="timeSummary"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head" style="margin-bottom:10px;">
+                  <h3 class="panel-title">节假日来源</h3>
+                  <span class="tag off">全局配置</span>
+                </div>
+                <div class="sync-row">
+                  <select class="select" id="holidaySource" onchange="setHolidaySource(this.value)">
+                    <option value="MANUAL">手动维护</option>
+                    <option value="API">接口同步</option>
+                  </select>
+                  <input class="input" id="holidayYear" type="number" value="2026" min="2020" max="2100" oninput="setHolidayYear(this.value)" />
+                  <button class="btn small" onclick="syncHolidays()">同步节假日</button>
+                </div>
+                <div class="field-hint" id="holidaySourceHint" style="margin-top:8px;">手动维护：直接在日历中标记节假日和调休上班。</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom: exception list -->
+          <div class="panel exception-panel">
+            <div class="panel-head" style="margin-bottom:10px;">
+              <div>
+                <h3 class="panel-title">节假日与调休明细</h3>
+                <div class="field-hint" style="margin-top:4px;">这里汇总所有日期例外，也可以直接按日期添加。</div>
+              </div>
+              <div class="exception-toolbar">
+                <input class="input" type="date" id="newExceptionDate" value="2026-12-25" />
+                <button class="btn small primary" onclick="addExceptionByDate()">＋ 添加日期例外</button>
+              </div>
+            </div>
+            <table class="exception-table">
+              <thead>
+                <tr>
+                  <th style="width: 140px;">日期</th>
+                  <th style="width: 86px;">星期</th>
+                  <th style="width: 112px;">类型</th>
+                  <th>名称 / 备注</th>
+                  <th style="width: 80px;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="exceptionTbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===== Drawer: policy edit ===== -->
+<div class="overlay" id="policyOverlay" onclick="if (event.target === this) closePolicyDrawer()">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h2 class="drawer-title" id="policyDrawerTitle">新增超时策略</h2>
+      <button class="close-btn" onclick="closePolicyDrawer()">×</button>
+    </div>
+    <div class="drawer-body" id="policyFormBody"></div>
+    <div class="drawer-foot">
+      <button class="btn" onclick="closePolicyDrawer()">取消</button>
+      <button class="btn primary" onclick="savePolicy()">保存策略</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Drawer: preview ===== -->
+<div class="overlay" id="previewOverlay" onclick="if (event.target === this) closePreview()">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h2 class="drawer-title">生效策略预览</h2>
+      <button class="close-btn" onclick="closePreview()">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="info-callout">
+        选择一个业务系统、流程模板和节点，查看最终生效值及其来源。优先级：节点策略 → 流程策略 → 业务系统策略 → 全局默认。
+      </div>
+      <div class="form-row">
+        <div class="form-item">
+          <label>业务系统</label>
+          <select class="select" id="previewSystem" onchange="onPreviewSystemChange()"></select>
+        </div>
+        <div class="form-item">
+          <label>流程模板</label>
+          <select class="select" id="previewProcess" onchange="onPreviewProcessChange()"></select>
+        </div>
+      </div>
+      <div class="form-item">
+        <label>节点</label>
+        <select class="select" id="previewNode" onchange="renderPreviewResult()"></select>
+      </div>
+      <table class="preview-table">
+        <thead><tr><th>配置字段</th><th>生效值</th><th>来源</th></tr></thead>
+        <tbody id="previewTbody"></tbody>
+      </table>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn primary" onclick="closePreview()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== Mock database data ===== */
+const systems = [
+  { code: 'CONTRACT', name: '合同管理' },
+  { code: 'PURCHASE', name: '采购管理' },
+  { code: 'HR', name: '人事管理' }
+];
+
+const processes = [
+  {
+    key: 'contract_approval', name: '合同审批流程', systemCode: 'CONTRACT',
+    nodes: [
+      { id: 'dept_approve', name: '部门负责人审批' },
+      { id: 'legal_review', name: '法务审核' },
+      { id: 'finance_check', name: '财务复核' },
+      { id: 'gm_approve', name: '总经理审批' }
+    ]
+  },
+  {
+    key: 'purchase_apply', name: '采购申请流程', systemCode: 'PURCHASE',
+    nodes: [
+      { id: 'purchase_dept', name: '需求部门审批' },
+      { id: 'purchase_finance', name: '财务审批' },
+      { id: 'purchase_gm', name: '总经理审批' }
+    ]
+  },
+  {
+    key: 'leave_apply', name: '请假审批流程', systemCode: 'HR',
+    nodes: [
+      { id: 'leave_manager', name: '直属上级审批' },
+      { id: 'leave_hr', name: 'HRBP 审核' }
+    ]
+  }
+];
+
+let policies = [
+  {
+    id: 1, scopeType: 'NODE', systemCode: 'CONTRACT', processKey: 'contract_approval', nodeId: 'legal_review',
+    dueHours: '8', remindEnabled: true, remindMaxCount: '2', remindIntervalMinutes: '30',
+    escalateEnabled: true, escalateType: 'leader', escalateTarget: '', escalateLevel: '1',
+    autoSkipEnabled: true, updatedAt: '2026-12-23 10:20'
+  },
+  {
+    id: 2, scopeType: 'NODE', systemCode: 'CONTRACT', processKey: 'contract_approval', nodeId: 'gm_approve',
+    dueHours: '16', remindEnabled: true, remindMaxCount: '3', remindIntervalMinutes: '60',
+    escalateEnabled: true, escalateType: 'role', escalateTarget: 'DIRECTOR', escalateLevel: '1',
+    autoSkipEnabled: false, updatedAt: '2026-12-23 09:45'
+  },
+  {
+    id: 3, scopeType: 'PROCESS', systemCode: 'CONTRACT', processKey: 'contract_approval', nodeId: '',
+    dueHours: '24', remindEnabled: true, remindMaxCount: '3', remindIntervalMinutes: '60',
+    escalateEnabled: false, escalateType: 'leader', escalateTarget: '', escalateLevel: '1',
+    autoSkipEnabled: null, updatedAt: '2026-12-22 17:30'
+  },
+  {
+    id: 4, scopeType: 'SYSTEM', systemCode: 'PURCHASE', processKey: '', nodeId: '',
+    dueHours: '16', remindEnabled: true, remindMaxCount: '2', remindIntervalMinutes: '60',
+    escalateEnabled: true, escalateType: 'leader', escalateTarget: '', escalateLevel: '2',
+    autoSkipEnabled: null, updatedAt: '2026-12-22 15:12'
+  },
+  {
+    id: 5, scopeType: 'GLOBAL', systemCode: 'GLOBAL', processKey: '', nodeId: '',
+    dueHours: '24', remindEnabled: true, remindMaxCount: '1', remindIntervalMinutes: '120',
+    escalateEnabled: false, escalateType: 'leader', escalateTarget: '', escalateLevel: '1',
+    autoSkipEnabled: null, updatedAt: '2026-12-20 11:00'
+  }
+];
+
+const SCOPE_ORDER = { NODE: 0, PROCESS: 1, SYSTEM: 2, GLOBAL: 3 };
+const SCOPE_LABEL = { NODE: '节点策略', PROCESS: '流程策略', SYSTEM: '系统策略', GLOBAL: '全局默认' };
+const SCOPE_CLASS = { NODE: 'scope-node', PROCESS: 'scope-process', SYSTEM: 'scope-system', GLOBAL: 'scope-global' };
+
+let filters = { type: '', system: '', process: '' };
+let editingId = null;
+let form = null;
+let nextId = 6;
+
+/* ===== Helpers ===== */
+function $(id) { return document.getElementById(id); }
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+}
+function systemName(code) {
+  if (!code || code === 'GLOBAL') return '全局';
+  return (systems.find((s) => s.code === code) || {}).name || code;
+}
+function processInfo(key) { return processes.find((p) => p.key === key); }
+function processName(key) { return processInfo(key) ? processInfo(key).name : (key || '-'); }
+function nodeName(processKey, nodeId) {
+  const proc = processInfo(processKey);
+  const node = proc && proc.nodes.find((n) => n.id === nodeId);
+  return node ? node.name : (nodeId || '-');
+}
+function formatNow() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  $('pane-policy').hidden = tab !== 'policy';
+  $('pane-calendar').hidden = tab !== 'calendar';
+}
+
+/* ===== Filters ===== */
+function initFilterOptions() {
+  const fs = $('filterSystem');
+  fs.innerHTML = '<option value="">全部业务系统</option>' + systems.map((s) => `<option value="${s.code}">${esc(s.name)}</option>`).join('');
+  syncFilterProcessOptions();
+}
+function syncFilterProcessOptions() {
+  const systemCode = $('filterSystem').value;
+  const fp = $('filterProcess');
+  const current = fp.value;
+  const list = processes.filter((p) => !systemCode || p.systemCode === systemCode);
+  fp.innerHTML = '<option value="">全部流程模板</option>' + list.map((p) => `<option value="${p.key}">${esc(p.name)}</option>`).join('');
+  if (list.some((p) => p.key === current)) fp.value = current;
+}
+function applyFilters() {
+  filters = { type: $('filterType').value, system: $('filterSystem').value, process: $('filterProcess').value };
+  renderPolicies();
+}
+function resetFilters() {
+  $('filterType').value = '';
+  $('filterSystem').value = '';
+  syncFilterProcessOptions();
+  $('filterProcess').value = '';
+  filters = { type: '', system: '', process: '' };
+  renderPolicies();
+}
+
+/* ===== Table rendering ===== */
+function sortedPolicies() {
+  return [...policies].sort((a, b) => {
+    const d = (SCOPE_ORDER[a.scopeType] || 9) - (SCOPE_ORDER[b.scopeType] || 9);
+    if (d !== 0) return d;
+    const sys = systemName(a.systemCode).localeCompare(systemName(b.systemCode), 'zh-Hans-CN');
+    if (sys !== 0) return sys;
+    const proc = processName(a.processKey).localeCompare(processName(b.processKey), 'zh-Hans-CN');
+    if (proc !== 0) return proc;
+    return nodeName(a.processKey, a.nodeId).localeCompare(nodeName(b.processKey, b.nodeId), 'zh-Hans-CN');
+  });
+}
+function visiblePolicies() {
+  return sortedPolicies().filter((p) => {
+    if (filters.type && p.scopeType !== filters.type) return false;
+    if (filters.system && p.systemCode !== filters.system) return false;
+    if (filters.process && p.processKey !== filters.process) return false;
+    return true;
+  });
+}
+function objectCell(p) {
+  if (p.scopeType === 'GLOBAL') {
+    return '<div class="object-cell"><span class="object-main">全部业务系统</span><span class="object-sub">未单独配置的兜底策略</span></div>';
+  }
+  if (p.scopeType === 'SYSTEM') {
+    return `<div class="object-cell"><span class="object-main">${esc(systemName(p.systemCode))}</span><span class="object-sub">业务系统</span></div>`;
+  }
+  if (p.scopeType === 'PROCESS') {
+    return `<div class="object-cell"><span class="object-main">${esc(processName(p.processKey))}</span><span class="object-path">${esc(systemName(p.systemCode))} / 流程</span></div>`;
+  }
+  return `<div class="object-cell"><span class="object-main">${esc(nodeName(p.processKey, p.nodeId))}</span><span class="object-path">${esc(systemName(p.systemCode))} / ${esc(processName(p.processKey))}</span></div>`;
+}
+function remindSummary(p) {
+  if (!p.remindEnabled) return '<span class="tag off">未启用</span>';
+  const max = String(p.remindMaxCount) === '0' ? '不限' : `最多 ${esc(p.remindMaxCount)} 次`;
+  return `<div class="summary-cell"><div class="summary-main">启用</div><div class="summary-sub">${max} · 间隔 ${esc(p.remindIntervalMinutes)} 分钟</div></div>`;
+}
+function escalateSummary(p) {
+  if (!p.escalateEnabled) return '<span class="tag off">未启用</span>';
+  let target = '当前处理人部门领导';
+  if (p.escalateType === 'user') target = `指定人员 ${p.escalateTarget || '-'}`;
+  if (p.escalateType === 'role') target = `指定角色 ${p.escalateTarget || '-'}`;
+  const levelText = p.escalateType === 'leader' ? ` · 向上 ${esc(p.escalateLevel || '1')} 级` : '';
+  return `<div class="summary-cell"><div class="summary-main">${esc(target)}</div><div class="summary-sub">超时后升级一次${levelText}</div></div>`;
+}
+function autoSkipCell(p) {
+  if (p.scopeType !== 'NODE') return '<span class="muted">仅节点可配</span>';
+  if (p.autoSkipEnabled) return '<span class="tag severe">启用（严重）</span>';
+  return '<span class="tag off">未启用</span>';
+}
+function renderPolicies() {
+  const rows = visiblePolicies();
+  const tbody = $('policyTbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="8">暂无符合条件的超时策略</td></tr>';
+  } else {
+    tbody.innerHTML = rows.map((p) => `
+      <tr>
+        <td><span class="scope-pill ${SCOPE_CLASS[p.scopeType]}">${SCOPE_LABEL[p.scopeType]}</span></td>
+        <td>${objectCell(p)}</td>
+        <td>${p.dueHours ? `<b>${esc(p.dueHours)}</b> 工作小时` : '<span class="muted">继承上层</span>'}</td>
+        <td>${remindSummary(p)}</td>
+        <td>${escalateSummary(p)}</td>
+        <td>${autoSkipCell(p)}</td>
+        <td class="mono">${esc(p.updatedAt || '-')}</td>
+        <td class="actions-cell">
+          <button class="link-btn" onclick="openPolicyDrawer(${p.id})">编辑</button>
+          <button class="link-btn danger" onclick="deletePolicy(${p.id})">删除</button>
+        </td>
+      </tr>`).join('');
+  }
+  $('policyCount').textContent = `共 ${rows.length} 条策略`;
+}
+
+/* ===== Policy drawer ===== */
+function emptyForm() {
+  return {
+    scopeType: 'NODE', systemCode: '', processKey: '', nodeId: '',
+    dueHours: '', remindEnabled: true, remindMaxCount: '3', remindIntervalMinutes: '60',
+    escalateEnabled: false, escalateType: 'leader', escalateTarget: '', escalateLevel: '1',
+    autoSkipEnabled: false
+  };
+}
+function openPolicyDrawer(id) {
+  editingId = id || null;
+  if (id) {
+    const p = policies.find((x) => x.id === id);
+    form = {
+      scopeType: p.scopeType, systemCode: p.systemCode === 'GLOBAL' ? '' : p.systemCode,
+      processKey: p.processKey || '', nodeId: p.nodeId || '', dueHours: p.dueHours || '',
+      remindEnabled: !!p.remindEnabled, remindMaxCount: String(p.remindMaxCount ?? '0'),
+      remindIntervalMinutes: String(p.remindIntervalMinutes ?? '60'),
+      escalateEnabled: !!p.escalateEnabled, escalateType: p.escalateType || 'leader',
+      escalateTarget: p.escalateTarget || '', escalateLevel: String(p.escalateLevel || '1'),
+      autoSkipEnabled: p.autoSkipEnabled === true
+    };
+  } else {
+    form = emptyForm();
+  }
+  $('policyDrawerTitle').textContent = id ? '编辑超时策略' : '新增超时策略';
+  renderPolicyForm();
+  $('policyOverlay').classList.add('open');
+}
+function closePolicyDrawer() { $('policyOverlay').classList.remove('open'); }
+function setFormValue(field, value) { if (form) form[field] = value; }
+function updateForm(field, value) {
+  if (!form) return;
+  form[field] = value;
+  if (field === 'scopeType') {
+    if (value === 'GLOBAL') { form.systemCode = ''; form.processKey = ''; form.nodeId = ''; }
+    if (value === 'SYSTEM') { form.processKey = ''; form.nodeId = ''; }
+    if (value === 'PROCESS') { form.nodeId = ''; }
+    if (value !== 'NODE') { form.autoSkipEnabled = false; }
+  }
+  if (field === 'systemCode') { form.processKey = ''; form.nodeId = ''; }
+  if (field === 'processKey') { form.nodeId = ''; }
+  renderPolicyForm();
+}
+function renderPolicyForm() {
+  if (!form) return;
+  const isEdit = !!editingId;
+  const isGlobal = form.scopeType === 'GLOBAL';
+  const needSystem = form.scopeType !== 'GLOBAL';
+  const needProcess = form.scopeType === 'PROCESS' || form.scopeType === 'NODE';
+  const needNode = form.scopeType === 'NODE';
+
+  const systemOptions = '<option value="">请选择业务系统</option>' + systems.map((s) =>
+    `<option value="${s.code}" ${form.systemCode === s.code ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  const processList = processes.filter((p) => !form.systemCode || p.systemCode === form.systemCode);
+  const processOptions = '<option value="">请选择流程模板</option>' + processList.map((p) =>
+    `<option value="${p.key}" ${form.processKey === p.key ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  const proc = processInfo(form.processKey);
+  const nodeList = proc ? proc.nodes : [];
+  const nodeOptions = '<option value="">请选择节点</option>' + nodeList.map((n) =>
+    `<option value="${n.id}" ${form.nodeId === n.id ? 'selected' : ''}>${esc(n.name)}</option>`).join('');
+
+  let html = '';
+  if (isEdit) {
+    html += '<div class="info-callout">编辑时策略类型与作用域对象不可修改；如需调整作用域，请新增策略后删除旧策略。</div>';
+  }
+
+  html += `
+    <div class="form-item">
+      <label>策略类型</label>
+      <select class="select" ${isEdit ? 'disabled' : ''} onchange="updateForm('scopeType', this.value)">
+        ${Object.keys(SCOPE_LABEL).map((k) => `<option value="${k}" ${form.scopeType === k ? 'selected' : ''}>${SCOPE_LABEL[k]}</option>`).join('')}
+      </select>
+      <div class="field-hint">优先级：节点策略 &gt; 流程策略 &gt; 业务系统策略 &gt; 全局默认；下方未填写的字段将自动继承上层。</div>
+    </div>`;
+
+  if (needSystem) {
+    html += `
+      <div class="form-item">
+        <label>业务系统</label>
+        <select class="select" ${isEdit ? 'disabled' : ''} onchange="updateForm('systemCode', this.value)">${systemOptions}</select>
+        <div class="field-hint">来自“系统注册”数据，不支持手动录入。</div>
+      </div>`;
+  }
+  if (needProcess) {
+    html += `
+      <div class="form-item">
+        <label>流程模板</label>
+        <select class="select" ${isEdit ? 'disabled' : ''} ${!form.systemCode ? 'disabled' : ''} onchange="updateForm('processKey', this.value)">${processOptions}</select>
+        <div class="field-hint">${form.systemCode ? '根据所选业务系统过滤流程模板。' : '请先选择业务系统。'}</div>
+      </div>`;
+  }
+  if (needNode) {
+    html += `
+      <div class="form-item">
+        <label>节点</label>
+        <select class="select" ${isEdit ? 'disabled' : ''} ${!form.processKey ? 'disabled' : ''} onchange="updateForm('nodeId', this.value)">${nodeOptions}</select>
+        <div class="field-hint">${form.processKey ? '根据所选流程模板从数据库读取节点列表，不支持手动输入。' : '请先选择流程模板。'}</div>
+      </div>`;
+  }
+  if (isGlobal) {
+    html += '<div class="info-callout">全局默认策略作用于所有未单独配置的业务系统，业务系统字段固定为 GLOBAL。</div>';
+  }
+
+  html += `
+    <div class="section">
+      <div class="section-title">到期与提醒</div>
+      <div class="form-row">
+        <div class="form-item">
+          <label>到期工时（工作小时）</label>
+          <input class="input" type="number" min="0.5" step="0.5" placeholder="留空继承上层" value="${esc(form.dueHours)}" oninput="setFormValue('dueHours', this.value)" />
+          <div class="field-hint">按工作日历折算，例如 8 工作小时 ≈ 1 个工作日。</div>
+        </div>
+        <div class="form-item">
+          <label>超时提醒</label>
+          <div style="height:34px;display:flex;align-items:center;">
+            <label class="switch">
+              <input type="checkbox" ${form.remindEnabled ? 'checked' : ''} onchange="updateForm('remindEnabled', this.checked)" />
+              <span class="slider"></span>
+            </label>
+            <span style="margin-left:8px;color:#64748b;font-size:12px;">${form.remindEnabled ? '启用' : '停用'}</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-row" style="${form.remindEnabled ? '' : 'opacity:.45;pointer-events:none;'}">
+        <div class="form-item">
+          <label>最大提醒次数</label>
+          <input class="input" type="number" min="0" max="100" value="${esc(form.remindMaxCount)}" oninput="setFormValue('remindMaxCount', this.value)" />
+          <div class="field-hint">0 表示不限制次数。</div>
+        </div>
+        <div class="form-item">
+          <label>提醒间隔（分钟）</label>
+          <input class="input" type="number" min="1" max="43200" value="${esc(form.remindIntervalMinutes)}" oninput="setFormValue('remindIntervalMinutes', this.value)" />
+          <div class="field-hint">首次到期立即提醒，后续按该间隔重发。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>超时升级</span>
+        <label class="switch">
+          <input type="checkbox" ${form.escalateEnabled ? 'checked' : ''} onchange="updateForm('escalateEnabled', this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>`;
+
+  if (form.escalateEnabled) {
+    html += `
+      <div class="form-row">
+        <div class="form-item">
+          <label>升级对象</label>
+          <select class="select" onchange="updateForm('escalateType', this.value)">
+            <option value="leader" ${form.escalateType === 'leader' ? 'selected' : ''}>当前处理人的部门领导</option>
+            <option value="user" ${form.escalateType === 'user' ? 'selected' : ''}>指定人员</option>
+            <option value="role" ${form.escalateType === 'role' ? 'selected' : ''}>指定角色</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>${form.escalateType === 'leader' ? '向上层级' : '目标'}</label>
+          ${form.escalateType === 'leader'
+            ? `<input class="input" type="number" min="1" max="20" value="${esc(form.escalateLevel)}" oninput="setFormValue('escalateLevel', this.value)" />`
+            : `<input class="input" placeholder="${form.escalateType === 'user' ? '如 zhangsan' : '如 DIRECTOR'}" value="${esc(form.escalateTarget)}" oninput="setFormValue('escalateTarget', this.value)" />`}
+        </div>
+      </div>
+      <div class="field-hint" style="margin:-6px 0 12px;">页面以结构化方式选择升级对象，后台再转换为参与者解析表达式，避免手写表达式。</div>`;
+  } else {
+    html += '<div class="field-hint" style="padding-bottom:12px;">未开启升级；开启后可选择当前处理人的部门领导、指定人员或指定角色。</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="section">';
+  if (needNode) {
+    html += `
+      <div class="section-title">
+        <span>到期自动跳过 <span class="tag severe" style="margin-left:4px;">严重</span></span>
+        <label class="switch danger">
+          <input type="checkbox" ${form.autoSkipEnabled ? 'checked' : ''} onchange="updateForm('autoSkipEnabled', this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="danger-callout">
+        开启后，任务到达到期时间将被自动通过（跳过当前节点），并写入系统审批意见与审计日志。仅影响配置生效后新注册的超时任务，请谨慎开启。
+      </div>`;
+  } else {
+    html += `
+      <div class="section-title"><span>到期自动跳过 <span class="tag severe" style="margin-left:4px;">严重</span></span></div>
+      <div class="field-hint" style="padding-bottom:12px;">仅“节点策略”支持到期自动跳过，避免在流程/系统/全局范围误开启自动跳过。</div>`;
+  }
+  html += '</div>';
+
+  $('policyFormBody').innerHTML = html;
+}
+
+function savePolicy() {
+  if (!form) return;
+  const type = form.scopeType;
+  if (type !== 'GLOBAL' && !form.systemCode) { toast('请选择业务系统'); return; }
+  if ((type === 'PROCESS' || type === 'NODE') && !form.processKey) { toast('请选择流程模板'); return; }
+  if (type === 'NODE' && !form.nodeId) { toast('请选择节点'); return; }
+
+  const payload = {
+    scopeType: type,
+    systemCode: type === 'GLOBAL' ? 'GLOBAL' : form.systemCode,
+    processKey: (type === 'PROCESS' || type === 'NODE') ? form.processKey : '',
+    nodeId: type === 'NODE' ? form.nodeId : '',
+    dueHours: String(form.dueHours || '').trim(),
+    remindEnabled: !!form.remindEnabled,
+    remindMaxCount: String(form.remindMaxCount || '0'),
+    remindIntervalMinutes: String(form.remindIntervalMinutes || '60'),
+    escalateEnabled: !!form.escalateEnabled,
+    escalateType: form.escalateType,
+    escalateTarget: form.escalateTarget || '',
+    escalateLevel: form.escalateLevel || '1',
+    autoSkipEnabled: type === 'NODE' ? !!form.autoSkipEnabled : null,
+    updatedAt: formatNow()
+  };
+
+  if (editingId) {
+    const idx = policies.findIndex((p) => p.id === editingId);
+    policies[idx] = { ...policies[idx], ...payload };
+    toast('超时策略已更新');
+  } else {
+    const duplicate = policies.some((p) =>
+      p.scopeType === payload.scopeType && p.systemCode === payload.systemCode &&
+      (p.processKey || '') === payload.processKey && (p.nodeId || '') === payload.nodeId);
+    if (duplicate) { toast('该作用域对象已存在策略，请直接编辑'); return; }
+    policies.push({ id: nextId++, ...payload });
+    toast('超时策略已新增');
+  }
+  closePolicyDrawer();
+  renderPolicies();
+}
+
+function deletePolicy(id) {
+  const p = policies.find((x) => x.id === id);
+  if (!p) return;
+  if (!confirm(`确认删除“${SCOPE_LABEL[p.scopeType]}”吗？删除后该作用域将回退继承上层策略。`)) return;
+  policies = policies.filter((x) => x.id !== id);
+  renderPolicies();
+  toast('已删除，回退继承上层策略');
+}
+
+/* ===== Preview drawer ===== */
+function openPreview() {
+  const s = $('previewSystem');
+  s.innerHTML = systems.map((x) => `<option value="${x.code}">${esc(x.name)}</option>`).join('') +
+    '<option value="GLOBAL">全局（GLOBAL）</option>';
+  s.value = systems[0].code;
+  $('previewOverlay').classList.add('open');
+  onPreviewSystemChange();
+}
+function closePreview() { $('previewOverlay').classList.remove('open'); }
+function onPreviewSystemChange() {
+  const sys = $('previewSystem').value;
+  const procList = sys === 'GLOBAL' ? [] : processes.filter((p) => p.systemCode === sys);
+  const ps = $('previewProcess');
+  ps.innerHTML = (sys === 'GLOBAL' ? '<option value="">全局（无流程模板）</option>' : '<option value="">不选择流程（仅看系统/全局）</option>') +
+    procList.map((p) => `<option value="${p.key}">${esc(p.name)}</option>`).join('');
+  if (procList.length) ps.value = procList[0].key;
+  onPreviewProcessChange();
+}
+function onPreviewProcessChange() {
+  const sys = $('previewSystem').value;
+  const procKey = $('previewProcess').value;
+  const proc = processInfo(procKey);
+  const ns = $('previewNode');
+  if (sys === 'GLOBAL' || !proc) {
+    ns.innerHTML = '<option value="">不选择节点</option>';
+    ns.disabled = true;
+  } else {
+    ns.disabled = false;
+    ns.innerHTML = '<option value="">不选择节点（按流程/系统/全局解析）</option>' +
+      proc.nodes.map((n) => `<option value="${n.id}">${esc(n.name)}</option>`).join('');
+    if (proc.nodes.length) ns.value = proc.nodes[0].id;
+  }
+  renderPreviewResult();
+}
+function resolveCandidates(sys, procKey, nodeId) {
+  const list = [];
+  const nodeRow = policies.find((p) => p.scopeType === 'NODE' && p.systemCode === sys && p.processKey === procKey && p.nodeId === nodeId);
+  if (nodeRow) list.push({ row: nodeRow, label: '节点策略', cls: 'source-node' });
+  const procRow = policies.find((p) => p.scopeType === 'PROCESS' && p.systemCode === sys && p.processKey === procKey);
+  if (procRow) list.push({ row: procRow, label: '流程策略', cls: 'source-process' });
+  const sysRow = policies.find((p) => p.scopeType === 'SYSTEM' && p.systemCode === sys);
+  if (sysRow) list.push({ row: sysRow, label: '业务系统策略', cls: 'source-system' });
+  const globalRow = policies.find((p) => p.scopeType === 'GLOBAL');
+  if (globalRow) list.push({ row: globalRow, label: '全局默认', cls: 'source-global' });
+  return list;
+}
+function renderPreviewResult() {
+  const sys = $('previewSystem').value;
+  const procKey = $('previewProcess').value;
+  const nodeId = $('previewNode').value;
+  const candidates = sys === 'GLOBAL' ? [] : resolveCandidates(sys, procKey, nodeId);
+  if (sys === 'GLOBAL') {
+    const g = policies.find((p) => p.scopeType === 'GLOBAL');
+    if (g) candidates.push({ row: g, label: '全局默认', cls: 'source-global' });
+  }
+  const fields = [
+    { key: 'dueHours', label: '到期工时', format: (r) => r.dueHours ? `${r.dueHours} 工作小时` : '未配置' },
+    { key: 'remindEnabled', label: '超时提醒', format: (r) => r.remindEnabled ? '启用' : '停用' },
+    { key: 'remindMaxCount', label: '最大提醒次数', format: (r) => String(r.remindMaxCount) === '0' ? '不限次数' : `最多 ${r.remindMaxCount} 次` },
+    { key: 'remindIntervalMinutes', label: '提醒间隔', format: (r) => `${r.remindIntervalMinutes} 分钟` },
+    { key: 'escalateEnabled', label: '超时升级', format: (r) => r.escalateEnabled ? '启用' : '停用' },
+    { key: 'escalateTarget', label: '升级对象', format: (r) => {
+        if (!r.escalateEnabled) return '未启用';
+        if (r.escalateType === 'user') return `指定人员：${r.escalateTarget || '-'}`;
+        if (r.escalateType === 'role') return `指定角色：${r.escalateTarget || '-'}`;
+        return `当前处理人部门领导（向上 ${r.escalateLevel || '1'} 级）`;
+      }
+    }
+  ];
+  let rowsHtml = '';
+  fields.forEach((f) => {
+    let hit = null;
+    for (const c of candidates) {
+      const v = c.row[f.key];
+      if (v !== undefined && v !== null && v !== '') { hit = { c, v }; break; }
+    }
+    if (!hit) {
+      rowsHtml += `<tr><td>${f.label}</td><td class="muted">未配置</td><td><span class="tag off">默认值</span></td></tr>`;
+      return;
+    }
+    rowsHtml += `<tr><td>${f.label}</td><td>${esc(f.format(hit.c.row))}</td><td><span class="tag ${hit.c.cls}">${hit.c.label}</span></td></tr>`;
+  });
+  // 自动跳过仅在节点策略配置
+  const nodeCandidate = candidates.find((c) => c.row.scopeType === 'NODE');
+  if (nodeCandidate) {
+    const on = nodeCandidate.row.autoSkipEnabled === true;
+    rowsHtml += `<tr><td>到期自动跳过</td><td>${on ? '<span class="tag severe">启用（严重）</span>' : '<span class="tag off">未启用</span>'}</td><td><span class="tag source-node">节点策略</span></td></tr>`;
+  } else {
+    rowsHtml += '<tr><td>到期自动跳过</td><td class="muted">未配置，不自动跳过</td><td><span class="tag source-node">仅节点策略可配</span></td></tr>';
+  }
+  $('previewTbody').innerHTML = rowsHtml;
+}
+
+/* ===== Work calendar tab ===== */
+function defaultCalendarExceptions() {
+  const map = {};
+  ['2026-01-01', '2026-01-02', '2026-01-03'].forEach((d) => { map[d] = { type: 'holiday', name: '元旦' }; });
+  ['2026-05-01', '2026-05-02', '2026-05-03', '2026-05-04', '2026-05-05'].forEach((d) => { map[d] = { type: 'holiday', name: '劳动节' }; });
+  ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04', '2026-10-05', '2026-10-06', '2026-10-07']
+    .forEach((d) => { map[d] = { type: 'holiday', name: '国庆节' }; });
+  map['2026-10-10'] = { type: 'workday', name: '国庆调休上班' };
+  return map;
+}
+let calendarState = {
+  code: 'DEFAULT', scope: 'GLOBAL', name: '默认工作日历', version: 3,
+  workdays: [1, 2, 3, 4, 5],
+  morningStart: '09:00', morningEnd: '12:00', afternoonStart: '13:00', afternoonEnd: '18:00',
+  source: 'MANUAL', holidayYear: '2026', exceptions: defaultCalendarExceptions()
+};
+let calendarMonth = { year: 2026, month: 10 };
+let selectedDate = '2026-10-01';
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+function makeDateStr(y, m, d) { return `${y}-${pad2(m)}-${pad2(d)}`; }
+function parseDateStr(s) { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function weekdayLabel(dateStr) {
+  const arr = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  return arr[parseDateStr(dateStr).getDay()];
+}
+function weekdayShort(n) {
+  const names = { 0: '周日', 1: '周一', 2: '周二', 3: '周三', 4: '周四', 5: '周五', 6: '周六' };
+  return names[n] || '';
+}
+function weekdayOrder(n) { return n === 0 ? 7 : n; }
+function regularWorkdayText() {
+  const days = [...calendarState.workdays].sort((a, b) => weekdayOrder(a) - weekdayOrder(b));
+  if (!days.length) return '未设置';
+  if (days.length === 5 && days.join(',') === '1,2,3,4,5') return '周一至周五';
+  if (days.length === 6 && days.join(',') === '1,2,3,4,5,6') return '周一至周六';
+  if (days.length === 7) return '每天';
+  return days.map((d) => weekdayShort(d)).join('、');
+}
+function timeToMinutes(t) {
+  if (!t || !/^\d{2}:\d{2}$/.test(t)) return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+function dailyHours() {
+  const ms = timeToMinutes(calendarState.morningStart), me = timeToMinutes(calendarState.morningEnd);
+  const as = timeToMinutes(calendarState.afternoonStart), ae = timeToMinutes(calendarState.afternoonEnd);
+  if ([ms, me, as, ae].some((v) => v === null)) return 0;
+  const m = Math.max(0, me - ms), a = Math.max(0, ae - as);
+  return (m + a) / 60;
+}
+function formatHours(h) {
+  return Number.isInteger(h) ? String(h) : h.toFixed(1);
+}
+function dateType(dateStr) {
+  const ex = calendarState.exceptions[dateStr];
+  if (ex) return ex.type; // holiday | workday
+  const wd = parseDateStr(dateStr).getDay();
+  return calendarState.workdays.includes(wd) ? 'work' : 'rest';
+}
+function isWorkdayDate(dateStr) { return dateType(dateStr) !== 'rest' && dateType(dateStr) !== 'holiday'; }
+function monthPrefix() { return `${calendarMonth.year}-${pad2(calendarMonth.month)}`; }
+function daysInCurrentMonth() { return new Date(calendarMonth.year, calendarMonth.month, 0).getDate(); }
+
+function changeMonth(delta) {
+  let m = calendarMonth.month + delta, y = calendarMonth.year;
+  if (m < 1) { m = 12; y -= 1; }
+  if (m > 12) { m = 1; y += 1; }
+  if (y < 2020 || y > 2100) return;
+  calendarMonth = { year: y, month: m };
+  selectedDate = makeDateStr(y, m, 1);
+  renderCalendarGrid();
+  renderCalendarStats();
+  renderDayEditor();
+}
+function selectCalendarDate(dateStr) {
+  selectedDate = dateStr;
+  renderCalendarGrid();
+  renderDayEditor();
+}
+function renderCalendarStats() {
+  const total = daysInCurrentMonth();
+  let work = 0, holiday = 0, makeup = 0;
+  for (let d = 1; d <= total; d++) {
+    const ds = makeDateStr(calendarMonth.year, calendarMonth.month, d);
+    if (isWorkdayDate(ds)) work++;
+    if (calendarState.exceptions[ds] && calendarState.exceptions[ds].type === 'holiday') holiday++;
+    if (calendarState.exceptions[ds] && calendarState.exceptions[ds].type === 'workday') makeup++;
+  }
+  const rest = total - work;
+  const h = dailyHours();
+  const items = [
+    { label: '每日工时', value: `${formatHours(h)}<small>小时/日</small>` },
+    { label: '常规工作日', value: `<span style="font-size:15px;">${esc(regularWorkdayText())}</span>` },
+    { label: '本月工作日', value: `${work}<small>天</small>` },
+    { label: '本月节假日 / 调休', value: `${holiday}<small>节</small> · ${makeup}<small>补班</small>` }
+  ];
+  $('calendarStats').innerHTML = items.map((x) => `
+    <div class="stat-box">
+      <div class="stat-label">${x.label}</div>
+      <div class="stat-value">${x.value}</div>
+    </div>`).join('');
+}
+function renderWeekdayPicker() {
+  const items = [
+    { label: '一', day: 1 }, { label: '二', day: 2 }, { label: '三', day: 3 }, { label: '四', day: 4 },
+    { label: '五', day: 5 }, { label: '六', day: 6 }, { label: '日', day: 0 }
+  ];
+  $('weekdayPicker').innerHTML = items.map(({ label, day }) => {
+    return `<label class="weekday-check">
+      <input type="checkbox" ${calendarState.workdays.includes(day) ? 'checked' : ''} onchange="toggleWorkday(${day}, this.checked)" />
+      <span>${label}</span>
+    </label>`;
+  }).join('');
+}
+function toggleWorkday(day, checked) {
+  let set = new Set(calendarState.workdays);
+  if (checked) set.add(day); else set.delete(day);
+  if (!set.size) { toast('至少保留一个常规工作日'); renderWeekdayPicker(); return; }
+  calendarState.workdays = [...set].sort((a, b) => weekdayOrder(a) - weekdayOrder(b));
+  renderWeekdayPicker();
+  renderCalendarGrid();
+  renderCalendarStats();
+  renderDayEditor();
+}
+function renderTimeSummary() {
+  const h = dailyHours();
+  let valid = true;
+  if (timeToMinutes(calendarState.morningEnd) <= timeToMinutes(calendarState.morningStart)) valid = false;
+  if (timeToMinutes(calendarState.afternoonEnd) <= timeToMinutes(calendarState.afternoonStart)) valid = false;
+  $('timeSummary').innerHTML = valid
+    ? `按常规工作日计算，每日 <b>${formatHours(h)} 工作小时</b>；超时到期时间按任务创建时生效的日历版本换算。`
+    : '<span style="color:#b91c1c;">下班时间必须晚于上班时间，请检查时段设置。</span>';
+}
+function renderCalendarGrid() {
+  const y = calendarMonth.year, m = calendarMonth.month;
+  $('calendarMonthLabel').textContent = `${y}年${m}月`;
+  const first = new Date(y, m - 1, 1);
+  const startBlank = (first.getDay() + 6) % 7; // Monday-first
+  const total = new Date(y, m, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < startBlank; i++) cells.push('<div class="cal-cell blank"></div>');
+  for (let d = 1; d <= total; d++) {
+    const ds = makeDateStr(y, m, d);
+    const ex = calendarState.exceptions[ds];
+    const type = dateType(ds);
+    let cls = 'cal-cell';
+    if (type === 'rest') cls += ' rest';
+    if (type === 'holiday') cls += ' holiday';
+    if (type === 'workday') cls += ' makeup';
+    if (ds === selectedDate) cls += ' selected';
+    let tag = '';
+    if (type === 'rest') tag = '<span class="cal-day-tag rest-tag">休</span>';
+    if (type === 'holiday') tag = '<span class="cal-day-tag holiday-tag">节</span>';
+    if (type === 'workday') tag = '<span class="cal-day-tag makeup-tag">班</span>';
+    const name = ex ? `<span class="cal-day-name">${esc(ex.name || (type === 'holiday' ? '节假日' : '调休上班'))}</span>` : '';
+    cells.push(`<div class="${cls}" onclick="selectCalendarDate('${ds}')">
+      <div class="cal-day-num">${d}</div>${tag}${name}
+    </div>`);
+  }
+  while (cells.length % 7 !== 0) cells.push('<div class="cal-cell blank"></div>');
+  $('calendarGrid').innerHTML = cells.join('');
+}
+function renderDayEditor() {
+  if (!selectedDate) { $('dayEditor').innerHTML = '<div class="muted">请选择日期</div>'; return; }
+  const ex = calendarState.exceptions[selectedDate];
+  const type = dateType(selectedDate);
+  const typeText = type === 'holiday' ? `节假日休息${ex && ex.name ? ' · ' + ex.name : ''}` :
+                   type === 'workday' ? `调休上班${ex && ex.name ? ' · ' + ex.name : ''}` :
+                   type === 'work' ? '常规工作日' : '常规休息日';
+  const mode = ex ? ex.type : 'default';
+  const showName = !!ex;
+  const defaultName = ex && ex.type === 'holiday' ? '节假日' : '调休上班';
+  $('dayEditor').innerHTML = `
+    <div class="day-editor-head">
+      <div><span class="day-date">${selectedDate}</span><span class="day-week">${weekdayLabel(selectedDate)}</span></div>
+      <button class="link-btn" onclick="selectTodayCalendarDate()">回到 2026年10月</button>
+    </div>
+    <div class="day-status-line">
+      <span>当前状态</span>
+      <span class="tag ${type === 'holiday' ? 'severe' : type === 'workday' ? 'source-system' : type === 'rest' ? 'off' : 'on'}">${esc(typeText)}</span>
+    </div>
+    <div class="segmented">
+      <button class="seg-btn ${mode === 'default' ? 'active' : ''}" onclick="setDayException('default')">跟随常规</button>
+      <button class="seg-btn holiday ${mode === 'holiday' ? 'active' : ''}" onclick="setDayException('holiday')">节假日休息</button>
+      <button class="seg-btn makeup ${mode === 'workday' ? 'active' : ''}" onclick="setDayException('workday')">调休上班</button>
+    </div>
+    ${showName ? `
+      <div class="form-item" style="margin-top:12px;margin-bottom:0;">
+        <label>名称 / 备注</label>
+        <input class="input" id="exceptionNameInput" placeholder="${esc(defaultName)}" value="${esc(ex.name || '')}" oninput="setExceptionName(this.value)" />
+        <div class="field-hint">例如：国庆节、春节、国庆调休上班。</div>
+      </div>` : `
+      <div class="day-editor-tip">当天跟随常规规则：${esc(regularWorkdayText())} 为工作日，其余日期为休息日。</div>`}
+    <div class="day-editor-tip">“调休上班”当天按常规工作时段计算工时；“节假日休息”不计入工作小时。</div>`;
+}
+function setDayException(mode) {
+  if (!selectedDate) return;
+  if (mode === 'default') {
+    delete calendarState.exceptions[selectedDate];
+  } else if (mode === 'holiday') {
+    const old = calendarState.exceptions[selectedDate];
+    calendarState.exceptions[selectedDate] = { type: 'holiday', name: (old && old.name) || '节假日' };
+  } else if (mode === 'workday') {
+    const old = calendarState.exceptions[selectedDate];
+    calendarState.exceptions[selectedDate] = { type: 'workday', name: (old && old.name) || '调休上班' };
+  }
+  renderCalendarGrid();
+  renderDayEditor();
+  renderCalendarStats();
+  renderExceptionTable();
+  toast('已更新当天日期类型');
+}
+function setExceptionName(value) {
+  if (!selectedDate || !calendarState.exceptions[selectedDate]) return;
+  const ex = calendarState.exceptions[selectedDate];
+  ex.name = value;
+  renderCalendarGrid();
+  renderExceptionTable();
+}
+function removeSelectedException() {
+  if (!selectedDate || !calendarState.exceptions[selectedDate]) return;
+  delete calendarState.exceptions[selectedDate];
+  renderCalendarGrid();
+  renderDayEditor();
+  renderCalendarStats();
+  renderExceptionTable();
+  toast('已移除日期例外，按常规规则计算');
+}
+function addExceptionByDate() {
+  const dateStr = $('newExceptionDate').value;
+  if (!dateStr) { toast('请选择日期'); return; }
+  const d = parseDateStr(dateStr);
+  if (isNaN(d.getTime())) { toast('日期格式不正确'); return; }
+  calendarMonth = { year: d.getFullYear(), month: d.getMonth() + 1 };
+  selectedDate = dateStr;
+  if (!calendarState.exceptions[dateStr]) {
+    calendarState.exceptions[dateStr] = { type: 'holiday', name: '节假日' };
+  }
+  renderCalendarAll();
+  toast('已添加日期例外，可在右侧修改类型');
+}
+function renderExceptionTable() {
+  const keys = Object.keys(calendarState.exceptions).sort();
+  const tbody = $('exceptionTbody');
+  if (!keys.length) {
+    tbody.innerHTML = '<tr class="exception-empty"><td colspan="5">暂无节假日或调休配置</td></tr>';
+    return;
+  }
+  tbody.innerHTML = keys.map((ds) => {
+    const ex = calendarState.exceptions[ds];
+    const isHoliday = ex.type === 'holiday';
+    return `<tr>
+      <td class="mono">${ds}</td>
+      <td>${weekdayLabel(ds)}</td>
+      <td><span class="tag ${isHoliday ? 'severe' : 'source-system'}">${isHoliday ? '节假日休息' : '调休上班'}</span></td>
+      <td>${esc(ex.name || (isHoliday ? '节假日' : '调休上班'))}</td>
+      <td><button class="link-btn danger" onclick="removeExceptionByDate('${ds}')">移除</button></td>
+    </tr>`;
+  }).join('');
+}
+function removeExceptionByDate(dateStr) {
+  delete calendarState.exceptions[dateStr];
+  if (selectedDate === dateStr) { /* 保留选中日期，仅恢复常规 */ }
+  renderCalendarGrid();
+  renderDayEditor();
+  renderCalendarStats();
+  renderExceptionTable();
+  toast('已移除该日期例外');
+}
+function setCalendarTime(field, value) {
+  calendarState[field] = value;
+  renderTimeSummary();
+  renderCalendarStats();
+}
+function restoreRegularDefaults() {
+  calendarState.workdays = [1, 2, 3, 4, 5];
+  calendarState.morningStart = '09:00'; calendarState.morningEnd = '12:00';
+  calendarState.afternoonStart = '13:00'; calendarState.afternoonEnd = '18:00';
+  renderCalendarAll();
+  toast('已恢复默认工作时段（8 小时/日）');
+}
+function restoreCalendarDefaults() {
+  if (!confirm('确认恢复默认工作日历吗？将重置常规工作日、上下班时段以及全部节假日/调休设置。')) return;
+  calendarState.workdays = [1, 2, 3, 4, 5];
+  calendarState.morningStart = '09:00'; calendarState.morningEnd = '12:00';
+  calendarState.afternoonStart = '13:00'; calendarState.afternoonEnd = '18:00';
+  calendarState.exceptions = defaultCalendarExceptions();
+  renderCalendarAll();
+  toast('已恢复默认工作日历设置');
+}
+function saveCalendar() {
+  calendarState.version += 1;
+  document.getElementById('calendarMeta').textContent = `${calendarState.code} · ${calendarState.scope} · v${calendarState.version}`;
+  toast(`工作日历已保存，生成版本 v${calendarState.version}`);
+}
+function setHolidaySource(value) {
+  calendarState.source = value;
+  const hint = $('holidaySourceHint');
+  hint.textContent = value === 'API'
+    ? '接口同步：按年调用已配置的节假日接口，同步结果会覆盖当前年度的节假日与调休配置。'
+    : '手动维护：直接在日历中标记节假日和调休上班。';
+}
+function setHolidayYear(value) { calendarState.holidayYear = value; }
+function syncHolidays() {
+  if (calendarState.source !== 'API') {
+    toast('当前为手动维护，请先切换为接口同步或直接编辑日历');
+    return;
+  }
+  toast(`原型演示：已同步 ${calendarState.holidayYear || '2026'} 年节假日`);
+}
+function selectTodayCalendarDate() {
+  // 回到当前演示月份（2026-10）
+  calendarMonth = { year: 2026, month: 10 };
+  selectedDate = '2026-10-01';
+  renderCalendarAll();
+}
+function renderCalendarAll() {
+  $('calendarTitle').textContent = calendarState.name;
+  $('calendarMeta').textContent = `${calendarState.code} · ${calendarState.scope} · v${calendarState.version}`;
+  $('morningStart').value = calendarState.morningStart;
+  $('morningEnd').value = calendarState.morningEnd;
+  $('afternoonStart').value = calendarState.afternoonStart;
+  $('afternoonEnd').value = calendarState.afternoonEnd;
+  $('holidaySource').value = calendarState.source;
+  $('holidayYear').value = calendarState.holidayYear;
+  setHolidaySource(calendarState.source);
+  renderTimeSummary();
+  renderCalendarStats();
+  renderWeekdayPicker();
+  renderCalendarGrid();
+  renderDayEditor();
+  renderExceptionTable();
+}
+
+/* ===== Init ===== */
+initFilterOptions();
+renderPolicies();
+renderCalendarAll();
+</script>
+</body>
+</html>

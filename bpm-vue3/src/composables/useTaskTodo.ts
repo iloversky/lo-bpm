@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue'
-import { listTodo, type TodoQuery } from '@/api/task'
+import { pageListOf, listTodo, type TodoQuery } from '@/api/task'
 import type { TaskResult, TodoItem } from '@/api/types'
 
 /** 默认页码/每页条数，与存量接口 variables 默认值一致 */
@@ -37,8 +37,8 @@ export function formatTodoTime(value: string | null | undefined): string {
 /**
  * 我的待办列表逻辑（U-04）。
  *
- * <p>调用 GET /restOperate/todo；userName 由适配层自动注入登录名（C-04）。
- * 存量接口把分页放在 variables 内、总数放在响应顶层 count，适配层已归一化，
+ * <p>调用 GET /api/v1/flow/tasks；username 由适配层自动注入登录名（C-04）。
+ * 返回统一 PageResult，总数取适配层归一化后的 count，
  * 这里只负责筛选组装、分页状态、请求序号丢弃过期响应与错误态。</p>
  */
 export function useTaskTodo() {
@@ -75,14 +75,14 @@ export function useTaskTodo() {
     loading.value = true
     error.value = null
     try {
-      const result: TaskResult<unknown[]> = await listTodo(buildParams())
+      const result: TaskResult<unknown> = await listTodo(buildParams())
       if (seq !== requestSeq) return
       if (!result.ok) {
         // 业务失败：适配层不抛错，中文错误在此落错误态并保留旧列表避免闪空
         error.value = result.message || DEFAULT_LOAD_ERROR
         return
       }
-      list.value = Array.isArray(result.data) ? (result.data as TodoItem[]) : []
+      list.value = pageListOf(result) as TodoItem[]
       total.value = result.count
     } catch (err) {
       if (seq !== requestSeq) return

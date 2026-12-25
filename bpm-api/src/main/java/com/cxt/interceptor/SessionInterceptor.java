@@ -20,17 +20,6 @@ public class SessionInterceptor implements HandlerInterceptor {
         }
         HttpSession httpSession = request.getSession(false);
         boolean loggedIn = httpSession != null && httpSession.getAttribute("loginUser") != null;
-        if (path.startsWith("/restOperate")) {
-            // Q-13：/restOperate/** 仅允许已通过 BpmAuthInterceptor 校验的 Token/API Key 主体，或已登录浏览器 Session；否则统一 401
-            if (request.getAttribute("bpm.auth.principal") != null || loggedIn) {
-                return true;
-            }
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setCharacterEncoding("UTF-8");
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":401,\"data\":null,\"message\":\"未认证或凭证无效\"}");
-            return false;
-        }
         if (loggedIn) {
             return true;
         }

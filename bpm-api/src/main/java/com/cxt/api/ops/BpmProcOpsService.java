@@ -10,6 +10,8 @@ import com.cxt.entity.BpmProcOpsAudit;
 import com.cxt.identity.IdentityRouter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -38,6 +40,29 @@ public class BpmProcOpsService {
     private final WorkflowEngine workflowEngine;
     private final ProcOpsAuditMapper auditMapper;
     private final IdentityRouter identityRouter;
+
+    /** 改派/跳转后同步办理人（回填超时记录、补发待办事件），未启用时为空。 */
+    private ObjectProvider<com.cxt.api.event.BpmTaskAssignmentSync> taskAssignmentSyncProvider;
+
+    @Autowired(required = false)
+    public void setTaskAssignmentSyncProvider(
+            ObjectProvider<com.cxt.api.event.BpmTaskAssignmentSync> provider) {
+        this.taskAssignmentSyncProvider = provider;
+    }
+
+    private void syncAssigned(String taskId) {
+        if (taskAssignmentSyncProvider == null || taskId == null || taskId.trim().isEmpty()) {
+            return;
+        }
+        try {
+            com.cxt.api.event.BpmTaskAssignmentSync sync = taskAssignmentSyncProvider.getIfAvailable();
+            if (sync != null) {
+                sync.afterAssigned(taskId);
+            }
+        } catch (Exception e) {
+            log.warn("办理人同步失败（不影响主流程）：taskId={}，err={}", taskId, e.getMessage());
+        }
+    }
 
     public BpmProcOpsService(WorkflowEngine workflowEngine, ProcOpsAuditMapper auditMapper,
                              IdentityRouter identityRouter) {
@@ -138,6 +163,7 @@ public class BpmProcOpsService {
                 throw new IllegalStateException("流程实例已结束，无法改派任务");
             }
             workflowEngine.setTaskAssignee(taskId, checkedAssignee);
+            syncAssigned(taskId);
             writeAudit(operator, task.processInstanceId(), procDefId, taskId, ACTION_REASSIGN,
                     checkedAssignee, checkedReason, "SUCCESS", null, clientIp);
             Map<String, Object> result = new LinkedHashMap<String, Object>();

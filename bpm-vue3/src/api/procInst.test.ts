@@ -86,13 +86,13 @@ describe('listProcInsts', () => {
 })
 
 describe('getProcInstInfo', () => {
-  it('通过 GET 请求 /restOperate/procInstInfo 并传 procInstId', async () => {
+  it('通过 GET 请求 /api/v1/flow/process-instances/{id}', async () => {
     mockedGet.mockResolvedValueOnce(DETAIL)
 
     const result = await getProcInstInfo('5032')
 
-    expect(mockedGet).toHaveBeenCalledWith(PROC_INST_INFO_ENDPOINT, { procInstId: '5032' })
-    expect(PROC_INST_INFO_ENDPOINT).toBe('/restOperate/procInstInfo')
+    expect(mockedGet).toHaveBeenCalledWith('/api/v1/flow/process-instances/5032')
+    expect(PROC_INST_INFO_ENDPOINT).toBe('/api/v1/flow/process-instances')
     expect(result).toBe(DETAIL)
   })
 

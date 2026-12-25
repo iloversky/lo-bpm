@@ -47,27 +47,29 @@
     </select>
 
     <select id="listTimeoutTodos" resultType="HomeTimeoutTodoVo">
-        select t.id_ as taskId,
-               t.proc_inst_id_ as procInstId,
+        select t.task_id as taskId,
+               t.proc_inst_id as procInstId,
                p.name_ as procName,
                e.business_key_ as busKey,
-               t.name_ as nodeName,
-               t.assignee_ as assignee,
+               coalesce(rt.name_, t.node_name) as nodeName,
+               coalesce(rt.assignee_, t.assignee) as assignee,
                COALESCE(h.sysName, '未分类') as systemName,
-               t.create_time_ as createTime,
-               t.due_date_ as dueDate
-        from ACT_RU_TASK t
-        left join ACT_RE_PROCDEF p on t.proc_def_id_ = p.id_
-        left join ACT_RU_EXECUTION e on e.id_ = t.proc_inst_id_ and e.parent_id_ is null
+               coalesce(rt.create_time_, t.start_at) as createTime,
+               t.timeout_at as dueDate
+        from bpm_task_timeout t
+        inner join ACT_RU_TASK rt on rt.id_ = t.task_id
+        left join ACT_RE_PROCDEF p on rt.proc_def_id_ = p.id_
+        left join ACT_RU_EXECUTION e on e.id_ = rt.proc_inst_id_ and e.parent_id_ is null
         left join ACT_RE_MODEL m on m.deployment_id_ = p.deployment_id_
         left join model_detail d on d.modelid = m.id_
         left join act_system h on h.id = d.systemid
-        where t.due_date_ is not null
-          and t.due_date_ &lt; #{now}
+        where t.status = 'ACTIVE'
+          and t.timeout_at is not null
+          and t.timeout_at &lt; #{now}
         <if test="loginUser != null and loginUser != '' ">
-            and upper(t.assignee_) = upper(#{loginUser})
+            and upper(rt.assignee_) = upper(#{loginUser})
         </if>
-        order by t.due_date_ asc
+        order by t.timeout_at asc
     </select>
 
     <select id="countBySystem" resultType="HomeChartItemVo">

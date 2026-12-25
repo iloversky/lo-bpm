@@ -76,10 +76,10 @@ const activeKey = computed<string>(() => {
   return leafMenuItems.value.find((item) => item.path === route.path)?.key ?? ROUTE_NAME.HOME
 })
 
-/** 面包屑：固定驾驶舱 + 当前路由标题（任务管理二级菜单显示其二级标题） */
+/** 面包屑：固定工作台 + 当前路由标题（任务中心二级菜单显示其二级标题） */
 const currentTitle = computed<string>(() => {
   const item = leafMenuItems.value.find((entry) => entry.key === activeKey.value)
-  return item?.label ?? '驾驶舱'
+  return item?.label ?? '工作台'
 })
 
 function handleMenuSelect(key: string): void {
@@ -142,7 +142,7 @@ async function handleLogout(): Promise<void> {
       <n-layout-content class="content" :native-scrollbar="false">
         <n-breadcrumb class="breadcrumb">
           <n-breadcrumb-item>
-            <router-link :to="{ path: NAV_PATH.HOME }">驾驶舱</router-link>
+            <router-link :to="{ path: NAV_PATH.HOME }">工作台</router-link>
           </n-breadcrumb-item>
           <n-breadcrumb-item v-if="activeKey !== ROUTE_NAME.HOME">
             {{ currentTitle }}

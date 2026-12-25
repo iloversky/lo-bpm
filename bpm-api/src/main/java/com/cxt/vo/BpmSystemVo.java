@@ -23,6 +23,8 @@ public class BpmSystemVo implements Serializable {
     private String appKey;
     private String allowedScopes;
     private Integer tokenTtlMinutes;
+    /** IP 白名单（列表展示用，逗号分隔，支持 CIDR） */
+    private String ipWhitelist;
     private String createdAt;
     private List<String> categoryIds;
     private List<String> processKeys;
@@ -109,6 +111,14 @@ public class BpmSystemVo implements Serializable {
 
     public Integer getTokenTtlMinutes() {
         return tokenTtlMinutes;
+    }
+
+    public String getIpWhitelist() {
+        return ipWhitelist;
+    }
+
+    public void setIpWhitelist(String ipWhitelist) {
+        this.ipWhitelist = ipWhitelist;
     }
 
     public void setTokenTtlMinutes(Integer tokenTtlMinutes) {

@@ -92,6 +92,16 @@ public class BpmEventServicesTest {
     }
 
     @Test
+    public void dingTalkSignedUrlAppendsTimestampAndSign() throws Exception {
+        String base = "https://oapi.dingtalk.com/robot/send?access_token=abc";
+        Assert.assertEquals(base, DingTalkBpmNotificationChannel.signedUrl(base, "", 1700000000000L));
+        String signed = DingTalkBpmNotificationChannel.signedUrl(base, "SEC-test", 1700000000000L);
+        Assert.assertTrue(signed.startsWith(base + "&timestamp=1700000000000&sign="));
+        String plain = DingTalkBpmNotificationChannel.signedUrl("https://example.com/hook", "SEC-test", 1700000000000L);
+        Assert.assertTrue(plain.startsWith("https://example.com/hook?timestamp=1700000000000&sign="));
+    }
+
+    @Test
     public void signerProducesVerifiableSignature() {
         String sig = BpmWebhookSigner.sign("secret", "1700000000", "n1", "{\"a\":1}");
         Assert.assertEquals(64, sig.length());
@@ -225,7 +235,7 @@ public class BpmEventServicesTest {
 
         Map<String, Object> t = new LinkedHashMap<String, Object>();
         t.put("systemCode", "S1");
-        t.put("templateCode", "TASK_TIMEOUT");
+        t.put("templateCode", "TIMEOUT_REMIND");
         t.put("name", "超时提醒");
         t.put("channel", "email");
         t.put("titleTemplate", "待办超时：${nodeName}");
@@ -238,7 +248,7 @@ public class BpmEventServicesTest {
         vars.put("nodeName", "经理审批");
         vars.put("user", "张三");
         vars.put("taskId", "T9");
-        Map<String, Object> res = notify.send("S1", "TASK_TIMEOUT", "EMAIL", "zhangsan@example.com", "T9", vars);
+        Map<String, Object> res = notify.send("S1", "TIMEOUT_REMIND", "EMAIL", "zhangsan@example.com", "T9", vars);
         Assert.assertEquals("SUCCESS", res.get("status"));
         Assert.assertEquals("待办超时：经理审批", res.get("title"));
         Assert.assertEquals("张三 您好，任务 T9 已超时", res.get("content"));
@@ -251,23 +261,34 @@ public class BpmEventServicesTest {
         // 全局模板回退 + DINGDING 别名
         Map<String, Object> g = new LinkedHashMap<String, Object>();
         g.put("systemCode", "GLOBAL");
-        g.put("templateCode", "COMMON");
+        g.put("templateCode", "TODO_NOTIFY");
         g.put("channel", "DINGTALK");
         g.put("titleTemplate", "通知");
         g.put("contentTemplate", "节点 ${nodeName}");
         notify.saveTemplate(g);
-        Map<String, Object> r2 = notify.send("S2", "COMMON", "DINGDING", "https://hook", "B1", vars);
+        Map<String, Object> r2 = notify.send("S2", "TODO_NOTIFY", "DINGDING", "https://hook", "B1", vars);
         Assert.assertEquals("SUCCESS", r2.get("status"));
         Assert.assertEquals("DINGTALK", r2.get("channel"));
         Assert.assertEquals(1, ding.sent.size());
 
         // 模板不存在 SKIPPED；通道不存在 FAILED；停用模板 SKIPPED
         Assert.assertEquals("SKIPPED", notify.send("S1", "NONE", "EMAIL", "a@b.c", "B2", vars).get("status"));
-        Assert.assertEquals("FAILED", notify.send("S1", "TASK_TIMEOUT", "SMS", "13800000000", "B3", vars).get("status"));
+        Assert.assertEquals("FAILED", notify.send("S1", "TIMEOUT_REMIND", "SMS", "13800000000", "B3", vars).get("status"));
         t.put("enabled", Boolean.FALSE);
         notify.saveTemplate(t);
-        Assert.assertEquals("SKIPPED", notify.send("S1", "TASK_TIMEOUT", "EMAIL", "a@b.c", "B4", vars).get("status"));
+        Assert.assertEquals("SKIPPED", notify.send("S1", "TIMEOUT_REMIND", "EMAIL", "a@b.c", "B4", vars).get("status"));
         Assert.assertEquals(5, mapper.notifyLogs.size());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void saveTemplateRejectsUnsupportedTemplateCode() {
+        BpmNotifyServiceImpl notify = new BpmNotifyServiceImpl(mapper, new ArrayList<BpmNotificationChannel>());
+        Map<String, Object> t = new LinkedHashMap<String, Object>();
+        t.put("systemCode", "S1");
+        t.put("templateCode", "TASK_TIMEOUT");
+        t.put("channel", "EMAIL");
+        t.put("contentTemplate", "非法模板");
+        notify.saveTemplate(t);
     }
 
     @Test

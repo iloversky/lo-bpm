@@ -21,7 +21,7 @@ import { useAuthStore } from '@/stores/auth'
 import { canResolveDelegation, useTaskConsultResolve } from '@/composables/useTaskConsultResolve'
 
 /**
- * 我的待办（U-04）：列表来自 GET /restOperate/todo，支持业务单号筛选与分页。
+ * 我的待办（U-04）：列表来自 GET /api/v1/flow/tasks，支持业务单号筛选与分页。
  * 操作列：提交（U-05）、回退（U-06）、加签 分办/委派/转办（U-07）、详情与审批历史抽屉（U-08）。
  */
 const message = useMessage()

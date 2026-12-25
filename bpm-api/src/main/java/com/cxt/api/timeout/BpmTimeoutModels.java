@@ -16,6 +16,8 @@ public final class BpmTimeoutModels {
         public String systemCode;
         public String taskId;
         public String procInstId;
+        /** 流程模板 Key，用于按“节点 > 流程 > 业务系统 > 全局”解析超时策略。 */
+        public String processKey;
         public String nodeId;
         public String nodeName;
         public String assignee;
@@ -109,6 +111,7 @@ public final class BpmTimeoutModels {
         public String systemCode;
         public String taskId;
         public String procInstId;
+        public String processKey;
         public String nodeId;
         public String nodeName;
         public String assignee;

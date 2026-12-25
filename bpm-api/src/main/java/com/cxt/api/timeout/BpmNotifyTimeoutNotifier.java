@@ -1,6 +1,7 @@
 package com.cxt.api.timeout;
 
 import com.cxt.api.event.BpmNotifyConfigService;
+import com.cxt.api.event.BpmNotifyTemplateType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -31,7 +32,7 @@ public class BpmNotifyTimeoutNotifier implements BpmTimeoutNotifier {
         }
         String systemCode = notification.systemCode == null ? "GLOBAL" : notification.systemCode;
         String templateCode = templateCodeOf(notification.eventType);
-        Map<String, Object> policy = notifyConfigService.getPolicy(systemCode, null, notification.nodeId);
+        Map<String, Object> policy = notifyConfigService.getPolicy(systemCode, notification.processKey);
         List<String> channels = new ArrayList<String>();
         Object chObj = policy.get("channels");
         if (chObj instanceof Iterable) {
@@ -56,7 +57,7 @@ public class BpmNotifyTimeoutNotifier implements BpmTimeoutNotifier {
         variables.put("eventType", notification.eventType);
         variables.put("round", notification.round);
         variables.put("message", notification.message);
-        variables.put("processUrl", notifyConfigService.processUrl(systemCode, null, notification.nodeId, notification.taskId));
+        variables.put("processUrl", notifyConfigService.processUrl(systemCode, notification.processKey, notification.taskId));
         for (String channel : channels) {
             try {
                 Map<String, Object> log = notifyConfigService.sendWithVariables(
@@ -73,11 +74,11 @@ public class BpmNotifyTimeoutNotifier implements BpmTimeoutNotifier {
 
     private static String templateCodeOf(String eventType) {
         if ("ESCALATE".equalsIgnoreCase(eventType)) {
-            return "TIMEOUT_ESCALATE";
+            return BpmNotifyTemplateType.TIMEOUT_ESCALATE.code();
         }
         if ("AUTO_PASS".equalsIgnoreCase(eventType)) {
-            return "TIMEOUT_AUTO_PASS";
+            return BpmNotifyTemplateType.TIMEOUT_AUTO_PASS.code();
         }
-        return "TIMEOUT_REMIND";
+        return BpmNotifyTemplateType.TIMEOUT_REMIND.code();
     }
 }

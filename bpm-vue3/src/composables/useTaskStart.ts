@@ -41,7 +41,7 @@ export function processDefsToOptions(defs: ProcessDefItem[]): SelectOption[] {
  * 我的发起「启动流程」逻辑（U-12）。
  *
  * <p>弹窗打开时调 GET /api/process-defs 取已部署流程（下拉传 key）；确认后调
- * GET /restOperate/startProc（procDefId=key、busKey、variables 序列化由适配层处理）。
+ * GET /api/v1/flow/process-instances（procDefId=key、busKey、variables 序列化由适配层处理）。
  * 校验：流程必选、业务单号必填；变量键去空格、忽略空行；失败中文错误原样写入 startError。</p>
  */
 export function useTaskStart() {

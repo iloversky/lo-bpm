@@ -1,6 +1,7 @@
 package com.cxt.activiti.todo;
 
 import com.cxt.api.event.BpmTodoIntegrationService;
+import com.cxt.api.event.BpmTodoNotifier;
 import org.flowable.common.engine.api.delegate.event.FlowableEventDispatcher;
 import org.flowable.common.engine.api.delegate.event.FlowableEventListener;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -26,12 +27,15 @@ public class TodoEventListenerRegistrar implements ProcessEngineConfigurationCon
     @Resource
     private ObjectProvider<BpmTodoIntegrationService> todoServiceProvider;
 
+    @Resource
+    private ObjectProvider<BpmTodoNotifier> todoNotifierProvider;
+
     @Override
     public void configure(SpringProcessEngineConfiguration configuration) {
         if (configuration == null) {
             return;
         }
-        TodoTaskEventListener listener = new TodoTaskEventListener(todoServiceProvider);
+        TodoTaskEventListener listener = new TodoTaskEventListener(todoServiceProvider, todoNotifierProvider);
         FlowableEventDispatcher dispatcher = configuration.getEventDispatcher();
         if (dispatcher != null) {
             dispatcher.addEventListener(listener, FlowableEngineEventType.TASK_CREATED);

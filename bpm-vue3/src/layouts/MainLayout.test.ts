@@ -82,7 +82,7 @@ describe('MainLayout', () => {
     expect(text).toContain('WorkFlow')
     expect(text).toContain('WorkFlow 流程管理')
     expect(text).toContain('退出登录')
-    expect(text).toContain('驾驶舱')
+    expect(text).toContain('工作台')
   })
 
   it('用户名存在时展示在顶栏', () => {
@@ -99,7 +99,7 @@ describe('MainLayout', () => {
     expect(push).toHaveBeenCalledWith({ path: '/model-manage' })
   })
 
-  it('任务管理分组包含 5 个二级菜单并默认收起', () => {
+  it('任务中心分组包含 5 个二级菜单并默认收起', () => {
     const wrapper = mountLayout()
     const menu = wrapper.findComponent({ name: 'NMenu' })
     const options = menu.props('options') as Array<{
@@ -108,7 +108,7 @@ describe('MainLayout', () => {
       children?: Array<{ key: string; label: string }>
     }>
     const taskGroup = options.find((item) => item.key === 'task-manage')
-    expect(taskGroup?.label).toBe('任务管理')
+    expect(taskGroup?.label).toBe('任务中心')
     expect(taskGroup?.children?.map((item) => item.label)).toEqual([
       '我的发起',
       '我的待办',
@@ -119,7 +119,7 @@ describe('MainLayout', () => {
     expect(menu.props('defaultExpandedKeys')).not.toContain('task-manage')
   })
 
-  it('系统设置分组位于菜单最后，包含 7 个二级菜单并默认收起', () => {
+  it('系统设置分组位于菜单最后，包含 8 个二级菜单并默认收起', () => {
     const wrapper = mountLayout()
     const menu = wrapper.findComponent({ name: 'NMenu' })
     const options = menu.props('options') as Array<{
@@ -131,13 +131,14 @@ describe('MainLayout', () => {
     const systemGroup = options.find((item) => item.key === 'system-settings')
     expect(systemGroup?.label).toBe('系统设置')
     expect(systemGroup?.children?.map((item) => item.label)).toEqual([
-      '业务系统与凭证',
-      '配置中心',
-      '待办通知',
-      '超时与工作日历',
-      '统一待办',
-      '外部人员接口',
-      '代理配置'
+      '系统注册',
+      '系统接入',
+      '消息通知',
+      '超时配置',
+      '待办推送',
+      '人员组织接口',
+      '待办代理',
+      '参数配置'
     ])
     expect(menu.props('defaultExpandedKeys')).not.toContain('system-settings')
   })
@@ -152,10 +153,10 @@ describe('MainLayout', () => {
     currentName.mockReturnValue('system-config-notify')
     const activeWrapper = mountLayout()
     expect(activeWrapper.findComponent({ name: 'NMenu' }).props('value')).toBe('system-config-notify')
-    expect(activeWrapper.text()).toContain('待办通知')
+    expect(activeWrapper.text()).toContain('消息通知')
   })
 
-  it('选择任务管理二级菜单跳转到对应路径', async () => {
+  it('选择任务中心二级菜单跳转到对应路径', async () => {
     const wrapper = mountLayout()
     const menu = wrapper.findComponent({ name: 'NMenu' })
     menu.vm.$emit('update:value', 'task-todo')
@@ -163,7 +164,7 @@ describe('MainLayout', () => {
     expect(push).toHaveBeenCalledWith({ path: '/task/todo' })
   })
 
-  it('停留在任务管理二级页面时高亮对应菜单并在面包屑展示二级标题', () => {
+  it('停留在任务中心二级页面时高亮对应菜单并在面包屑展示二级标题', () => {
     currentPath.mockReturnValue('/task/read-todo')
     currentName.mockReturnValue('task-read-todo')
     const wrapper = mountLayout()

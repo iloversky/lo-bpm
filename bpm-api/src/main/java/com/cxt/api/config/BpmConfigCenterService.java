@@ -53,8 +53,8 @@ public class BpmConfigCenterService {
             args.add(scopeKey.trim());
         }
         if (notBlank(configKey)) {
-            sql.append(" AND config_key = ?");
-            args.add(configKey.trim());
+            sql.append(" AND LOWER(config_key) LIKE ?");
+            args.add("%" + configKey.trim().toLowerCase() + "%");
         }
         sql.append(" ORDER BY scope_type, scope_key, config_key");
         return maskRows(jdbcTemplate.queryForList(sql.toString(), args.toArray()));
@@ -67,6 +67,7 @@ public class BpmConfigCenterService {
         String scopeType = normalizeScope(str(body.get("scopeType")));
         String scopeKey = normalizeScopeKey(scopeType, str(body.get("scopeKey")));
         String configKey = requireText(str(body.get("configKey")), "configKey 不能为空");
+        BpmConfigKeyRegistry.requireSupported(configKey);
         if (configKey.length() > 128) {
             throw new IllegalArgumentException("configKey 不能超过 128 个字符");
         }
@@ -122,6 +123,19 @@ public class BpmConfigCenterService {
                 existing == null ? null : String.valueOf(existing.get("config_value")), storedValue, operator);
         invalidateCache();
         return maskRow(jdbcTemplate.queryForMap("SELECT * FROM bpm_config_item WHERE id = ?", id), secret);
+    }
+
+    public Map<String, Object> getItem(String itemId) {
+        if (!notBlank(itemId)) {
+            throw new IllegalArgumentException("配置项 ID 不能为空");
+        }
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT * FROM bpm_config_item WHERE id = ?", itemId.trim());
+        if (rows.isEmpty()) {
+            throw new IllegalArgumentException("配置项不存在：" + itemId);
+        }
+        Map<String, Object> row = rows.get(0);
+        return maskRow(row, isTrue(row.get("secret")) || "SECRET".equalsIgnoreCase(String.valueOf(row.get("value_type"))));
     }
 
     public Map<String, Object> rollback(String itemId, String auditId, String operator) {
@@ -259,8 +273,8 @@ public class BpmConfigCenterService {
         StringBuilder sql = new StringBuilder("SELECT * FROM bpm_config_audit WHERE 1=1");
         List<Object> args = new ArrayList<Object>();
         if (notBlank(configKey)) {
-            sql.append(" AND config_key = ?");
-            args.add(configKey.trim());
+            sql.append(" AND LOWER(config_key) LIKE ?");
+            args.add("%" + configKey.trim().toLowerCase() + "%");
         }
         if (notBlank(scopeType)) {
             sql.append(" AND scope_type = ?");

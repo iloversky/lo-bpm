@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,6 +33,18 @@ public class BpmTimeoutConfigAdminController {
         this.timeoutPolicyService = timeoutPolicyService;
     }
 
+    @GetMapping("/policies")
+    public ResponseEntity<Result<?>> listPolicies(@RequestParam(required = false) String scopeType,
+                                                  @RequestParam(required = false) String systemCode,
+                                                  @RequestParam(required = false) String processKey,
+                                                  HttpServletRequest request) {
+        ResponseEntity<Result<?>> denied = checkAdmin(adminUser(request));
+        if (denied != null) {
+            return denied;
+        }
+        return execute(() -> timeoutPolicyService.listPolicies(scopeType, systemCode, processKey));
+    }
+
     @GetMapping("/policy")
     public ResponseEntity<Result<?>> getPolicy(@RequestParam(required = false) String systemCode,
                                                @RequestParam(required = false) String processKey,
@@ -53,6 +66,28 @@ public class BpmTimeoutConfigAdminController {
             return denied;
         }
         return execute(() -> timeoutPolicyService.savePolicy(body, operator));
+    }
+
+    @DeleteMapping("/policy")
+    public ResponseEntity<Result<?>> deletePolicy(@RequestParam String scopeType,
+                                                  @RequestParam String scopeKey,
+                                                  HttpServletRequest request) {
+        String operator = adminUser(request);
+        ResponseEntity<Result<?>> denied = checkAdmin(operator);
+        if (denied != null) {
+            return denied;
+        }
+        return execute(() -> timeoutPolicyService.deletePolicy(scopeType, scopeKey, operator));
+    }
+
+    @GetMapping("/process-nodes")
+    public ResponseEntity<Result<?>> processNodes(@RequestParam String processKey,
+                                                  HttpServletRequest request) {
+        ResponseEntity<Result<?>> denied = checkAdmin(adminUser(request));
+        if (denied != null) {
+            return denied;
+        }
+        return execute(() -> timeoutPolicyService.listProcessNodes(processKey));
     }
 
     @PostMapping("/default-calendar/ensure")

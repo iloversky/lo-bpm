@@ -79,7 +79,7 @@ function onSelect(row: HomeTimeoutTodo): void {
     </template>
     <template #header-extra>
       <span class="timeout-hint">
-        {{ props.scope === 'all' ? '全局' : '我的' }} · 按节点到期日期判定
+        {{ props.scope === 'all' ? '全局' : '我的' }} · 按超时配置生效任务判定
       </span>
     </template>
 

@@ -1,5 +1,6 @@
 package com.cxt.api.controller;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,9 +14,13 @@ import java.util.Map;
 
 /**
  * 四期 Q-24：外部身份接口 Mock Server（契约联调与自动化契约测试用，不参与生产鉴权）。
+ *
+ * <p>默认开启（本地联调）；生产通过 {@code bpm.mock.identity.enabled=false}
+ * （application-prod.yml 已默认关闭）或 {@code BPM_MOCK_IDENTITY_ENABLED=false} 关闭。</p>
  */
 @RestController
 @RequestMapping("/mock/identity")
+@ConditionalOnProperty(prefix = "bpm.mock.identity", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class BpmIdentityMockController {
 
     @RequestMapping(value = "/**", method = {RequestMethod.GET, RequestMethod.POST})

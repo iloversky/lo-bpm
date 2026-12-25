@@ -7,6 +7,8 @@ import com.cxt.api.identity.ParticipantResolveResult;
 import com.cxt.api.mapper.BpmTimeoutMapper;
 import com.cxt.api.service.BpmAuditService;
 import com.cxt.api.config.BpmConfigCenterService;
+import org.flowable.engine.HistoryService;
+import org.flowable.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.cxt.entity.BpmSchedulerLease;
 import com.cxt.entity.BpmTaskTimeout;
@@ -62,6 +64,9 @@ public class BpmTimeoutServiceImpl {
 
     @Autowired(required = false)
     private BpmConfigCenterService configCenter;
+
+    @Autowired(required = false)
+    private HistoryService historyService;
 
     public BpmTimeoutServiceImpl(BpmTimeoutMapper mapper, BpmTaskActionGateway actionGateway,
                                  BpmParticipantResolver participantResolver, BpmAuditService auditService,
@@ -146,7 +151,7 @@ public class BpmTimeoutServiceImpl {
         if (existing != null) {
             return toTaskVo(existing);
         }
-        Map<String, Object> policy = loadPolicy(systemCode, req.nodeId);
+        Map<String, Object> policy = loadPolicy(systemCode, req.processKey, req.nodeId);
         double dueHours = resolveDueHours(req, systemCode, req.nodeId, policy);
         Date now = new Date();
         Date start = req.startAt != null && req.startAt > 0 ? new Date(req.startAt) : now;
@@ -190,9 +195,8 @@ public class BpmTimeoutServiceImpl {
         boolean escalateEnabled = req.escalateEnabled != null
                 ? req.escalateEnabled : Boolean.parseBoolean(String.valueOf(policy.get("timeout.policy.escalateEnabled")));
         String escalationExpression = req.escalationExpression != null && !req.escalationExpression.trim().isEmpty()
-                ? req.escalationExpression
-                : (policy.get("timeout.policy.escalationExpression") == null ? null
-                    : String.valueOf(policy.get("timeout.policy.escalationExpression")));
+                ? req.escalationExpression.trim()
+                : buildEscalationExpression(policy, req.assignee);
         boolean autoPassEnabled = req.autoPassEnabled != null
                 ? req.autoPassEnabled : Boolean.parseBoolean(String.valueOf(policy.get("timeout.policy.autoPassEnabled")));
         task.setRemindEnabled(remindEnabled ? 1 : 0);
@@ -238,6 +242,21 @@ public class BpmTimeoutServiceImpl {
         mapper.completeTimeout(taskId, new Date());
         BpmTaskTimeout updated = mapper.selectTimeoutByTaskId(taskId);
         return toTaskVo(updated == null ? task : updated);
+    }
+
+    /** 流程任务完成/取消时同步关闭超时记录；不存在记录时静默跳过。 */
+    public void completeTaskQuietly(String taskId) {
+        if (blank(taskId)) {
+            return;
+        }
+        try {
+            BpmTaskTimeout task = mapper.selectTimeoutByTaskId(taskId.trim());
+            if (task != null && "ACTIVE".equals(task.getStatus())) {
+                mapper.completeTimeout(taskId.trim(), new Date());
+            }
+        } catch (Exception e) {
+            log.debug("同步关闭超时任务记录失败 taskId={}: {}", taskId, e.getMessage());
+        }
     }
 
     public BpmTimeoutModels.TaskStateVo getTaskState(String tenantSystemCode, String taskId) {
@@ -510,6 +529,7 @@ public class BpmTimeoutServiceImpl {
         n.systemCode = task.getSystemCode();
         n.taskId = task.getTaskId();
         n.procInstId = task.getProcInstId();
+        n.processKey = resolveProcessKey(task.getProcInstId());
         n.nodeId = task.getNodeId();
         n.nodeName = task.getNodeName();
         n.assignee = task.getAssignee();
@@ -544,29 +564,78 @@ public class BpmTimeoutServiceImpl {
         }
     }
 
-    private Map<String, Object> loadPolicy(String systemCode, String nodeId) {
+    private Map<String, Object> loadPolicy(String systemCode, String processKey, String nodeId) {
         Map<String, Object> policy = new LinkedHashMap<String, Object>();
         policy.put("timeout.policy.remindEnabled", "false");
         policy.put("timeout.policy.remindMaxCount", "0");
         policy.put("timeout.policy.remindIntervalMinutes", "60");
         policy.put("timeout.policy.escalateEnabled", "false");
+        policy.put("timeout.policy.escalateType", "leader");
+        policy.put("timeout.policy.escalateTarget", "");
+        policy.put("timeout.policy.escalateLevel", "1");
         policy.put("timeout.policy.escalationExpression", null);
         policy.put("timeout.policy.autoPassEnabled", "false");
         policy.put("timeout.policy.dueHours", null);
         if (configCenter == null) {
             return policy;
         }
+        String nodeScopeKey = blank(processKey) || blank(nodeId) ? null : processKey.trim() + ":" + nodeId.trim();
         try {
             for (String key : new ArrayList<String>(policy.keySet())) {
-                String value = configCenter.getValue(key, systemCode, null, nodeId, null);
+                if ("timeout.policy.autoPassEnabled".equals(key) && nodeScopeKey == null) {
+                    continue;
+                }
+                String value = configCenter.getValue(key, systemCode, processKey, nodeScopeKey, null);
                 if (value != null && !value.trim().isEmpty()) {
                     policy.put(key, value);
                 }
             }
         } catch (Exception e) {
-            log.warn("读取节点超时策略失败 systemCode={} nodeId={}: {}", systemCode, nodeId, e.getMessage());
+            log.warn("读取超时策略失败 systemCode={} processKey={} nodeId={}: {}",
+                    systemCode, processKey, nodeId, e.getMessage());
         }
         return policy;
+    }
+
+    private String buildEscalationExpression(Map<String, Object> policy, String assignee) {
+        if (policy == null) {
+            return null;
+        }
+        String type = text(policy.get("timeout.policy.escalateType"));
+        if (blank(type)) {
+            String legacy = text(policy.get("timeout.policy.escalationExpression"));
+            if (!blank(legacy)) {
+                return legacy;
+            }
+            type = "leader";
+        }
+        if ("user".equalsIgnoreCase(type) || "role".equalsIgnoreCase(type)) {
+            String target = text(policy.get("timeout.policy.escalateTarget"));
+            return blank(target) ? null : type.toLowerCase() + ":" + target.trim();
+        }
+        if (blank(assignee)) {
+            return null;
+        }
+        int level = parseInt(policy.get("timeout.policy.escalateLevel"), 1);
+        return "deptLeader:" + assignee.trim() + (level > 1 ? ":" + level : "");
+    }
+
+    private String resolveProcessKey(String procInstId) {
+        if (historyService == null || blank(procInstId)) {
+            return null;
+        }
+        try {
+            HistoricProcessInstance instance = historyService.createHistoricProcessInstanceQuery()
+                    .processInstanceId(procInstId).singleResult();
+            return instance == null ? null : instance.getProcessDefinitionKey();
+        } catch (Exception e) {
+            log.debug("读取流程定义 Key 失败 procInstId={}: {}", procInstId, e.getMessage());
+            return null;
+        }
+    }
+
+    private static String text(Object value) {
+        return value == null ? null : String.valueOf(value);
     }
 
     private static int parseInt(Object value, int defaultValue) {

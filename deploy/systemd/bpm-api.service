@@ -7,7 +7,7 @@
 #   3. cp deploy/systemd/bpm-api.service /etc/systemd/system/
 #      systemctl daemon-reload && systemctl enable --now bpm-api
 #
-# 注意：生产环境必须使用 JDK 8（/usr/bin/java 指向 JDK 8），不要用 JDK 11/17 镜像或运行时。
+# 注意：生产环境必须使用 JDK 21（/usr/bin/java 指向 JDK 21），Spring Boot 3.5 + Flowable 7.2 不支持 JDK 8。
 # ============================================================================
 
 [Unit]

@@ -3,6 +3,7 @@ package com.cxt.api.controller;
 import com.cxt.api.common.Result;
 import com.cxt.api.common.ResultCodeEnum;
 import com.cxt.api.common.SessionUserHelper;
+import com.cxt.api.dto.DesignerCopyRequest;
 import com.cxt.api.dto.DesignerCreateRequest;
 import com.cxt.api.dto.DesignerImportRequest;
 import com.cxt.api.dto.DesignerSaveRequest;
@@ -10,6 +11,7 @@ import com.cxt.api.service.DesignerService;
 import com.cxt.api.service.impl.DesignerServiceImpl;
 import com.cxt.vo.DesignerDeployVo;
 import com.cxt.vo.DesignerDictVo;
+import com.cxt.vo.DesignerModelStatVo;
 import com.cxt.vo.DesignerModelVo;
 import com.cxt.vo.DesignerTraceVo;
 import org.slf4j.Logger;
@@ -18,12 +20,14 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.annotation.Resource;
@@ -394,5 +398,167 @@ public class ApiDesignerController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).contentType(MediaType.APPLICATION_JSON)
                     .body(Result.fail(ResultCodeEnum.BIZ_ERROR, messageOf(e, "导出失败")));
         }
-    }}
+    }
+
+    /**
+     * 校验流程名称在系统别下是否可用（同名不可重复）。
+     *
+     * @param name     流程名称
+     * @param systemId 系统别 id
+     * @param session  当前会话
+     * @return 统一响应，data=true 表示可用
+     */
+    @GetMapping("/models/check-name")
+    public Result<Boolean> checkName(@RequestParam(value = "name", required = false) String name,
+                                     @RequestParam(value = "systemId", required = false) String systemId,
+                                     HttpSession session) {
+        LOGGER.debug("GET /api/designer/models/check-name, name={}, systemId={}", name, systemId);
+        String nameError = validateText(name, "流程名称", DesignerServiceImpl.MAX_NAME_LENGTH, true);
+        if (nameError != null) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, nameError);
+        }
+        String systemIdError = validateId(systemId, "systemId");
+        if (systemIdError != null) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, systemIdError);
+        }
+        if (SessionUserHelper.loginUserName(session) == null) {
+            return Result.fail(ResultCodeEnum.NOT_LOGIN);
+        }
+        try {
+            designerService.checkModelName(name.trim(), Integer.valueOf(systemId.trim()));
+            return Result.success(Boolean.TRUE);
+        } catch (IllegalArgumentException e) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, messageOf(e, "参数错误"));
+        } catch (Exception e) {
+            LOGGER.warn("校验流程名称失败，name={}, systemId={}: {}", name, systemId, e.getMessage());
+            return Result.fail(ResultCodeEnum.BIZ_ERROR, messageOf(e, "流程名称重复，操作失败！"));
+        }
+    }
+
+    /**
+     * 复制新版模型。
+     *
+     * @param id      源模型 id
+     * @param body    请求体（name/description/systemId）
+     * @param session 当前会话
+     * @return 统一响应，data 为新模型 id
+     */
+    @PostMapping("/models/{id}/copy")
+    public Result<Integer> copyModel(@PathVariable("id") String id,
+                                     @RequestBody(required = false) DesignerCopyRequest body,
+                                     HttpSession session) {
+        LOGGER.debug("POST /api/designer/models/{}/copy", id);
+        String idError = validateId(id, "modelId");
+        if (idError != null) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, idError);
+        }
+        if (body == null) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, "参数错误：请求体不能为空");
+        }
+        String nameError = validateText(body.getName(), "流程名称", DesignerServiceImpl.MAX_NAME_LENGTH, true);
+        if (nameError != null) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, nameError);
+        }
+        String descError = validateText(body.getDescription(), "流程描述",
+                DesignerServiceImpl.MAX_DESCRIPTION_LENGTH, false);
+        if (descError != null) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, descError);
+        }
+        String loginUser = SessionUserHelper.loginUserName(session);
+        if (loginUser == null) {
+            return Result.fail(ResultCodeEnum.NOT_LOGIN);
+        }
+        try {
+            return Result.success(designerService.copyModel(loginUser, id.trim(), body));
+        } catch (IllegalArgumentException e) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, messageOf(e, "参数错误"));
+        } catch (Exception e) {
+            LOGGER.error("复制新版模型失败，modelId={}", id, e);
+            return Result.fail(ResultCodeEnum.BIZ_ERROR, messageOf(e, "复制流程失败"));
+        }
+    }
+
+    /**
+     * 查询模型可操作状态。
+     *
+     * @param id      模型 id
+     * @param session 当前会话
+     * @return 统一响应，data 为状态 VO
+     */
+    @GetMapping("/models/{id}/stat")
+    public Result<DesignerModelStatVo> modelStat(@PathVariable("id") String id, HttpSession session) {
+        LOGGER.debug("GET /api/designer/models/{}/stat", id);
+        String idError = validateId(id, "modelId");
+        if (idError != null) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, idError);
+        }
+        if (SessionUserHelper.loginUserName(session) == null) {
+            return Result.fail(ResultCodeEnum.NOT_LOGIN);
+        }
+        try {
+            return Result.success(designerService.modelStat(id.trim()));
+        } catch (IllegalArgumentException e) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, messageOf(e, "参数错误"));
+        } catch (Exception e) {
+            LOGGER.error("查询模型状态失败，modelId={}", id, e);
+            return Result.fail(ResultCodeEnum.BIZ_ERROR, messageOf(e, "查询流程状态失败"));
+        }
+    }
+
+    /**
+     * 下线模型（删除 deployment，保留历史）。
+     *
+     * @param id      模型 id
+     * @param session 当前会话
+     * @return 统一响应
+     */
+    @PostMapping("/models/{id}/offline")
+    public Result<Void> offlineModel(@PathVariable("id") String id, HttpSession session) {
+        LOGGER.debug("POST /api/designer/models/{}/offline", id);
+        String idError = validateId(id, "modelId");
+        if (idError != null) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, idError);
+        }
+        if (SessionUserHelper.loginUserName(session) == null) {
+            return Result.fail(ResultCodeEnum.NOT_LOGIN);
+        }
+        try {
+            designerService.offlineModel(id.trim());
+            return Result.success();
+        } catch (IllegalArgumentException e) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, messageOf(e, "参数错误"));
+        } catch (Exception e) {
+            LOGGER.warn("下线模型失败，modelId={}: {}", id, e.getMessage());
+            return Result.fail(ResultCodeEnum.BIZ_ERROR, messageOf(e, "下线失败"));
+        }
+    }
+
+    /**
+     * 删除模型（未部署才允许）。
+     *
+     * @param id      模型 id
+     * @param session 当前会话
+     * @return 统一响应
+     */
+    @DeleteMapping("/models/{id}")
+    public Result<Void> deleteModel(@PathVariable("id") String id, HttpSession session) {
+        LOGGER.debug("DELETE /api/designer/models/{}", id);
+        String idError = validateId(id, "modelId");
+        if (idError != null) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, idError);
+        }
+        if (SessionUserHelper.loginUserName(session) == null) {
+            return Result.fail(ResultCodeEnum.NOT_LOGIN);
+        }
+        try {
+            designerService.deleteModel(id.trim());
+            return Result.success();
+        } catch (IllegalArgumentException e) {
+            return Result.fail(ResultCodeEnum.PARAM_ERROR, messageOf(e, "参数错误"));
+        } catch (Exception e) {
+            LOGGER.warn("删除模型失败，modelId={}: {}", id, e.getMessage());
+            return Result.fail(ResultCodeEnum.BIZ_ERROR, messageOf(e, "删除失败"));
+        }
+    }
+}
 

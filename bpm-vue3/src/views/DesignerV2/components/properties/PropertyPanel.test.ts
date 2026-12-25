@@ -95,8 +95,9 @@ describe('PropertyPanel 属性面板', () => {
     const wrapper = mount(PropertyPanel, { props: { bo, processBo: processBo(), moddle } })
     const titles = sectionTitles(wrapper)
     expect(titles).toEqual(
-      expect.arrayContaining(['通用', '分配（办理人 / formKey）', '到期日期', '表单属性', '多实例', '监听器', '知会设置（待阅）'])
+      expect.arrayContaining(['通用', '分配（办理人 / formKey）', '表单属性', '多实例', '监听器', '知会设置（待阅）'])
     )
+    expect(titles).not.toContain('到期日期')
     expect(wrapper.find('.prop-group-title').text()).toContain('UserTask')
 
     // 通用-名称
@@ -110,13 +111,7 @@ describe('PropertyPanel 属性面板', () => {
     await nextTick()
     expect((bo.$attrs as Record<string, unknown>)['flowable:assignee']).toBe('${nextUser}')
 
-    // 到期日期
-    const dueInput = wrapper.find('input[placeholder*="P1D"]')
-    await dueInput.setValue('P1D')
-    await nextTick()
-    expect((bo.$attrs as Record<string, unknown>)['flowable:dueDate']).toBe('P1D')
-
-    expect(wrapper.emitted('change')?.length).toBeGreaterThanOrEqual(3)
+    expect(wrapper.emitted('change')?.length).toBeGreaterThanOrEqual(2)
   })
 
   it('选中 ServiceTask 渲染服务任务组并写入 flowable:class + Field', async () => {

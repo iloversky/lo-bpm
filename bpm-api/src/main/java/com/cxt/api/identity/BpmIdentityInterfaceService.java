@@ -33,6 +33,9 @@ public class BpmIdentityInterfaceService {
     private static final List<String> INTERFACE_CODES = Arrays.asList(
             "USER_LOOKUP", "ORG_TREE", "USER_LEADER", "ORG_LEADER", "ROLE_USERS");
 
+    private static final org.slf4j.Logger LOGGER =
+            org.slf4j.LoggerFactory.getLogger(BpmIdentityInterfaceService.class);
+
     private final JdbcTemplate jdbcTemplate;
     private final BpmSecretCipher cipher;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -158,6 +161,147 @@ public class BpmIdentityInterfaceService {
                     trimToNull(mapping), enabled ? 1 : 0, version, trimToNull(operator), now, id);
         }
         return toVo(jdbcTemplate.queryForMap("SELECT * FROM bpm_identity_interface WHERE id = ?", id));
+    }
+
+    /**
+     * 按“系统设置 → 人员组织接口”的 USER_LOOKUP 配置查询人员并返回邮箱。
+     *
+     * <p>运行时使用，与连通测试不同：始终走生效配置（业务系统优先、GLOBAL 兜底），
+     * 按 fieldMappingJson 的 email 映射取值，未配置或调用失败返回 null，
+     * 由调用方决定是否回退到外部身份 SPI。</p>
+     *
+     * @param systemCode 业务系统编码，可空
+     * @param userId     人员标识
+     * @return 邮箱，解析不到时返回 null
+     */
+    public String lookupUserEmail(String systemCode, String userId) {
+        if (!notBlank(userId)) {
+            return null;
+        }
+        Map<String, Object> cfg = null;
+        try {
+            cfg = effective(systemCode, "USER_LOOKUP");
+        } catch (Exception e) {
+            return null;
+        }
+        if (cfg == null) {
+            return null;
+        }
+        String path = str(cfg.get("path"));
+        if (!notBlank(path)) {
+            return null;
+        }
+        path = path.replace("{userId}", userId.trim());
+        String baseUrl = str(cfg.get("baseUrl"));
+        String url = joinUrl(baseUrl, path);
+        String method = notBlank(str(cfg.get("httpMethod"))) ? str(cfg.get("httpMethod")).trim().toUpperCase() : "GET";
+        String authType = str(cfg.get("authType"));
+        String username = str(cfg.get("authUsername"));
+        String secret = decryptSecret(str(cfg.get("authSecret")));
+        int connectTimeout = clamp(parseInt(str(cfg.get("connectTimeoutMs")), 3000), 100, 60000);
+        int readTimeout = clamp(parseInt(str(cfg.get("readTimeoutMs")), 5000), 100, 60000);
+        long start = System.currentTimeMillis();
+        boolean success = false;
+        String statusCode = null;
+        String error = null;
+        String body = null;
+        try {
+            HttpRequest.Builder builder = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .timeout(Duration.ofMillis(readTimeout))
+                    .header("Accept", "application/json");
+            applyAuth(builder, authType, username, secret);
+            if ("POST".equals(method)) {
+                builder.header("Content-Type", "application/json");
+                builder.POST(HttpRequest.BodyPublishers.ofString("{\"userId\":\"" + userId.trim() + "\"}", StandardCharsets.UTF_8));
+            } else {
+                builder.GET();
+            }
+            HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofMillis(connectTimeout)).build();
+            HttpResponse<String> response = client.send(builder.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            statusCode = String.valueOf(response.statusCode());
+            body = response.body();
+            success = response.statusCode() >= 200 && response.statusCode() < 300;
+            if (!success) {
+                error = "HTTP " + response.statusCode();
+            }
+        } catch (Exception e) {
+            error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+        }
+        writeCallLog("USER_LOOKUP", url, method, success, statusCode, System.currentTimeMillis() - start, error);
+        if (!success || !notBlank(body)) {
+            LOGGER.warn("USER_LOOKUP 调用未返回可用响应：url={} status={} err={}", url, statusCode, error);
+            return null;
+        }
+        String email = extractEmail(body, str(cfg.get("fieldMappingJson")));
+        if (email == null) {
+            String brief = body.length() > 300 ? body.substring(0, 300) + "..." : body;
+            LOGGER.warn("USER_LOOKUP 响应未能解析出邮箱：url={} mapping={} body={}",
+                    url, str(cfg.get("fieldMappingJson")), brief);
+        }
+        return email;
+    }
+
+    /** 从接口响应中按映射取邮箱：默认依次尝试 email / data.email / data 下的同名键。 */
+    private String extractEmail(String body, String mappingJson) {
+        try {
+            JsonNode root = objectMapper.readTree(body);
+            String nodePath = "email";
+            if (notBlank(mappingJson)) {
+                try {
+                    JsonNode mapping = objectMapper.readTree(mappingJson);
+                    if (mapping != null && mapping.has("email")) {
+                        nodePath = mapping.get("email").asText("email");
+                    }
+                } catch (Exception ignore) {
+                    // 映射非法时用默认键
+                }
+            }
+            JsonNode value = readPath(root, nodePath);
+            if (value == null || value.isNull() || !notBlank(value.asText())) {
+                value = readPath(root, "data." + nodePath);
+            }
+            if ((value == null || value.isNull() || !notBlank(value.asText())) && root.has("data")) {
+                value = root.get("data").findValue("email");
+            }
+            if (value == null || value.isNull() || !notBlank(value.asText())) {
+                // 兜底：整个响应树里第一个含 @ 的 email 字段（兼容业务系统自定义外层结构）
+                value = root.findValue("email");
+            }
+            if (value == null || value.isNull()) {
+                return null;
+            }
+            String email = value.asText();
+            return email != null && email.contains("@") ? email.trim() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private JsonNode readPath(JsonNode root, String path) {
+        if (root == null || !notBlank(path)) {
+            return null;
+        }
+        JsonNode current = root;
+        for (String segment : path.split("\\.")) {
+            if (current == null || !current.has(segment)) {
+                return null;
+            }
+            current = current.get(segment);
+        }
+        return current;
+    }
+
+    private String joinUrl(String baseUrl, String path) {
+        String base = baseUrl == null ? "" : baseUrl.trim();
+        String suffix = path == null ? "" : path.trim();
+        if (base.endsWith("/") && suffix.startsWith("/")) {
+            return base.substring(0, base.length() - 1) + suffix;
+        }
+        if (!base.endsWith("/") && !suffix.isEmpty() && !suffix.startsWith("/")) {
+            return base + "/" + suffix;
+        }
+        return base + suffix;
     }
 
     /** 生效配置：业务系统专属优先，未配置则取 GLOBAL 全局默认；未找到返回 null。 */

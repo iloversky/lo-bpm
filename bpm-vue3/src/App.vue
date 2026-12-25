@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { NConfigProvider, NMessageProvider, darkTheme, lightTheme } from 'naive-ui'
+import { NConfigProvider, NMessageProvider, darkTheme, lightTheme, dateZhCN, zhCN } from 'naive-ui'
 import MessageBridge from './components/MessageBridge.vue'
 import { darkThemeOverrides } from './theme/dark'
 import { lightThemeOverrides } from './theme/light'
@@ -21,7 +21,12 @@ const naiveThemeOverrides = computed(() =>
 </script>
 
 <template>
-  <n-config-provider :theme="naiveTheme" :theme-overrides="naiveThemeOverrides">
+  <n-config-provider
+    :theme="naiveTheme"
+    :theme-overrides="naiveThemeOverrides"
+    :locale="zhCN"
+    :date-locale="dateZhCN"
+  >
     <n-message-provider :keep-alive-on-hover="true">
       <!-- 桥接组件：把 NMessage 实例注入请求层，统一展示错误提示（T-10） -->
       <message-bridge />

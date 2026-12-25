@@ -1,12 +1,9 @@
 package com.cxt;
 
 
-import com.cxt.filter.SessionFilter;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
@@ -25,20 +22,4 @@ public class BpmApiApplication {
     public static void main(String[] args) {
         SpringApplication.run(BpmApiApplication.class, args);
     }
-
-//	@Bean
-//	public FilterRegistrationBean SessionFilterRegistration()
-//	{
-//		FilterRegistrationBean registration = new FilterRegistrationBean(new SessionFilter());
-//		registration.addUrlPatterns("/*");
-////		registration.addInitParameter("paramName", "paramValue");
-//		registration.setName("SessionFilter");
-//		registration.setOrder(1);
-//		return registration;
-//	}
-
-//	@Bean
-//	public JsonpCallbackFilter filter() {
-//		return new JsonpCallbackFilter();
-//	}
 }

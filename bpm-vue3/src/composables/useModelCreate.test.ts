@@ -6,22 +6,15 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push })
 }))
 
-vi.mock('@/api/legacy', () => ({
-  LEGACY_SUCCESS: 'success',
-  checkDupProcName: vi.fn(),
-  createModel: vi.fn()
-}))
-
 vi.mock('@/api/designer', () => ({
+  checkDesignerModelName: vi.fn(),
   createDesignerModel: vi.fn()
 }))
 
-import { LEGACY_SUCCESS, checkDupProcName, createModel } from '@/api/legacy'
-import { createDesignerModel } from '@/api/designer'
+import { checkDesignerModelName, createDesignerModel } from '@/api/designer'
 import { useModelCreate } from './useModelCreate'
 
-const mockedCheckDup = vi.mocked(checkDupProcName)
-const mockedCreate = vi.mocked(createModel)
+const mockedCheckName = vi.mocked(checkDesignerModelName)
 const mockedCreateV2 = vi.mocked(createDesignerModel)
 
 describe('useModelCreate', () => {
@@ -30,8 +23,7 @@ describe('useModelCreate', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     push.mockResolvedValue(undefined)
-    mockedCheckDup.mockResolvedValue(LEGACY_SUCCESS)
-    mockedCreate.mockResolvedValue('41')
+    mockedCheckName.mockResolvedValue(true)
     mockedCreateV2.mockResolvedValue(77)
   })
 
@@ -61,11 +53,11 @@ describe('useModelCreate', () => {
     const s = useModelCreate(onSuccess)
     s.open()
     await expect(s.submit()).rejects.toThrow('请选择系统别')
-    expect(mockedCheckDup).not.toHaveBeenCalled()
-    expect(mockedCreate).not.toHaveBeenCalled()
+    expect(mockedCheckName).not.toHaveBeenCalled()
+    expect(mockedCreateV2).not.toHaveBeenCalled()
   })
 
-  it('完整流程（默认 v2）：重名校验→createDesignerModel→关弹层→刷新回调→跳新版设计器', async () => {
+  it('完整流程：重名校验→createDesignerModel→关弹层→刷新回调→跳新版设计器', async () => {
     const s = useModelCreate(onSuccess)
     s.open()
     s.form.systemId = '4'
@@ -74,9 +66,8 @@ describe('useModelCreate', () => {
 
     const modelId = await s.submit()
 
-    expect(mockedCheckDup).toHaveBeenCalledWith('报销流程', '4')
+    expect(mockedCheckName).toHaveBeenCalledWith('报销流程', '4')
     expect(mockedCreateV2).toHaveBeenCalledWith({ name: '报销流程', description: '描述', systemId: 4 })
-    expect(mockedCreate).not.toHaveBeenCalled()
     expect(modelId).toBe('77')
     expect(s.visible.value).toBe(false)
     expect(onSuccess).toHaveBeenCalledTimes(1)
@@ -84,8 +75,8 @@ describe('useModelCreate', () => {
     expect(s.submitting.value).toBe(false)
   })
 
-  it('重名校验失败时抛后端文案，不调用 create', async () => {
-    mockedCheckDup.mockResolvedValueOnce('流程名称重复，操作失败！')
+  it('名称不可用时抛固定文案，不调用 create', async () => {
+    mockedCheckName.mockResolvedValueOnce(false)
     const s = useModelCreate(onSuccess)
     s.open()
     s.form.systemId = '4'
@@ -94,7 +85,6 @@ describe('useModelCreate', () => {
     await expect(s.submit()).rejects.toThrow('流程名称重复，操作失败！')
 
     expect(mockedCreateV2).not.toHaveBeenCalled()
-    expect(mockedCreate).not.toHaveBeenCalled()
     expect(onSuccess).not.toHaveBeenCalled()
     expect(push).not.toHaveBeenCalled()
     expect(s.submitting.value).toBe(false)
@@ -115,4 +105,3 @@ describe('useModelCreate', () => {
     expect(s.submitting.value).toBe(false)
   })
 })
-

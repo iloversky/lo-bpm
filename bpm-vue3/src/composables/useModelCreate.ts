@@ -1,20 +1,19 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  LEGACY_SUCCESS,
-  checkDupProcName
-} from '@/api/legacy'
-import { createDesignerModel } from '@/api/designer'
+import { checkDesignerModelName, createDesignerModel } from '@/api/designer'
 
 /** 新增操作回调：成功后由调用方刷新列表 */
 export type CreateSuccessHandler = () => void
 
+/** 流程名称重复时的提示文案（后端同文案，保持前端预校验一致） */
+export const CREATE_DUP_NAME_ERROR = '流程名称重复，操作失败！'
+
 /**
- * 新增流程定义逻辑（T-12）。
+ * 新增流程定义逻辑（T-12，新版 `/api/designer/**` 口径）。
  *
- * <p>流程：必填校验 → 重名校验（后端返回文本）→ create（302 重定向解析 modelId）
- * → 成功回调刷新列表 + 跳转设计器编辑态。校验失败的错误文案来自后端，
- * 原样抛给组件用 NMessage 展示；错误提示不在此处弹，保持逻辑可测。</p>
+ * <p>流程：本地必填校验 → `GET /api/designer/models/check-name` 校验同系统别下重名
+ * → `POST /api/designer/models` 建模型（直接返回新模型 id，不再有 302 重定向解析）
+ * → 成功回调刷新列表 + 跳转设计器编辑态。错误文案抛给组件用 NMessage 展示。</p>
  */
 export function useModelCreate(onSuccess?: CreateSuccessHandler) {
   const router = useRouter()
@@ -55,9 +54,9 @@ export function useModelCreate(onSuccess?: CreateSuccessHandler) {
     try {
       const modelName = form.modelName.trim()
       const modelDesc = form.modelDesc.trim()
-      const dupResult = await checkDupProcName(modelName, form.systemId)
-      if (dupResult !== LEGACY_SUCCESS) {
-        throw new Error(dupResult || '流程名称校验失败')
+      const available = await checkDesignerModelName(modelName, form.systemId)
+      if (!available) {
+        throw new Error(CREATE_DUP_NAME_ERROR)
       }
 
       const newId = await createDesignerModel({
@@ -85,4 +84,3 @@ export function useModelCreate(onSuccess?: CreateSuccessHandler) {
     submit
   }
 }
-

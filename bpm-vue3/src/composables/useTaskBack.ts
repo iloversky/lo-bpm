@@ -47,8 +47,8 @@ export function preNodeParticipants(nodes: PreNodeItem[]): Record<string, Select
 /**
  * 待办「回退」逻辑（U-06）。
  *
- * <p>打开前调 GET /restOperate/getPreNodeInfo?taskId= 取可退回节点；确认后
- * POST /restOperate/back（taskId、nextNodeId、variables.comment）。
+ * <p>打开前调 GET /api/v1/flow/tasks/{taskId}/previous-nodes?taskId= 取可退回节点；确认后
+ * POST /api/v1/flow/tasks/{taskId}/back（taskId、nextNodeId、variables.comment）。
  * 回退到的节点若未配置固定处理人，需传 nextUser 否则任务无处理人；
  * 这里默认取该历史记录的原处理人（submitUser）接办。</p>
  */

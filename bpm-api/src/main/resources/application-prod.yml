@@ -1,6 +1,6 @@
 # 生产环境：所有敏感项无安全默认值，必须由环境变量注入真实值，缺失即启动失败（fail-fast）
-# 激活：spring.profiles.active=prod
-# 运行环境：必须 JDK 8；Session 同域部署见 docs/生产部署配置说明.md
+# 激活：spring.profiles.active=prod（DB_TYPE=mysql|pgsql 决定数据库方言）
+# 运行环境：JDK 21（Spring Boot 3.5 + Flowable 7.2）；Session 同域部署见 docs/生产部署配置说明.md
 spring:
   datasource:
     url: ${PROD_DB_URL}
@@ -12,8 +12,20 @@ spring:
     username: ${PROD_MAIL_USERNAME}
     password: ${PROD_MAIL_PASSWORD}
     from: ${PROD_MAIL_FROM}
-  flowable:
-    database-schema-update: false
+  # 业务表（bpm_* 与存量兼容表）始终由 Flyway 自动迁移；如需 DBA 全权管控可设 FLYWAY_ENABLED=false 并手工执行 db/migration 下脚本
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+
+# Flowable 引擎表（act_*）：默认 auto-update 自动建表/补表；
+# 若由 DBA 预先执行 docs/数据库脚本/flowable7/{mysql|postgresql}/flowable7-*-all.sql，则设 FLOWABLE_SCHEMA_UPDATE=false 锁定表结构。
+flowable:
+  database-schema-update: ${FLOWABLE_SCHEMA_UPDATE:true}
+
+# 身份接口 Mock Server（/mock/identity）仅用于联调，生产默认关闭
+bpm:
+  mock:
+    identity:
+      enabled: ${BPM_MOCK_IDENTITY_ENABLED:false}
 
 debug: false
 

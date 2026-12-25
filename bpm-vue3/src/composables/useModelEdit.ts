@@ -13,9 +13,9 @@ const DEPLOYED_EDIT_ERROR = '流程已部署无法编辑，请先下线该流程
  * 编辑入口逻辑（T-14）。
  *
  * <p>对齐旧页面 editModel()：本地先用列表状态拦截已部署流程，再调存量
- * `/procOperate/checkModelStat`（ifDelete=true, ifDeployed=true）做服务端复核；
+ * `/api/designer/models/{id}/stat`（ifDelete=true, ifDeployed=true）做服务端复核；
  * 校验通过后直接进入 SPA 设计器路由 `/designer?modelId=xxx`。
- * 后端 `/procOperate/editModel` 只做 302 到 `/modeler?modelId=xxx`，
+ * 后端 `/designer?mode=edit` 只做 302 到 `/modeler?modelId=xxx`，
  * SPA 已能自行完成同等跳转，无需再发一次请求。</p>
  *
  * <p>冒号参数统一由 joinModelIdAndName 生成（AC-02.3）；错误文案原样抛出，

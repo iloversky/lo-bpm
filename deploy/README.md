@@ -1,7 +1,7 @@
 # deploy/ — 生产部署产物
 
 > 对应任务：T-26（同域反代配置 + 敏感配置外置）
-> 配套文档：`docs/生产部署配置说明.md`、`docs/环境配置与切换说明.md`、`docs/测试/T-26-生产部署验证.md`
+> 配套文档：`docs/部署运维/生产部署配置说明.md`、`docs/部署运维/环境配置与切换说明.md`、`docs/研发内部/测试/T-26-生产部署验证.md`
 
 ## 文件清单
 
@@ -16,7 +16,7 @@
 ### 1. 后端（bpm-api）
 
 ```bash
-# 构建（JDK 8 运行环境；本机 JDK17 仅可加 --add-opens 临时验证）
+# 构建（JDK 21；Spring Boot 3.5 + Flowable 7.2）
 cd bpm-api && mvn -B -DskipTests package
 
 # 部署 JAR 与目录
@@ -35,7 +35,7 @@ systemctl enable --now bpm-api
 systemctl status bpm-api
 ```
 
-> `application-prod.yml` 中所有 `${PROD_*}` 均无默认值，敏感变量缺失时启动直接失败（fail-fast）；生产必须使用 JDK 8。
+> `application-prod.yml` 中所有 `${PROD_*}` 均无默认值，敏感变量缺失时启动直接失败（fail-fast）；生产必须使用 JDK 21。
 
 ### 2. 前端（bpm-vue3）
 
@@ -60,9 +60,9 @@ systemctl reload nginx
 
 - 前端 SPA 与后端必须**同域**，浏览器自动携带 `JSESSIONID`，不使用 JWT / CORS（仅保留 `/api/**` 白名单 CORS）。
 - `GET /login` 返回 Vue 登录页，`POST /login` 代理到后端现有 `UserController.checkLogin`。
-- 四期起经典设计器已下线：不再反代 `/editor-app/`、`/modalService/`、`/modeler*`、`/showInstModeler.html`；保留 `/static/`、`/procOperate/`、`/restOperate/`、`/api/`。
+- 四期起经典设计器与旧接口已下线：不再反代 `/editor-app/`、`/modalService/`、`/modeler*`、`/showInstModeler.html`、`/procOperate/`、`/restOperate/`；仅保留 `/static/`、`/api/`。
 - 新版设计器入口为 `/designer-v2`，接口为 `/api/designer/**`。
-- `/restOperate/**` 按 Q-13 鉴权：浏览器 Session 或外部系统 `X-API-Key`（环境变量 `BPM_EXTERNAL_API_KEY`）；生产设置 `AUTH_MODE=enforce`。
+- `/api/v1/**` 鉴权：`Authorization: Bearer <accessToken>`（`/api/v1/auth/token` 公开）；`/api/v1/flow/**` 额外允许已登录浏览器 Session。
 - `proxy_redirect` 把后端 302 的绝对地址改写为当前协议 + 同域 Host，HTTPS 下不降级、不暴露后端端口。
 - 状态变更 `/api/**` 接口启用 CSRF 双提交（`XSRF-TOKEN` Cookie + `X-XSRF-TOKEN` 请求头），前端已自动注入。
 - 生产必须开启 HTTPS 并设置 `SESSION_COOKIE_SECURE=true`；Nginx 已加基础安全响应头。
@@ -71,4 +71,4 @@ systemctl reload nginx
 
 ## 上线验证
 
-按 `docs/生产部署配置说明.md` 第五节逐项验证，预期结果与本地实测记录见 `docs/测试/T-26-生产部署验证.md`、`docs/测试/T-27-全量联调.md`。
+按 `docs/部署运维/生产部署配置说明.md` 第五节逐项验证，预期结果与本地实测记录见 `docs/研发内部/测试/T-26-生产部署验证.md`、`docs/研发内部/测试/T-27-全量联调.md`。

@@ -1,10 +1,12 @@
 package com.cxt.api.service;
 
+import com.cxt.api.dto.DesignerCopyRequest;
 import com.cxt.api.dto.DesignerCreateRequest;
 import com.cxt.api.dto.DesignerImportRequest;
 import com.cxt.api.dto.DesignerSaveRequest;
 import com.cxt.vo.DesignerDeployVo;
 import com.cxt.vo.DesignerDictVo;
+import com.cxt.vo.DesignerModelStatVo;
 import com.cxt.vo.DesignerModelVo;
 import com.cxt.vo.DesignerTraceVo;
 
@@ -99,5 +101,51 @@ public interface DesignerService {
      * @return UTF-8 XML 字节
      * @throws Exception 模型不存在/非新版/内容为空
      */
-    byte[] exportModel(String modelId) throws Exception;}
+    byte[] exportModel(String modelId) throws Exception;
+
+    /**
+     * 校验流程名称在所属系统别下是否可用（同名不可重复）。
+     *
+     * @param name     流程名称
+     * @param systemId 系统别 id
+     * @throws Exception 名称重复或系统别不存在
+     */
+    void checkModelName(String name, Integer systemId) throws Exception;
+
+    /**
+     * 复制新版模型：以源模型 XML 为蓝本新建模型，并重写流程定义 id 与名称。
+     *
+     * @param loginUser      当前登录人
+     * @param sourceModelId  源模型 id
+     * @param request        复制参数（name/description/systemId）
+     * @return 新模型 id
+     * @throws Exception 源模型不存在/非新版/参数非法
+     */
+    Integer copyModel(String loginUser, String sourceModelId, DesignerCopyRequest request) throws Exception;
+
+    /**
+     * 查询模型可操作状态（是否已部署、运行中实例数、是否可编辑/下线/删除）。
+     *
+     * @param modelId 模型 id
+     * @return 状态 VO
+     * @throws Exception 模型不存在
+     */
+    DesignerModelStatVo modelStat(String modelId) throws Exception;
+
+    /**
+     * 下线模型：删除 deployment 并回写未部署状态（存在运行中实例时拒绝）。
+     *
+     * @param modelId 模型 id
+     * @throws Exception 已下线/存在运行中实例
+     */
+    void offlineModel(String modelId) throws Exception;
+
+    /**
+     * 删除模型：未部署（或下线残留 deployment）时删除模型与明细。
+     *
+     * @param modelId 模型 id
+     * @throws Exception 已部署或模型不存在
+     */
+    void deleteModel(String modelId) throws Exception;
+}
 

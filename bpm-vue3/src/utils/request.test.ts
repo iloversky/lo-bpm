@@ -180,7 +180,7 @@ describe('请求/响应拦截器', () => {
     http.defaults.adapter = (async (config: InternalAxiosRequestConfig) =>
       makeResponse(config, { state: 'F', message: '启动流程失败' })) as AxiosAdapter
 
-    await expect(put('/restOperate/startProc')).rejects.toMatchObject({
+    await expect(put('/api/v1/flow/process-instances')).rejects.toMatchObject({
       code: BIZ_ERROR_CODE,
       message: '启动流程失败'
     })
@@ -246,6 +246,41 @@ describe('请求/响应拦截器', () => {
 
     await expect(request({ url: '/api/x' })).rejects.toMatchObject({ message: '服务器内部错误' })
   })
+
+  it('HTTP 401 未登录响应触发会话过期回调并抛出 401 错误', async () => {
+    const handler = vi.fn()
+    setSessionTimeoutHandler(handler)
+    http.defaults.adapter = (async () => {
+      const error = new AxiosError('Request failed with status code 401')
+      error.response = {
+        data: { code: 1002, data: null, message: '未登录' },
+        status: 401,
+        statusText: 'Unauthorized',
+        headers: {},
+        config: {} as InternalAxiosRequestConfig
+      }
+      throw error
+    }) as AxiosAdapter
+
+    await expect(get('/api/admin/systems')).rejects.toMatchObject({
+      code: SESSION_TIMEOUT_CODE,
+      message: SESSION_TIMEOUT_MESSAGE
+    })
+    expect(handler).toHaveBeenCalledTimes(1)
+  })
+
+  it('HTTP 200 返回 code=1002 未登录同样触发跳转登录', async () => {
+    const handler = vi.fn()
+    setSessionTimeoutHandler(handler)
+    http.defaults.adapter = (async (config: InternalAxiosRequestConfig) =>
+      makeResponse(config, { code: 1002, data: null, message: '未登录' })) as AxiosAdapter
+
+    await expect(get('/api/admin/systems')).rejects.toMatchObject({
+      code: SESSION_TIMEOUT_CODE,
+      message: SESSION_TIMEOUT_MESSAGE
+    })
+    expect(handler).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('T-10 请求层统一错误提示接线', () => {
@@ -282,7 +317,7 @@ describe('T-10 请求层统一错误提示接线', () => {
     http.defaults.adapter = (async (config: InternalAxiosRequestConfig) =>
       makeResponse(config, { state: 'F', message: '启动流程失败' })) as AxiosAdapter
 
-    await expect(put('/restOperate/startProc')).rejects.toMatchObject({ code: BIZ_ERROR_CODE })
+    await expect(put('/api/v1/flow/process-instances')).rejects.toMatchObject({ code: BIZ_ERROR_CODE })
     expect(notifier).toHaveBeenCalledTimes(1)
     expect(notifier).toHaveBeenCalledWith({ code: BIZ_ERROR_CODE, message: '启动流程失败' })
   })
@@ -334,7 +369,7 @@ describe('原始响应通道 requestRaw', () => {
         { responseURL: 'http://localhost:5173/modeler?modelId=41' }
       )) as AxiosAdapter
 
-    const response = await requestRaw({ method: 'POST', url: '/procOperate/create' })
+    const response = await requestRaw({ method: 'POST', url: '/api/designer/models' })
 
     expect(response.data).toBe('<html>modeler</html>')
     expect(response.request).toEqual({ responseURL: 'http://localhost:5173/modeler?modelId=41' })
@@ -349,7 +384,7 @@ describe('原始响应通道 requestRaw', () => {
     http.defaults.adapter = (async (config: InternalAxiosRequestConfig) =>
       makeResponse(config, '', { logStat: 'timeout' })) as AxiosAdapter
 
-    await expect(requestRaw({ method: 'POST', url: '/procOperate/create' })).rejects.toMatchObject({
+    await expect(requestRaw({ method: 'POST', url: '/api/designer/models' })).rejects.toMatchObject({
       code: SESSION_TIMEOUT_CODE
     })
     expect(handler).toHaveBeenCalledTimes(1)

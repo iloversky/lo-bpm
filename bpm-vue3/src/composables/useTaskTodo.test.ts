@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { TaskResult, TodoItem } from '@/api/types'
+import type { PageResult, TaskResult, TodoItem } from '@/api/types'
 
 // mock API 层，仅验证 composable 的筛选组装/分页/状态逻辑
 vi.mock('@/api/task', () => ({
-  listTodo: vi.fn()
+  listTodo: vi.fn(),
+  pageListOf: (result: { data?: { list?: unknown[] } | null }) =>
+    Array.isArray(result.data?.list) ? result.data.list : []
 }))
 
 import { listTodo } from '@/api/task'
@@ -28,8 +30,13 @@ const ITEM: TodoItem = {
   assignee: 'ADMIN'
 }
 
-function ok(list: unknown[], count: number): TaskResult<unknown[]> {
-  return { ok: true, data: list, count, message: '' }
+function ok(list: unknown[], count: number): TaskResult<PageResult<unknown>> {
+  return {
+    ok: true,
+    data: { list, total: count, pageNum: 1, pageSize: 10 },
+    count,
+    message: ''
+  }
 }
 
 describe('useTaskTodo', () => {
@@ -105,8 +112,8 @@ describe('useTaskTodo', () => {
 
   it('丢弃过期响应：先发请求未返回时，后发请求先返回不会被旧结果覆盖', async () => {
     const s = useTaskTodo()
-    let resolveFirst!: (value: TaskResult<unknown[]>) => void
-    const first = new Promise<TaskResult<unknown[]>>((resolve) => {
+    let resolveFirst!: (value: TaskResult<PageResult<unknown>>) => void
+    const first = new Promise<TaskResult<PageResult<unknown>>>((resolve) => {
       resolveFirst = resolve
     })
     mockedListTodo.mockReturnValueOnce(first).mockResolvedValueOnce(ok([], 0))

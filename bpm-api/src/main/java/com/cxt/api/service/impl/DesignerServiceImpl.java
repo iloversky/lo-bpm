@@ -1,5 +1,6 @@
 package com.cxt.api.service.impl;
 
+import com.cxt.api.dto.DesignerCopyRequest;
 import com.cxt.api.dto.DesignerCreateRequest;
 import com.cxt.api.dto.DesignerImportRequest;
 import com.cxt.api.dto.DesignerSaveRequest;
@@ -10,9 +11,12 @@ import com.cxt.dao.mapper.ModelMapper;
 import com.cxt.entity.ModelDetail;
 import com.cxt.entity.ProcModel;
 import com.cxt.entity.SystemType;
+import com.cxt.service.ProcService;
+import com.cxt.util.BusinessException;
 import com.cxt.vo.DesignerCommentVo;
 import com.cxt.vo.DesignerDeployVo;
 import com.cxt.vo.DesignerDictVo;
+import com.cxt.vo.DesignerModelStatVo;
 import com.cxt.vo.DesignerModelVo;
 import com.cxt.vo.DesignerOptionVo;
 import com.cxt.vo.DesignerTraceVo;
@@ -130,6 +134,13 @@ public class DesignerServiceImpl implements DesignerService {
     /** 系统别字典查询 Mapper */
     @Resource
     private ApiSystemMapper apiSystemMapper;
+
+    /** 存量流程服务（下线/删除沿用既有语义，保证行为一致） */
+    @Resource
+    private ProcService procService;
+
+    @Resource
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -272,6 +283,8 @@ public class DesignerServiceImpl implements DesignerService {
         ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
                 .deploymentId(deployment.getId()).singleResult();
         if (processDefinition != null) {
+            // 把“系统别”落到流程定义分类与治理元数据，供运行时按系统匹配通知策略、待办推送
+            applySystemOwnership(model, id, processDefinition);
             vo.setProcessDefinitionId(processDefinition.getId());
             vo.setProcessDefinitionKey(processDefinition.getKey());
             vo.setVersion(processDefinition.getVersion());
@@ -470,6 +483,56 @@ public class DesignerServiceImpl implements DesignerService {
             }
         }
         throw new IllegalArgumentException("参数错误：所属系统别不存在");
+    }
+
+    /**
+     * 部署后写入流程归属：引擎侧 ACT_RE_PROCDEF.CATEGORY_ 与治理表 bpm_process_definition_meta。
+     *
+     * <p>此前只写了部署（DEPLOYMENT）的 category，运行时按流程定义取系统别时拿到的是
+     * BPMN 命名空间，导致通知策略、待办推送、超时策略按系统匹配全部落到 GLOBAL。</p>
+     */
+    private void applySystemOwnership(Model model, String modelId, ProcessDefinition definition) {
+        String systemCode = null;
+        try {
+            Integer systemId = findSystemId(modelId);
+            if (systemId != null) {
+                List<SystemType> systems = apiSystemMapper.listSystems();
+                if (systems != null) {
+                    for (SystemType system : systems) {
+                        if (system != null && String.valueOf(systemId).equals(system.getId())) {
+                            systemCode = system.getSysCode();
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            LOGGER.warn("解析模型 {} 的归属系统失败：{}", modelId, e.getMessage());
+        }
+        if (systemCode == null || systemCode.trim().isEmpty()) {
+            LOGGER.warn("模型 {} 未配置归属系统，流程定义 {} 的系统别按 GLOBAL 处理", modelId, definition.getId());
+            return;
+        }
+        String code = systemCode.trim();
+        try {
+            repositoryService.setProcessDefinitionCategory(definition.getId(), code);
+        } catch (Exception e) {
+            LOGGER.warn("写入流程定义分类失败 defId={}：{}", definition.getId(), e.getMessage());
+        }
+        if (jdbcTemplate == null) {
+            return;
+        }
+        try {
+            jdbcTemplate.update("UPDATE bpm_process_definition_meta SET status = 'SUPERSEDED', updated_at = NOW() "
+                    + "WHERE system_code = ? AND process_key = ? AND status = 'ACTIVE'", code, definition.getKey());
+            jdbcTemplate.update("INSERT INTO bpm_process_definition_meta "
+                            + "(id, system_code, process_key, process_name, definition_id, deployment_id, version, status, created_by, created_at, updated_at) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, NOW(), NOW())",
+                    java.util.UUID.randomUUID().toString(), code, definition.getKey(), definition.getName(),
+                    definition.getId(), definition.getDeploymentId(), definition.getVersion(), "designer");
+        } catch (Exception e) {
+            LOGGER.warn("写入流程定义治理元数据失败 defId={}：{}", definition.getId(), e.getMessage());
+        }
     }
 
     /**
@@ -923,6 +986,200 @@ public class DesignerServiceImpl implements DesignerService {
             throw new IllegalArgumentException("流程内容为空，无法导出");
         }
         return bytes;
+    }
+
+    @Override
+    public void checkModelName(String name, Integer systemId) {
+        LOGGER.debug("进入新版设计器校验流程名称，name={}, systemId={}", name, systemId);
+        String normalized = normalizeRequired(name, "流程名称", MAX_NAME_LENGTH);
+        if (systemId == null || systemId.intValue() <= 0) {
+            throw new IllegalArgumentException("参数错误：systemId 必须是正整数");
+        }
+        validateSystemExists(systemId);
+        int count = modelMapper.findBySysidAndName(normalized, String.valueOf(systemId));
+        if (count > 0) {
+            LOGGER.debug("流程名称重复，name={}, systemId={}", normalized, systemId);
+            throw new BusinessException("流程名称重复，操作失败！");
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Integer copyModel(String loginUser, String sourceModelId, DesignerCopyRequest request) throws Exception {
+        LOGGER.debug("进入新版设计器复制模型，loginUser={}, sourceModelId={}", loginUser, sourceModelId);
+        rejectBlank(loginUser, "登录人不能为空");
+        if (request == null) {
+            throw new IllegalArgumentException("参数错误：请求体不能为空");
+        }
+        Model source = requireBpmn2Model(sourceModelId);
+        String name = normalizeRequired(request.getName(), "流程名称", MAX_NAME_LENGTH);
+        Integer systemId = request.getSystemId() == null ? findSystemId(source.getId()) : request.getSystemId();
+        if (systemId == null || systemId.intValue() <= 0) {
+            throw new IllegalArgumentException("参数错误：systemId 必须是正整数");
+        }
+        validateSystemExists(systemId);
+        String description = request.getDescription();
+        if (description == null || description.trim().isEmpty()) {
+            JsonNode descriptionNode = readMetaInfo(source.getMetaInfo()).get(META_DESCRIPTION);
+            description = descriptionNode == null || descriptionNode.isNull() ? null : descriptionNode.asText();
+        }
+        description = normalizeOptional(description, "流程描述", MAX_DESCRIPTION_LENGTH);
+        checkModelName(name, systemId);
+
+        byte[] sourceBytes = repositoryService.getModelEditorSource(source.getId());
+        if (sourceBytes == null || sourceBytes.length == 0) {
+            throw new BusinessException("源流程内容为空，无法复制！");
+        }
+        String sourceXml = new String(sourceBytes, StandardCharsets.UTF_8);
+
+        Model model = repositoryService.newModel();
+        model.setName(name);
+        model.setCategory(CATEGORY_BPMN2);
+        model.setMetaInfo(buildMetaInfo(name, 1, description));
+        repositoryService.saveModel(model);
+        String newModelId = model.getId();
+        if (newModelId == null || newModelId.trim().isEmpty()) {
+            throw new IllegalStateException("复制模型失败：未生成模型 id");
+        }
+        String copiedXml = rewriteProcessIdentity(sourceXml, newModelId, name, sourceXml);
+        validateBpmnXml(copiedXml);
+        repositoryService.addModelEditorSource(newModelId, copiedXml.getBytes(StandardCharsets.UTF_8));
+
+        byte[] sourceExtra = repositoryService.getModelEditorSourceExtra(source.getId());
+        if (sourceExtra != null && sourceExtra.length > 0) {
+            repositoryService.addModelEditorSourceExtra(newModelId, sourceExtra);
+        }
+
+        ModelDetail detail = new ModelDetail();
+        detail.setModelId(newModelId);
+        detail.setCreUserId(loginUser);
+        detail.setModUserId(loginUser);
+        detail.setSystemId(String.valueOf(systemId));
+        detail.setDepStatus(STATUS_UNDEPLOYED);
+        detail.setDataStatus(DATA_STATUS_VALID);
+        modelMapper.addModelDetail(detail);
+
+        Integer resultId = parseModelId(newModelId);
+        LOGGER.debug("结束新版设计器复制模型，sourceModelId={}, newModelId={}", sourceModelId, resultId);
+        return resultId;
+    }
+
+    @Override
+    public DesignerModelStatVo modelStat(String modelId) {
+        LOGGER.debug("进入新版设计器查询模型状态，modelId={}", modelId);
+        String id = requireModelIdText(modelId);
+        Model model = repositoryService.getModel(id);
+        ProcModel procModel = modelMapper.findModelById(id);
+        if (model == null && procModel == null) {
+            throw new BusinessException("该流程不存在，操作失败！");
+        }
+        boolean deployed = model != null && model.getDeploymentId() != null && !model.getDeploymentId().trim().isEmpty();
+        if (!deployed) {
+            deployed = STATUS_DEPLOYED.equals(modelMapper.checkDepStat(id));
+        }
+        int runningTaskCount = modelMapper.findTaskByModelId(id);
+
+        DesignerModelStatVo vo = new DesignerModelStatVo();
+        vo.setModelId(parseModelId(id));
+        vo.setDeployed(Boolean.valueOf(deployed));
+        vo.setRunningTaskCount(Integer.valueOf(runningTaskCount));
+        vo.setEditable(Boolean.valueOf(!deployed));
+        vo.setOfflineable(Boolean.valueOf(deployed));
+        vo.setDeletable(Boolean.valueOf(!deployed));
+        return vo;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void offlineModel(String modelId) throws Exception {
+        LOGGER.debug("进入新版设计器下线模型，modelId={}", modelId);
+        String id = requireModelIdText(modelId);
+        if (repositoryService.getModel(id) == null) {
+            throw new BusinessException("该流程不存在，操作失败！");
+        }
+        procService.offlineModelById(id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteModel(String modelId) throws Exception {
+        LOGGER.debug("进入新版设计器删除模型，modelId={}", modelId);
+        String id = requireModelIdText(modelId);
+        if (repositoryService.getModel(id) == null) {
+            throw new BusinessException("流程定义不存在,请刷新浏览器！");
+        }
+        procService.deleteModel(id);
+    }
+
+    /**
+     * 校验并返回合法的模型 id 文本。
+     *
+     * @param modelId 模型 id
+     * @return 去空白后的模型 id
+     */
+    private String requireModelIdText(String modelId) {
+        if (modelId == null || modelId.trim().isEmpty()) {
+            throw new IllegalArgumentException("参数错误：modelId 不能为空");
+        }
+        String trimmedId = modelId.trim();
+        if (!trimmedId.matches("^\\d+$")) {
+            throw new IllegalArgumentException("参数错误：modelId 必须是数字");
+        }
+        return trimmedId;
+    }
+
+    /**
+     * 复制时重写流程定义标识：process 的 id/name，以及 BPMNPlane 的 bpmnElement 指向。
+     *
+     * <p>不重新序列化 BPMN 模型（避免丢失 bpmn-js 自定义扩展属性），只做标签级文本替换。</p>
+     *
+     * @param xml         源 XML
+     * @param newModelId  新模型 id
+     * @param processName 新流程名称
+     * @param originalXml 源 XML（用于定位旧流程 id）
+     * @return 重写后的 XML
+     */
+    private String rewriteProcessIdentity(String xml, String newModelId, String processName, String originalXml) {
+        java.util.regex.Pattern pattern =
+                java.util.regex.Pattern.compile("<((?:[A-Za-z0-9_]+:)?process)\\b([^>]*)>");
+        java.util.regex.Matcher matcher = pattern.matcher(xml);
+        if (!matcher.find()) {
+            throw new BusinessException("源流程缺少 process 节点，无法复制！");
+        }
+        String originalAttrs = matcher.group(2);
+        java.util.regex.Matcher idMatcher =
+                java.util.regex.Pattern.compile("\\sid\\s*=\\s*\"([^\"]*)\"").matcher(originalAttrs);
+        String oldProcessId = idMatcher.find() ? idMatcher.group(1) : null;
+
+        String newProcessId = "process_" + newModelId;
+        String newAttrs = replaceXmlAttribute(originalAttrs, "id", newProcessId);
+        newAttrs = replaceXmlAttribute(newAttrs, "name", processName);
+        String newOpening = "<" + matcher.group(1) + newAttrs + ">";
+        String result = xml.substring(0, matcher.start()) + newOpening + xml.substring(matcher.end());
+
+        if (oldProcessId != null && !oldProcessId.isEmpty() && !oldProcessId.equals(newProcessId)) {
+            result = result.replace("bpmnElement=\"" + oldProcessId + "\"", "bpmnElement=\"" + newProcessId + "\"");
+        }
+        LOGGER.debug("复制模型重写流程标识，oldProcessId={}, newProcessId={}", oldProcessId, newProcessId);
+        return result;
+    }
+
+    /**
+     * 替换或追加 XML 开始标签中的属性值。
+     *
+     * @param attrs    开始标签的属性串
+     * @param attrName 属性名
+     * @param value    新值
+     * @return 替换后的属性串
+     */
+    private String replaceXmlAttribute(String attrs, String attrName, String value) {
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("(\\s" + attrName + "\\s*=\\s*\")([^\"]*)(\")")
+                .matcher(attrs);
+        if (matcher.find()) {
+            return attrs.substring(0, matcher.start(2)) + escapeXml(value) + attrs.substring(matcher.end(2));
+        }
+        return attrs + " " + attrName + "=\"" + escapeXml(value) + "\"";
     }
 
     private String deriveNameFromFileName(String fileName) {

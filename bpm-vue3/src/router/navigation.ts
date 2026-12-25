@@ -9,7 +9,7 @@ export const ROUTE_NAME = {
   HOME: 'home',
   MODEL_MANAGE: 'model-manage',
   PROC_INST_MANAGE: 'proc-inst-manage',
-  /** 系统设置旧入口（重定向到业务系统与凭证） */
+  /** 系统设置旧入口（重定向到系统接入） */
   SYSTEM_CONFIG: 'system-config',
   /** 系统设置二级菜单 */
   SYSTEM_CONFIG_SYSTEM_CATEGORIES: 'system-config-system-categories',
@@ -21,7 +21,7 @@ export const ROUTE_NAME = {
   SYSTEM_CONFIG_IDENTITY: 'system-config-identity',
   SYSTEM_CONFIG_AGENT: 'system-config-agent',
   DESIGNER: 'designer',
-  /** 任务管理二级路由（U-01） */
+  /** 任务中心二级路由（U-01） */
   TASK_STARTED: 'task-started',
   TASK_TODO: 'task-todo',
   TASK_DONE: 'task-done',
@@ -46,7 +46,7 @@ export const NAV_PATH = {
   SYSTEM_CONFIG_IDENTITY: '/system-config/identity',
   SYSTEM_CONFIG_AGENT: '/system-config/agent',
   DESIGNER: '/designer',
-  /** 任务管理二级页面路径（U-01） */
+  /** 任务中心二级页面路径（U-01） */
   TASK_STARTED: '/task/started',
   TASK_TODO: '/task/todo',
   TASK_DONE: '/task/done',
@@ -66,11 +66,11 @@ export interface MenuItem {
   label: string
   /** 叶子菜单的跳转路径；分组菜单不填 */
   path?: string
-  /** 二级菜单项（如「任务管理」下的 5 个页面） */
+  /** 二级菜单项（如「任务中心」下的 5 个页面） */
   children?: readonly MenuItem[]
 }
 
-/** 任务管理二级菜单（U-01），顺序：我的发起 / 我的待办 / 我的已办 / 我的待阅 / 我的已阅 */
+/** 任务中心二级菜单（U-01），顺序：我的发起 / 我的待办 / 我的已办 / 我的待阅 / 我的已阅 */
 export const TASK_MENU_ITEMS: readonly MenuItem[] = [
   { key: ROUTE_NAME.TASK_STARTED, label: '我的发起', path: NAV_PATH.TASK_STARTED },
   { key: ROUTE_NAME.TASK_TODO, label: '我的待办', path: NAV_PATH.TASK_TODO },
@@ -79,27 +79,27 @@ export const TASK_MENU_ITEMS: readonly MenuItem[] = [
   { key: ROUTE_NAME.TASK_READ_DONE, label: '我的已阅', path: NAV_PATH.TASK_READ_DONE }
 ]
 
-/** 系统设置二级菜单（原系统配置页 7 个 Tab + 引擎系统别管理），顺序：系统别管理 / 业务系统与凭证 / 配置中心 / 待办通知 / 超时与工作日历 / 统一待办 / 外部人员接口 / 代理配置 */
+/** 系统设置二级菜单，顺序：系统注册 / 系统接入 / 消息通知 / 超时配置 / 待办推送 / 人员组织接口 / 待办代理 / 参数配置 */
 export const SYSTEM_CONFIG_MENU_ITEMS: readonly MenuItem[] = [
-  { key: ROUTE_NAME.SYSTEM_CONFIG_SYSTEM_CATEGORIES, label: '系统别管理', path: NAV_PATH.SYSTEM_CONFIG_SYSTEM_CATEGORIES },
-  { key: ROUTE_NAME.SYSTEM_CONFIG_SYSTEMS, label: '业务系统与凭证', path: NAV_PATH.SYSTEM_CONFIG_SYSTEMS },
-  { key: ROUTE_NAME.SYSTEM_CONFIG_CONFIG, label: '配置中心', path: NAV_PATH.SYSTEM_CONFIG_CONFIG },
-  { key: ROUTE_NAME.SYSTEM_CONFIG_NOTIFY, label: '待办通知', path: NAV_PATH.SYSTEM_CONFIG_NOTIFY },
-  { key: ROUTE_NAME.SYSTEM_CONFIG_TIMEOUT, label: '超时与工作日历', path: NAV_PATH.SYSTEM_CONFIG_TIMEOUT },
-  { key: ROUTE_NAME.SYSTEM_CONFIG_TODO, label: '统一待办', path: NAV_PATH.SYSTEM_CONFIG_TODO },
-  { key: ROUTE_NAME.SYSTEM_CONFIG_IDENTITY, label: '外部人员接口', path: NAV_PATH.SYSTEM_CONFIG_IDENTITY },
-  { key: ROUTE_NAME.SYSTEM_CONFIG_AGENT, label: '代理配置', path: NAV_PATH.SYSTEM_CONFIG_AGENT }
+  { key: ROUTE_NAME.SYSTEM_CONFIG_SYSTEM_CATEGORIES, label: '系统注册', path: NAV_PATH.SYSTEM_CONFIG_SYSTEM_CATEGORIES },
+  { key: ROUTE_NAME.SYSTEM_CONFIG_SYSTEMS, label: '系统接入', path: NAV_PATH.SYSTEM_CONFIG_SYSTEMS },
+  { key: ROUTE_NAME.SYSTEM_CONFIG_NOTIFY, label: '消息通知', path: NAV_PATH.SYSTEM_CONFIG_NOTIFY },
+  { key: ROUTE_NAME.SYSTEM_CONFIG_TIMEOUT, label: '超时配置', path: NAV_PATH.SYSTEM_CONFIG_TIMEOUT },
+  { key: ROUTE_NAME.SYSTEM_CONFIG_TODO, label: '待办推送', path: NAV_PATH.SYSTEM_CONFIG_TODO },
+  { key: ROUTE_NAME.SYSTEM_CONFIG_IDENTITY, label: '人员组织接口', path: NAV_PATH.SYSTEM_CONFIG_IDENTITY },
+  { key: ROUTE_NAME.SYSTEM_CONFIG_AGENT, label: '待办代理', path: NAV_PATH.SYSTEM_CONFIG_AGENT },
+  { key: ROUTE_NAME.SYSTEM_CONFIG_CONFIG, label: '参数配置', path: NAV_PATH.SYSTEM_CONFIG_CONFIG }
 ]
 
-/** 左侧菜单配置：驾驶舱 + 流程定义管理 + 流程实例管理 + 任务管理（二级 5 项）+ 系统设置（二级 7 项）
- *  P3 D-21 起新版设计器入口融合进「流程定义管理」列表（新增/编辑/查看按格式分流），不再保留独立内测菜单 */
+/** 左侧菜单配置：工作台 + 流程定义 + 流程实例 + 任务中心（二级 5 项）+ 系统设置（二级 8 项）
+ *  P3 D-21 起新版设计器入口融合进「流程定义」列表（新增/编辑/查看按格式分流），不再保留独立内测菜单 */
 export const MENU_ITEMS: readonly MenuItem[] = [
-  { key: ROUTE_NAME.HOME, label: '驾驶舱', path: NAV_PATH.HOME },
-  { key: ROUTE_NAME.MODEL_MANAGE, label: '流程定义管理', path: NAV_PATH.MODEL_MANAGE },
-  { key: ROUTE_NAME.PROC_INST_MANAGE, label: '流程实例管理', path: NAV_PATH.PROC_INST_MANAGE },
+  { key: ROUTE_NAME.HOME, label: '工作台', path: NAV_PATH.HOME },
+  { key: ROUTE_NAME.MODEL_MANAGE, label: '流程定义', path: NAV_PATH.MODEL_MANAGE },
+  { key: ROUTE_NAME.PROC_INST_MANAGE, label: '流程实例', path: NAV_PATH.PROC_INST_MANAGE },
   {
     key: MENU_GROUP_KEY.TASK_MANAGE,
-    label: '任务管理',
+    label: '任务中心',
     children: TASK_MENU_ITEMS
   },
   {

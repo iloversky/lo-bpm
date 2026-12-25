@@ -36,7 +36,7 @@ export function formatProcInstTime(value: string | null | undefined): string {
 /**
  * 归一化运行状态：'1'=运行中，'0'=已结束。
  *
- * <p>`/restOperate/procInstInfo` 的存量 SQL 不返回 runStat，故缺省时按 endTime 是否有值推断：
+ * <p>`/api/v1/flow/process-instances/{procInstId}` 的存量 SQL 不返回 runStat，故缺省时按 endTime 是否有值推断：
  * 有结束时间视为已结束，否则运行中。列表行自带 runStat 时以列表为准。</p>
  */
 export function resolveProcInstStatus(
@@ -83,7 +83,7 @@ export function buildProcInstDetailView(
 /**
  * 流程实例详情逻辑（T-25）。
  *
- * <p>调用存量 GET `/restOperate/procInstInfo`：返回 {state,data,message}，
+ * <p>调用存量 GET `/api/v1/flow/process-instances/{procInstId}`：返回 {state,data,message}，
  * 请求层已把 state='S' 解包为 data、state='F' 转为 ApiError 并统一提示。
  * 本地先校验 procInstId，缺失时不发请求。</p>
  */

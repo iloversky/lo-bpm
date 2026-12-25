@@ -417,7 +417,7 @@ defineExpose({
     <template #header>
       <div class="model-header">
         <div class="model-title">
-          <div class="model-title__main">流程定义管理</div>
+          <div class="model-title__main">流程定义</div>
           <div class="model-title__sub">管理流程定义、部署状态与运行实例</div>
         </div>
         <n-space align="center" :size="8" class="model-header__actions">

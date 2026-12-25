@@ -103,11 +103,6 @@ flowable:
   history-level: ${FLOWABLE_HISTORY_LEVEL:full}
   async-executor-activate: ${FLOWABLE_ASYNC_EXECUTOR:false}
 
-# B-01 鉴权灰度：off 关闭 / shadow 观察放行 / enforce 强制（/api/v1/** 始终强制 Bearer Token）
-bpm:
-  auth:
-    mode: ${AUTH_MODE:shadow}
-
 # 身份服务：按能力路由到 local / remote，独立部署默认全部 local
 identity:
   providers:

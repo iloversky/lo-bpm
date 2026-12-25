@@ -33,11 +33,11 @@ public class MvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        // B-01/Q-13：对外 /api/v1/** 强制 Token；/restOperate/** 支持 Bearer Token、API Key 或浏览器 Session；/api/v1/auth/token 公开
+        // B-01/Q-13：对外 /api/v1/** 强制 Token（/api/v1/auth/token 公开）
         registry.addInterceptor(bpmAuthInterceptor)
-                .addPathPatterns("/api/v1/**", "/restOperate/**")
+                .addPathPatterns("/api/v1/**")
                 .excludePathPatterns("/api/v1/auth/token");
-        // Q-13：SessionInterceptor 覆盖 /restOperate/**（无凭证统一 401）；
+        // Q-13：SessionInterceptor 覆盖管理端会话接口（无凭证统一 401）；
         // /api/v1/** 交给 bpmAuthInterceptor；/api/admin/** 由 BpmSystemAdminController 自行校验 Session 并返回 401/403 JSON
         registry.addInterceptor(sessionInterceptor)
                 .excludePathPatterns("/static/**", "/api/v1/**", "/api/admin/**");
@@ -45,6 +45,9 @@ public class MvcConfig implements WebMvcConfigurer {
         registry.addInterceptor(csrfInterceptor)
                 .addPathPatterns("/api/**")
                 .excludePathPatterns("/api/v1/**");
+        // /api/v1/flow/** 同时服务浏览器 Session，状态变更接口需要 CSRF 双提交校验
+        registry.addInterceptor(csrfInterceptor)
+                .addPathPatterns("/api/v1/flow/**");
     }
 
     @Override

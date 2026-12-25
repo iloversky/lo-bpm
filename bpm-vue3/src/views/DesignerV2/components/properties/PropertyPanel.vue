@@ -4,7 +4,6 @@ import type { ModdleElement, ModdleLike } from '@/utils/bpmn/extension'
 import PropertySection from './PropertySection.vue'
 import GeneralProps from './GeneralProps.vue'
 import AssignmentProps from './AssignmentProps.vue'
-import DueDateProps from './DueDateProps.vue'
 import FormProps from './FormProps.vue'
 import MultiInstanceProps from './MultiInstanceProps.vue'
 import ApprovalSemanticsProps from './ApprovalSemanticsProps.vue'
@@ -20,7 +19,7 @@ import ProcessDefinitionsProps from './ProcessDefinitionsProps.vue'
 /**
  * 属性面板（D-11 ~ D-17 + D-28）。
  *
- * <p>按选中元素类型渲染对应分组：通用 / 分配 / 到期 / 表单 / 多实例 /
+ * <p>按选中元素类型渲染对应分组：通用 / 分配 / 表单 / 多实例 /
  * 监听器 / 流转 / 服务任务 / 调用活动 / 知会设置；未选中节点时显示流程属性。</p>
  */
 const props = defineProps<{
@@ -115,10 +114,7 @@ function onChange(): void {
       <AssignmentProps :bo="targetBo" @change="onChange" />
     </PropertySection>
 
-    <PropertySection v-if="isUserTask" title="到期日期" :default-open="false">
-      <DueDateProps :bo="targetBo" @change="onChange" />
-    </PropertySection>
-
+    
     <PropertySection v-if="isUserTask" title="表单属性" :default-open="false">
       <FormProps :bo="targetBo" :moddle="props.moddle" @change="onChange" />
     </PropertySection>

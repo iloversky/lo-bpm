@@ -37,6 +37,12 @@ public class CsrfInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String method = request.getMethod() == null ? "GET" : request.getMethod().toUpperCase();
+        // 外部系统携带 Bearer Token / API Key 调用 /api/v1/flow/** 时不属于浏览器会话，跳过 CSRF
+        String servletPath = request.getServletPath();
+        if (servletPath != null && servletPath.startsWith("/api/v1/flow")
+                && (request.getHeader("Authorization") != null || request.getHeader("X-API-Key") != null)) {
+            return true;
+        }
         String cookieToken = cookieValue(request);
         if (SAFE_METHODS.contains(method)) {
             if (cookieToken == null || cookieToken.isEmpty()) {

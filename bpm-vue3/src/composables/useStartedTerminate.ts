@@ -11,7 +11,7 @@ export const TERMINATE_REASON_REQUIRED = '请填写终止原因'
  * 我的发起「终止流程」逻辑（U-13）。
  *
  * <p>调用新增接口 POST /api/my/terminate（后端校验登录人=发起人且实例未结束），
- * 不改存量 /restOperate/delete。本地校验实例号与终止原因必填；失败中文原因写入 terminateError。</p>
+ * 不改存量 /api/v1/flow/process-instances/{procInstId}。本地校验实例号与终止原因必填；失败中文原因写入 terminateError。</p>
  */
 export function useStartedTerminate() {
   const terminating = ref(false)

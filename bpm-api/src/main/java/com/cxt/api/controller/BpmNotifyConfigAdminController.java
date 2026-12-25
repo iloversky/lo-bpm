@@ -4,14 +4,17 @@ import com.cxt.api.auth.BpmAdminWhitelist;
 import com.cxt.api.common.Result;
 import com.cxt.api.common.ResultCodeEnum;
 import com.cxt.api.common.SessionUserHelper;
+import com.cxt.api.event.BpmNotifyChannelConfigService;
 import com.cxt.api.event.BpmNotifyConfigService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,9 +31,12 @@ import java.util.function.Supplier;
 public class BpmNotifyConfigAdminController {
 
     private final BpmNotifyConfigService notifyConfigService;
+    private final BpmNotifyChannelConfigService channelConfigService;
 
-    public BpmNotifyConfigAdminController(BpmNotifyConfigService notifyConfigService) {
+    public BpmNotifyConfigAdminController(BpmNotifyConfigService notifyConfigService,
+                                          BpmNotifyChannelConfigService channelConfigService) {
         this.notifyConfigService = notifyConfigService;
+        this.channelConfigService = channelConfigService;
     }
 
     @GetMapping("/templates")
@@ -62,16 +68,58 @@ public class BpmNotifyConfigAdminController {
         return ResponseEntity.ok(Result.success(notifyConfigService.channels()));
     }
 
+    /** 全局通知渠道账号配置（邮件 SMTP / 钉钉机器人），固定 GLOBAL，不区分作用域。 */
+    @GetMapping("/channel-settings")
+    public ResponseEntity<Result<?>> channelSettings(HttpServletRequest request) {
+        ResponseEntity<Result<?>> denied = checkAdmin(adminUser(request));
+        if (denied != null) {
+            return denied;
+        }
+        return ResponseEntity.ok(Result.success(channelConfigService.getSettings()));
+    }
+
+    @PutMapping("/channel-settings")
+    public ResponseEntity<Result<?>> saveChannelSettings(@RequestBody(required = false) Map<String, Object> body,
+                                                         HttpServletRequest request) {
+        String operator = adminUser(request);
+        ResponseEntity<Result<?>> denied = checkAdmin(operator);
+        if (denied != null) {
+            return denied;
+        }
+        return execute(() -> channelConfigService.saveSettings(body, operator));
+    }
+
     @GetMapping("/policy")
     public ResponseEntity<Result<?>> policy(@RequestParam(required = false) String systemCode,
                                             @RequestParam(required = false) String processKey,
-                                            @RequestParam(required = false) String nodeId,
                                             HttpServletRequest request) {
         ResponseEntity<Result<?>> denied = checkAdmin(adminUser(request));
         if (denied != null) {
             return denied;
         }
-        return execute(() -> notifyConfigService.getPolicy(systemCode, processKey, nodeId));
+        return execute(() -> notifyConfigService.getPolicy(systemCode, processKey));
+    }
+
+    @GetMapping("/policies")
+    public ResponseEntity<Result<?>> policies(@RequestParam(required = false) String scopeType,
+                                              HttpServletRequest request) {
+        ResponseEntity<Result<?>> denied = checkAdmin(adminUser(request));
+        if (denied != null) {
+            return denied;
+        }
+        return execute(() -> notifyConfigService.listPolicies(scopeType));
+    }
+
+    @DeleteMapping("/policies/{scopeType}/{scopeKey}")
+    public ResponseEntity<Result<?>> deletePolicy(@PathVariable String scopeType,
+                                                  @PathVariable String scopeKey,
+                                                  HttpServletRequest request) {
+        String operator = adminUser(request);
+        ResponseEntity<Result<?>> denied = checkAdmin(operator);
+        if (denied != null) {
+            return denied;
+        }
+        return execute(() -> notifyConfigService.deletePolicy(scopeType, scopeKey, operator));
     }
 
     @PostMapping("/policy")

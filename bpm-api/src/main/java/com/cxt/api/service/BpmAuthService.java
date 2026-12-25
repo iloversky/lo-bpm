@@ -50,4 +50,12 @@ public interface BpmAuthService {
      * @return 校验通过返回主体，否则 null
      */
     BpmAuthPrincipal authenticate(String rawToken, String expectedSystemCode, String clientIp);
+
+    /**
+     * 鉴权失败时诊断审计原因，供拦截器区分 TOKEN_EXPIRED / TOKEN_REVOKED / SYSTEM_MISMATCH 等。
+     * 默认返回 null，由调用方回退为通用 INVALID_TOKEN。
+     */
+    default String diagnoseFailure(String rawToken, String expectedSystemCode, String clientIp) {
+        return null;
+    }
 }

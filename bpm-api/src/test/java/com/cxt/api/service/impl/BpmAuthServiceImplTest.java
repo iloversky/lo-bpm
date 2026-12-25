@@ -308,6 +308,8 @@ public class BpmAuthServiceImplTest {
 
         Assert.assertNotNull(service.authenticate(token.getAccessToken(), "sys_auth", "127.0.0.1"));
         Assert.assertNull(service.authenticate(token.getAccessToken(), "OTHER", "127.0.0.1"));
+        Assert.assertEquals("SYSTEM_MISMATCH", service.diagnoseFailure(token.getAccessToken(), "OTHER", "127.0.0.1"));
+        Assert.assertEquals("INVALID_TOKEN", service.diagnoseFailure("not-a-token", null, "127.0.0.1"));
         Assert.assertNull(service.authenticate("not-a-token", null, "127.0.0.1"));
         Assert.assertNull(service.authenticate(" ", null, "127.0.0.1"));
         Assert.assertNull(service.authenticate(null, null, "127.0.0.1"));
@@ -316,11 +318,13 @@ public class BpmAuthServiceImplTest {
         BpmApiToken stored = mapper.selectTokenById(token.getTokenId());
         stored.setExpiresAt(new Date(System.currentTimeMillis() - 1000L));
         Assert.assertNull(service.authenticate(token.getAccessToken(), null, "127.0.0.1"));
+        Assert.assertEquals("TOKEN_EXPIRED", service.diagnoseFailure(token.getAccessToken(), null, "127.0.0.1"));
         stored.setExpiresAt(new Date(System.currentTimeMillis() + 60000L));
 
         // 系统停用
         mapper.selectSystemByCode("SYS_AUTH").setStatus("DISABLED");
         Assert.assertNull(service.authenticate(token.getAccessToken(), null, "127.0.0.1"));
+        Assert.assertEquals("SYSTEM_DISABLED", service.diagnoseFailure(token.getAccessToken(), null, "127.0.0.1"));
         mapper.selectSystemByCode("SYS_AUTH").setStatus("ENABLED");
 
         // 最近使用时间更新失败不影响鉴权

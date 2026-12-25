@@ -5,6 +5,7 @@ import com.cxt.api.common.Result;
 import com.cxt.api.common.ResultCodeEnum;
 import com.cxt.api.common.SessionUserHelper;
 import com.cxt.api.config.BpmConfigCenterService;
+import com.cxt.api.config.BpmConfigKeyRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
@@ -34,6 +35,15 @@ public class BpmConfigCenterAdminController {
         this.configCenterService = configCenterService;
     }
 
+    @GetMapping("/keys")
+    public ResponseEntity<Result<?>> keys(HttpServletRequest request) {
+        ResponseEntity<Result<?>> denied = checkAdmin(adminUser(request));
+        if (denied != null) {
+            return denied;
+        }
+        return ResponseEntity.ok(Result.success(BpmConfigKeyRegistry.describeAll()));
+    }
+
     @GetMapping("/items")
     public ResponseEntity<Result<?>> listItems(@RequestParam(required = false) String scopeType,
                                                @RequestParam(required = false) String scopeKey,
@@ -54,7 +64,7 @@ public class BpmConfigCenterAdminController {
         if (denied != null) {
             return denied;
         }
-        return execute(() -> configCenterService.upsert(body, operator));
+        return execute(() -> configCenterService.upsert(BpmConfigKeyRegistry.normalizeEditableBody(body), operator));
     }
 
     @DeleteMapping("/items/{id}")
@@ -64,7 +74,10 @@ public class BpmConfigCenterAdminController {
         if (denied != null) {
             return denied;
         }
-        return execute(() -> configCenterService.delete(id, operator));
+        return execute(() -> {
+            requireEditableItem(id);
+            return configCenterService.delete(id, operator);
+        });
     }
 
     @PostMapping("/items/{id}/rollback")
@@ -76,7 +89,10 @@ public class BpmConfigCenterAdminController {
         if (denied != null) {
             return denied;
         }
-        return execute(() -> configCenterService.rollback(id, str(body, "auditId"), operator));
+        return execute(() -> {
+            requireEditableItem(id);
+            return configCenterService.rollback(id, str(body, "auditId"), operator);
+        });
     }
 
     @GetMapping("/resolve")
@@ -89,7 +105,15 @@ public class BpmConfigCenterAdminController {
         if (denied != null) {
             return denied;
         }
-        return execute(() -> configCenterService.resolveMasked(key, systemCode, processKey, nodeId));
+        return execute(() -> {
+            BpmConfigKeyRegistry.requireSupported(key);
+            return configCenterService.resolveMasked(key, systemCode, processKey, nodeId);
+        });
+    }
+
+    private void requireEditableItem(String id) {
+        Map<String, Object> item = configCenterService.getItem(id);
+        BpmConfigKeyRegistry.requireEditableInConfigCenter(str(item, "configKey"));
     }
 
     @PostMapping("/cache/refresh")

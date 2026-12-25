@@ -338,6 +338,36 @@ public class BpmAuthServiceImpl implements BpmAuthService {
     }
 
     @Override
+    public String diagnoseFailure(String rawToken, String expectedSystemCode, String clientIp) {
+        if (rawToken == null || rawToken.trim().isEmpty()) {
+            return "MISSING_TOKEN";
+        }
+        String hash = BpmTokenCrypto.hashToken(rawToken.trim());
+        BpmApiToken token = bpmAuthMapper.selectTokenByHash(hash);
+        if (token == null) {
+            return "INVALID_TOKEN";
+        }
+        if (!TOKEN_ACTIVE.equals(token.getStatus())) {
+            return TOKEN_REVOKED.equals(token.getStatus()) ? "TOKEN_REVOKED" : "INVALID_TOKEN";
+        }
+        if (token.getExpiresAt() != null && !token.getExpiresAt().after(new Date())) {
+            return "TOKEN_EXPIRED";
+        }
+        BpmSystem system = bpmAuthMapper.selectSystemByCode(token.getSystemCode());
+        if (system == null || !SYSTEM_ENABLED.equals(system.getStatus())) {
+            return "SYSTEM_DISABLED";
+        }
+        String expected = trimToNull(expectedSystemCode);
+        if (expected != null && !expected.equalsIgnoreCase(system.getSystemCode())) {
+            return "SYSTEM_MISMATCH";
+        }
+        if (!BpmAuthIpMatcher.matches(system.getIpWhitelist(), clientIp)) {
+            return "IP_NOT_ALLOWED";
+        }
+        return "INVALID_TOKEN";
+    }
+
+    @Override
     public BpmAuthPrincipal authenticate(String rawToken, String expectedSystemCode, String clientIp) {
         if (rawToken == null || rawToken.trim().isEmpty()) {
             return null;
@@ -541,6 +571,7 @@ public class BpmAuthServiceImpl implements BpmAuthService {
         vo.setAppKey(row.getAppKey());
         vo.setAllowedScopes(row.getAllowedScopes());
         vo.setTokenTtlMinutes(row.getTokenTtlMinutes());
+        vo.setIpWhitelist(row.getIpWhitelist());
         vo.setCreatedAt(formatDate(row.getCreatedAt()));
         if (resourceGrantService != null) {
             Map<String, Object> grants = resourceGrantService.getSystemGrants(row.getSystemCode());

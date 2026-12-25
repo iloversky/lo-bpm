@@ -2,8 +2,6 @@ package com.cxt.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.cxt.client.NotifyClient;
-import com.cxt.client.OAClient;
 import com.cxt.dao.mapper.ModelMapper;
 import com.cxt.dao.mapper.ProcInstMapper;
 import com.cxt.entity.*;
@@ -14,7 +12,6 @@ import com.cxt.util.DateComparator;
 import com.cxt.util.UUIDUtil;
 import com.cxt.util.XmlUtil;
 import com.cxt.vo.ModelVo;
-import com.cxt.vo.OAApiVo;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -132,11 +129,29 @@ public class ProcServiceImpl implements ProcService {
     @Autowired
     private SpringProcessEngineConfiguration processEngineConfiguration;
 
-    @Autowired
-    private OAClient oaClient;
+    /** 待办代理查询（原 OAClient 遗留调用已下线） */
+    @Autowired(required = false)
+    private com.cxt.api.config.BpmAgentConfigService agentConfigService;
 
-    @Autowired
-    private NotifyClient notifyClient;
+    /** 仅用于流程终止时级联关闭超时登记（避免遗留 ACTIVE 记录被扫描器继续提醒） */
+    @Autowired(required = false)
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    /** 办理人落定后的待办补发与超时登记同步 */
+    @Autowired(required = false)
+    private com.cxt.api.event.BpmTaskAssignmentSync taskAssignmentSync;
+
+    /** 办理人写入后同步待办事件、待办通知与超时登记办理人 */
+    private void syncAssigned(String taskId) {
+        if (taskAssignmentSync == null) {
+            return;
+        }
+        try {
+            taskAssignmentSync.afterAssigned(taskId);
+        } catch (Exception e) {
+            LOGGER.warn("办理人落定后同步待办失败（已忽略）：taskId={}，err={}", taskId, e.getMessage());
+        }
+    }
 
     @Override
     public void deleteProcDefByName(String procName) {
@@ -182,7 +197,6 @@ public class ProcServiceImpl implements ProcService {
             taskService.complete(task.getId());
             applyNextAssignmentsAfterComplete(processInstance.getId(), bpmnModel, beforeTaskIds, nextAssignments, vars);
 
-            notifyClient.send(task, vars);
         }
         LOGGER.debug("结束开启流程方法");
         return processInstance.getId();
@@ -281,8 +295,6 @@ public class ProcServiceImpl implements ProcService {
         taskService.complete(task.getId());
         applyNextAssignmentsAfterComplete(procInstId, bpmnModel, beforeTaskIds, nextAssignments, vars);
 
-        // 发送通知
-        notifyClient.send(task, vars);
 
         LOGGER.info("结束提交流程 {}", taskId);
         return procInstId;
@@ -513,12 +525,14 @@ public class ProcServiceImpl implements ProcService {
                         throw new BusinessException("节点「" + nodeName + "」生成了异常数量的任务：" + nodeTasks.size());
                     }
                     taskService.setAssignee(nodeTasks.get(0).getId(), users.get(0));
+                    syncAssigned(nodeTasks.get(0).getId());
                 } else if (mi.isSequential()) {
                     if (nodeTasks.size() != 1) {
                         throw new BusinessException("顺序多实例节点「" + nodeName + "」本次应生成 1 个任务，实际生成 " + nodeTasks.size() + " 个");
                     }
                     // 后续实例由引擎按集合顺序 + 办理人表达式派发；当前实例按所选第一人兜底
                     taskService.setAssignee(nodeTasks.get(0).getId(), users.get(0));
+                    syncAssigned(nodeTasks.get(0).getId());
                 } else {
                     if (nodeTasks.size() != users.size()) {
                         throw new BusinessException("多实例节点「" + nodeName + "」需选择 " + users.size()
@@ -527,6 +541,7 @@ public class ProcServiceImpl implements ProcService {
                     sortTasksByCreateOrder(nodeTasks);
                     for (int i = 0; i < nodeTasks.size(); i++) {
                         taskService.setAssignee(nodeTasks.get(i).getId(), users.get(i));
+                        syncAssigned(nodeTasks.get(i).getId());
                     }
                 }
             }
@@ -540,6 +555,7 @@ public class ProcServiceImpl implements ProcService {
                 if (!coveredNodes.contains(newTask.getTaskDefinitionKey())
                         && StringUtils.isBlank(newTask.getAssignee())) {
                     taskService.setAssignee(newTask.getId(), String.valueOf(nextUser));
+                    syncAssigned(newTask.getId());
                     break;
                 }
             }
@@ -1205,6 +1221,9 @@ public class ProcServiceImpl implements ProcService {
         List<HistoricTaskInstance> htiList = historicTaskInstanceQuery.list();
         if (htiList != null && htiList.size() > 0) {
             List<String> bpmActionList = Constant.BPM_TYPE;
+            // getTaskComments 已返回该任务的全部意见，再按类型追加会重复；同时前端重复提交会产生
+            // 同一任务、同一人、同一内容的重复意见，这里统一按“任务+人+内容”去重
+            java.util.Set<String> seenCommentIds = new java.util.HashSet<String>();
             for (HistoricTaskInstance historicTaskInstance : htiList) {
                 List<Comment> comList = taskService.getTaskComments(historicTaskInstance.getId());
                 // 查询审批意见的记录(操作类型保存在该表)
@@ -1215,6 +1234,14 @@ public class ProcServiceImpl implements ProcService {
                     }
                 });
                 for (Comment c : comList) {
+                    if (c == null) {
+                        continue;
+                    }
+                    String commentKey = c.getTaskId() + "|" + c.getUserId() + "|"
+                            + (c.getFullMessage() == null ? "" : c.getFullMessage().trim());
+                    if (!seenCommentIds.add(commentKey)) {
+                        continue;
+                    }
                     HistoryMessage historyMessage = new HistoryMessage();
                     historyMessage.setTaskId(c.getTaskId());
                     historyMessage.setNodeId(historicTaskInstance.getTaskDefinitionKey());
@@ -1376,6 +1403,7 @@ public class ProcServiceImpl implements ProcService {
         LOGGER.debug("taskId: {}", taskId);
 
         taskService.setAssignee(taskId,userId);
+        syncAssigned(taskId);
 
         /**
          * 删除指派人重新指派
@@ -1392,6 +1420,7 @@ public class ProcServiceImpl implements ProcService {
         LOGGER.debug("按任务ID转办任务 taskId={}, userToId={}", taskId, userId);
         Task task = lockTask(taskId);
         taskService.setAssignee(taskId, userId);
+        syncAssigned(taskId);
     }
 
     @Override
@@ -1403,9 +1432,8 @@ public class ProcServiceImpl implements ProcService {
             procInstMapper.addIsPass(taskId, 1);
         }*/
         taskService.setAssignee(taskId, String.valueOf(variables.get("nextUser")));
+        syncAssigned(taskId);
 
-        // 发送通知
-        notifyClient.send(task, variables);
     }
 
     @Override
@@ -1529,8 +1557,7 @@ public class ProcServiceImpl implements ProcService {
                         clusterLockService.unlock(clusterLockKey, clusterLockOwner);
                     }
                 }
-            }            // 发送通知
-            notifyClient.send(currTask, variables);
+            }
 
             return instance.getProcessInstanceId();
         }
@@ -1574,8 +1601,6 @@ public class ProcServiceImpl implements ProcService {
         Task task = validateTaskUser(taskId, userName, variables);
         taskService.delegateTask(taskId, variables.getString("nextUser"));
 
-        // 发送通知
-        notifyClient.send(task, variables);
     }
 
     @Override
@@ -1589,8 +1614,6 @@ public class ProcServiceImpl implements ProcService {
         }
         taskService.resolveTask(taskId);
 
-        // 发送通知
-        notifyClient.send(task, variables);
     }
 
     @Override
@@ -1603,9 +1626,57 @@ public class ProcServiceImpl implements ProcService {
             comment = "Action:Deleted";
         }
         runtimeService.deleteProcessInstance(task.getProcessInstanceId(), String.valueOf(comment));
+        cancelTimeoutsOfInstance(task.getProcessInstanceId());
+    }
 
-        // 发送通知
-        notifyClient.send(task, variables);
+    /**
+     * 终止流程时级联关闭该实例下仍为 ACTIVE 的超时登记。
+     *
+     * <p>引擎删除实例只会派发 TASK_DELETED，超时监听只处理 TASK_COMPLETED，
+     * 若不显式关闭，扫描器仍会对已终止实例的任务发送提醒或执行自动跳过。</p>
+     */
+    private void cancelTimeoutsOfInstance(String procInstId) {
+        if (jdbcTemplate == null || procInstId == null || procInstId.trim().isEmpty()) {
+            return;
+        }
+        try {
+            int rows = jdbcTemplate.update(
+                    "UPDATE bpm_task_timeout SET status = 'CANCELLED', updated_at = NOW() "
+                            + "WHERE proc_inst_id = ? AND status = 'ACTIVE'", procInstId);
+            if (rows > 0) {
+                LOGGER.info("流程终止，级联关闭超时登记 {} 条，procInstId={}", rows, procInstId);
+            }
+        } catch (Exception e) {
+            LOGGER.warn("流程终止时关闭超时登记失败（已忽略）：procInstId={}，err={}", procInstId, e.getMessage());
+        }
+    }
+
+    /**
+     * 查询某用户的代理人列表（走待办代理配置，未启用或调用失败时返回空列表）。
+     */
+    private List<String> lookupAgents(String userName, String taskId) {
+        List<String> agents = new ArrayList<>();
+        if (agentConfigService == null || userName == null || userName.trim().isEmpty()) {
+            return agents;
+        }
+        try {
+            Map<String, Object> result = agentConfigService.queryAgents(null, null, taskId, userName);
+            Object raw = result == null ? null : result.get("agents");
+            if (raw instanceof List) {
+                for (Object item : (List<?>) raw) {
+                    if (item == null) {
+                        continue;
+                    }
+                    String value = String.valueOf(item).trim();
+                    if (!value.isEmpty() && !value.equals(userName)) {
+                        agents.add(value);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            LOGGER.warn("待办代理查询失败（按无代理处理）：user={}，err={}", userName, e.getMessage());
+        }
+        return agents;
     }
 
     public String findProcessDefIdByKey(String key) {
@@ -1616,9 +1687,8 @@ public class ProcServiceImpl implements ProcService {
      * 任务处理权限验证
      */
     private Task validateTaskUser(String taskId, String userName, JSONObject vars) throws BusinessException {
-        // 获取代理人数据
-        OAApiVo apiVo = new OAApiVo(userName);
-        List<String> agentList = oaClient.getAuthorizeData(apiVo);
+        // 获取代理人数据（原 OAClient 遗留接口已下线，改走“系统设置 → 待办代理”配置）
+        List<String> agentList = lookupAgents(userName, taskId);
 
         Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
         if(task == null) {

@@ -1,6 +1,8 @@
 package com.cxt.activiti.todo;
 
+import com.cxt.api.event.BpmTaskAssignmentSync;
 import com.cxt.api.event.BpmTodoIntegrationService;
+import com.cxt.api.event.BpmTodoNotifier;
 import com.cxt.engine.WorkflowEngine;
 import org.flowable.common.engine.api.delegate.event.AbstractFlowableEventListener;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
@@ -28,9 +30,16 @@ public class TodoTaskEventListener extends AbstractFlowableEventListener {
     private static final Logger LOGGER = LoggerFactory.getLogger(TodoTaskEventListener.class);
 
     private final ObjectProvider<BpmTodoIntegrationService> todoServiceProvider;
+    private final ObjectProvider<BpmTodoNotifier> todoNotifierProvider;
 
     public TodoTaskEventListener(ObjectProvider<BpmTodoIntegrationService> todoServiceProvider) {
+        this(todoServiceProvider, null);
+    }
+
+    public TodoTaskEventListener(ObjectProvider<BpmTodoIntegrationService> todoServiceProvider,
+                                 ObjectProvider<BpmTodoNotifier> todoNotifierProvider) {
         this.todoServiceProvider = todoServiceProvider;
+        this.todoNotifierProvider = todoNotifierProvider;
     }
 
     @Override
@@ -53,6 +62,14 @@ public class TodoTaskEventListener extends AbstractFlowableEventListener {
                 return;
             }
             String eventType = type == FlowableEngineEventType.TASK_CREATED ? "TASK_CREATED" : "TASK_COMPLETED";
+            if (type == FlowableEngineEventType.TASK_CREATED
+                    && BpmTaskAssignmentSync.shouldDefer(task.getAssignee())) {
+                // 引擎在 complete() 内部即派发 TASK_CREATED，此时“下一节点处理人”尚未写入。
+                // 事务提交后由 BpmTaskAssignmentSync 在 setAssignee 之后补发，避免推送无办理人、通知被跳过。
+                LOGGER.debug("任务创建时办理人未落定，延后发布待办事件 taskId={} taskDefKey={}",
+                        task.getId(), task.getTaskDefinitionKey());
+                return;
+            }
             String systemCode = systemCodeOf(task);
             Map<String, Object> payload = new LinkedHashMap<String, Object>();
             payload.put("taskId", task.getId());
@@ -65,6 +82,15 @@ public class TodoTaskEventListener extends AbstractFlowableEventListener {
             payload.put("systemCode", systemCode);
             payload.put("timestamp", System.currentTimeMillis());
             service.publishTaskEvent(systemCode, eventType, task.getId(), payload, 5);
+            if (type == FlowableEngineEventType.TASK_CREATED && todoNotifierProvider != null) {
+                BpmTodoNotifier todoNotifier = todoNotifierProvider.getIfAvailable();
+                if (todoNotifier != null) {
+                    todoNotifier.notifyTaskCreated(systemCode, task.getId(), task.getName(),
+                            task.getTaskDefinitionKey(), task.getProcessInstanceId(),
+                            procDefKeyOf(task.getProcessDefinitionId()), task.getAssignee(),
+                            task.getDueDate(), null);
+                }
+            }
         } catch (Exception e) {
             LOGGER.warn("发布统一待办事件失败（已忽略，不影响流程）：taskId={}，type={}，err={}",
                     task.getId(), type, e.getMessage());

@@ -23,7 +23,7 @@ describe('HomeTimeoutList（U-23 超时待办列表卡）', () => {
   it('标题固定为「超时待办 Top 5」，并带判定口径说明', () => {
     const wrapper = mount(HomeTimeoutList, { props: { items: [row()] } })
     expect(wrapper.text()).toContain('超时待办 Top 5')
-    expect(wrapper.text()).toContain('按节点到期日期判定')
+    expect(wrapper.text()).toContain('按超时配置生效任务判定')
     wrapper.unmount()
   })
 

@@ -164,35 +164,42 @@ public class Q19Q26ConfigCenterIntegrationTest {
 
     @Test
     public void t01_configCenterScopePrecedenceSecretAuditRollback() {
-        Map<String, Object> global = item("GLOBAL", "GLOBAL", "demo.timeout", "10", "STRING", false);
+        Map<String, Object> global = item("GLOBAL", "GLOBAL", "notify.retry.max", "10", "NUMBER", false);
         configCenter.upsert(global, "tester");
-        configCenter.upsert(item("SYSTEM", SYS, "demo.timeout", "20", "STRING", false), "tester");
-        configCenter.upsert(item("PROCESS", "leave", "demo.timeout", "30", "STRING", false), "tester");
-        configCenter.upsert(item("NODE", "userTask1", "demo.timeout", "40", "STRING", false), "tester");
-        assertEquals("40", configCenter.getValue("demo.timeout", SYS, "leave", "userTask1", null));
-        assertEquals("30", configCenter.getValue("demo.timeout", SYS, "leave", null, null));
-        assertEquals("20", configCenter.getValue("demo.timeout", SYS, null, null, null));
-        assertEquals("10", configCenter.getValue("demo.timeout", "OTHER_SYS", "other", null, null));
+        configCenter.upsert(item("SYSTEM", SYS, "notify.retry.max", "20", "NUMBER", false), "tester");
+        configCenter.upsert(item("PROCESS", "leave", "notify.retry.max", "30", "NUMBER", false), "tester");
+        configCenter.upsert(item("NODE", "userTask1", "notify.retry.max", "40", "NUMBER", false), "tester");
+        assertEquals("40", configCenter.getValue("notify.retry.max", SYS, "leave", "userTask1", null));
+        assertEquals("30", configCenter.getValue("notify.retry.max", SYS, "leave", null, null));
+        assertEquals("20", configCenter.getValue("notify.retry.max", SYS, null, null, null));
+        assertEquals("10", configCenter.getValue("notify.retry.max", "OTHER_SYS", "other", null, null));
         configCenter.invalidateCache();
-        assertEquals("40", configCenter.getValue("demo.timeout", SYS, "leave", "userTask1", null));
+        assertEquals("40", configCenter.getValue("notify.retry.max", SYS, "leave", "userTask1", null));
 
         // 敏感字段加密脱敏 + 审计 + 回滚
-        Map<String, Object> saved = configCenter.upsert(item("SYSTEM", SYS, "demo.secret", "s3cr3t", "SECRET", true), "tester");
+        Map<String, Object> saved = configCenter.upsert(item("SYSTEM", SYS, "agent.external.authToken", "s3cr3t", "SECRET", true), "tester");
         assertEquals("******", saved.get("value"));
         Map<String, Object> row = jdbcTemplate.queryForMap(
-                "SELECT config_value FROM bpm_config_item WHERE scope_type='SYSTEM' AND scope_key=? AND config_key='demo.secret'", SYS);
+                "SELECT config_value FROM bpm_config_item WHERE scope_type='SYSTEM' AND scope_key=? AND config_key='agent.external.authToken'", SYS);
         assertTrue(String.valueOf(row.get("config_value")).startsWith("enc:v1:"));
-        assertEquals("s3cr3t", configCenter.getValue("demo.secret", SYS, null, null, null));
-        Map<String, Object> masked = configCenter.resolveMasked("demo.secret", SYS, null, null);
+        assertEquals("s3cr3t", configCenter.getValue("agent.external.authToken", SYS, null, null, null));
+        Map<String, Object> masked = configCenter.resolveMasked("agent.external.authToken", SYS, null, null);
         assertEquals("******", masked.get("value"));
-        Map<String, Object> updated = configCenter.upsert(item("SYSTEM", SYS, "demo.secret", "n3wS3cr3t", "SECRET", true), "tester");
+        Map<String, Object> updated = configCenter.upsert(item("SYSTEM", SYS, "agent.external.authToken", "n3wS3cr3t", "SECRET", true), "tester");
         assertEquals(2, ((Number) updated.get("version")).intValue());
         Map<String, Object> rolled = configCenter.rollback(String.valueOf(updated.get("id")), null, "tester");
         assertEquals("******", rolled.get("value"));
-        assertEquals("s3cr3t", configCenter.getValue("demo.secret", SYS, null, null, null));
-        List<Map<String, Object>> audits = configCenter.listAudit("demo.secret", "SYSTEM", SYS, 20);
+        assertEquals("s3cr3t", configCenter.getValue("agent.external.authToken", SYS, null, null, null));
+        List<Map<String, Object>> audits = configCenter.listAudit("agent.external.authToken", "SYSTEM", SYS, 20);
         assertTrue(audits.size() >= 3);
         assertEquals("ROLLBACK", audits.get(0).get("action"));
+        // 配置 Key 模糊查询：列表与审计均支持部分 key 匹配（大小写不敏感）
+        List<Map<String, Object>> fuzzyItems = configCenter.listItems(null, null, "RETRY.max");
+        assertTrue(fuzzyItems.size() >= 4);
+        assertTrue(fuzzyItems.stream().anyMatch(r -> "notify.retry.max".equals(r.get("config_key"))));
+        List<Map<String, Object>> fuzzyAudits = configCenter.listAudit("retry.max", null, null, 50);
+        assertFalse(fuzzyAudits.isEmpty());
+        assertTrue(fuzzyAudits.stream().anyMatch(r -> "notify.retry.max".equals(r.get("config_key"))));
         assertTrue(configCenter.cacheStats().containsKey("size"));
     }
 
@@ -229,7 +236,7 @@ public class Q19Q26ConfigCenterIntegrationTest {
         assertTrue(BpmAuthIpMatcher.matches("*", "1.2.3.4"));
         assertEquals("event:write", BpmAuthInterceptor.requiredScope("/api/v1/events/publish", "POST"));
         assertEquals("definition:read", BpmAuthInterceptor.requiredScope("/api/v1/definitions", "GET"));
-        assertEquals("flow:write", BpmAuthInterceptor.requiredScope("/restOperate/start", "POST"));
+        assertEquals("flow:write", BpmAuthInterceptor.requiredScope("/api/v1/flow/tasks/1/submit", "POST"));
 
         // 限流器
         BpmRateLimiter limiter = new BpmRateLimiter(2);
@@ -242,7 +249,7 @@ public class Q19Q26ConfigCenterIntegrationTest {
     public void t03_notifyConfigTemplatePolicyAndRetry() {
         Map<String, Object> tpl = new LinkedHashMap<String, Object>();
         tpl.put("systemCode", SYS);
-        tpl.put("templateCode", "TODO_TEST");
+        tpl.put("templateCode", "TODO_NOTIFY");
         tpl.put("name", "待办通知模板");
         tpl.put("channel", "EMAIL");
         tpl.put("titleTemplate", "待办:${taskName}");
@@ -269,7 +276,7 @@ public class Q19Q26ConfigCenterIntegrationTest {
         String logId = UUID.randomUUID().toString();
         jdbcTemplate.update("INSERT INTO bpm_notify_log (id, system_code, template_code, channel, target, title, content, biz_id, status, error_message, created_at) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                logId, SYS, "TODO_TEST", "UNKNOWN", "u1", "标题", "内容", "biz1", "FAILED", "mock fail", new Date());
+                logId, SYS, "TODO_NOTIFY", "UNKNOWN", "u1", "标题", "内容", "biz1", "FAILED", "mock fail", new Date());
         Map<String, Object> retried = notifyConfigService.retryLog(logId);
         assertEquals("FAILED", retried.get("status"));
         assertTrue(String.valueOf(retried.get("errorMessage")).contains("通道未实现"));

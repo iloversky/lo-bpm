@@ -5,7 +5,7 @@ import { resolveModelDesignerRoute } from '@/utils/designerRollout'
 /**
  * 查看流程图入口逻辑（T-20）。
  *
- * <p>对齐旧页面 showPic()：旧页整页跳转 `/procOperate/showModelPic?modelIdAndName=id:name`，
+ * <p>对齐旧页面 showPic()：旧页整页跳转 `/designer?mode=view?modelIdAndName=id:name`，
  * 后端该接口只是 `redirect:/modeler2?modelId=xxx`（只读查看态）。SPA 已能自行完成同等跳转，
  * 无需再发一次请求：直接进 `/designer?modelId=xxx&mode=view`，由 Designer 壳把 iframe
  * 指向 `/modeler2?modelId=xxx`。</p>

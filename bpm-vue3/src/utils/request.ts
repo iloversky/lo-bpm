@@ -26,6 +26,8 @@ export const DEFAULT_REQUEST_TIMEOUT_MS = 15000
 
 /** 业务失败码（后端统一响应 Result.code 非 0 为失败，此处取通用值） */
 export const BIZ_ERROR_CODE = 1
+/** 未登录（后端 Session 校验失败时 Result.code=1002 / HTTP 401） */
+export const NOT_LOGIN_RESULT_CODE = 1002
 /** 网络异常错误码 */
 export const NETWORK_ERROR_CODE = -1
 
@@ -44,7 +46,7 @@ export interface NormalizedResult<T> {
 
 /**
  * 原始响应通道配置：设置 rawResponse=true 时，响应拦截器跳过 data 解包，
- * 直接返回 AxiosResponse（用于需读取重定向后 responseURL 的存量接口，如 /procOperate/create）。
+ * 直接返回 AxiosResponse（用于需要拿原始响应头的接口，如流程导出读取 Content-Disposition 文件名）。
  * 会话过期判断与统一提示仍然生效。
  */
 export interface RawRequestConfig extends AxiosRequestConfig {
@@ -205,8 +207,8 @@ export function isSessionTimeoutResponse(response: AxiosResponse): boolean {
 /** 把 axios 网络/HTTP 错误转换为统一的 ApiError */
 function toApiError(error: AxiosError): ApiError {
   if (error.response) {
-    // HTTP 错误响应也可能带会话过期头
-    if (isSessionTimeoutResponse(error.response)) {
+    // HTTP 401 统一视为未登录 / 会话过期（含 /api/admin/** 的 1002、/api/v1/** 的 1003）
+    if (isSessionTimeoutResponse(error.response) || error.response.status === 401) {
       handleSessionTimeout()
       return new ApiError(SESSION_TIMEOUT_MESSAGE, SESSION_TIMEOUT_CODE)
     }
@@ -273,11 +275,16 @@ http.interceptors.response.use(
       handleSessionTimeout()
       throw new ApiError(SESSION_TIMEOUT_MESSAGE, SESSION_TIMEOUT_CODE)
     }
-    // 原始响应通道：跳过解包，供需要读取 responseURL/响应头的存量接口使用
+    // 原始响应通道：跳过解包，供需要读取响应头/二进制体的接口使用
     if ((response.config as RawRequestConfig).rawResponse === true) {
       return response
     }
     const result = normalizeResponse<unknown>(response.data)
+    // 部分接口以 HTTP 200 + code=1002 返回未登录，同样清理登录态并跳转登录页
+    if (result.code === NOT_LOGIN_RESULT_CODE) {
+      handleSessionTimeout()
+      throw new ApiError(SESSION_TIMEOUT_MESSAGE, SESSION_TIMEOUT_CODE)
+    }
     if (result.code !== RESULT_SUCCESS_CODE) {
       throw new ApiError(result.message || DEFAULT_ERROR_MESSAGE, result.code)
     }
@@ -308,7 +315,7 @@ export async function request<T>(config: AxiosRequestConfig): Promise<T> {
 
 /**
  * 原始响应请求：返回完整 AxiosResponse（含 headers、request.responseURL），不做 data 解包。
- * 用于存量接口中需要读取重定向目标（如 /procOperate/create 返回 302 到 /modeler?modelId=xxx）
+ * 用于需要读取响应头/二进制体的接口（如流程导出 .bpmn20.xml、缩略图 PNG）
  * 或响应头信息的场景。错误提示与会话过期处理与普通请求一致。
  */
 export async function requestRaw(config: RawRequestConfig): Promise<AxiosResponse> {

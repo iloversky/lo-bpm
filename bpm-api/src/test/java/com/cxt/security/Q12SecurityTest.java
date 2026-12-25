@@ -1,7 +1,6 @@
 package com.cxt.security;
 
 import com.cxt.api.auth.BpmAuthInterceptor;
-import com.cxt.api.auth.BpmAuthProperties;
 import com.cxt.api.service.BpmAuditService;
 import com.cxt.api.service.BpmAuthService;
 import com.cxt.dao.mapper.UserMapper;
@@ -34,11 +33,6 @@ import static org.mockito.Mockito.when;
  * Q-12 / Q-13 安全基线专项单测。
  */
 public class Q12SecurityTest {
-
-    @After
-    public void cleanup() {
-        System.clearProperty("bpm.auth.api-key");
-    }
 
     @Test
     public void bcryptLoginAndLegacyPlaintextUpgrade() throws Exception {
@@ -102,44 +96,39 @@ public class Q12SecurityTest {
     }
 
     @Test
-    public void restOperateApiKeyAndSessionLeafAndAnonymous401() throws Exception {
-        System.setProperty("bpm.auth.api-key", "fixed-secret");
+    public void apiV1Anonymous401AndBrowserSessionLeaf() throws Exception {
         BpmAuthInterceptor auth = new BpmAuthInterceptor(mock(BpmAuthService.class), mock(BpmAuditService.class),
-                new BpmAuthProperties("enforce"), new ObjectMapper());
+                new ObjectMapper());
         SessionInterceptor session = new SessionInterceptor();
 
-        MockHttpServletRequest anon = new MockHttpServletRequest("GET", "/restOperate/todo");
-        anon.setServletPath("/restOperate/todo");
+        // 外部调用 /api/v1/flow/** 无 Bearer Token 且无浏览器会话：拦截器 401
+        MockHttpServletRequest anon = new MockHttpServletRequest("GET", "/api/v1/flow/tasks");
+        anon.setServletPath("/api/v1/flow/tasks");
         MockHttpServletResponse anonResp = new MockHttpServletResponse();
         Assert.assertFalse(auth.preHandle(anon, anonResp, new Object()));
         Assert.assertEquals(401, anonResp.getStatus());
-        MockHttpServletRequest anon2 = new MockHttpServletRequest("GET", "/restOperate/todo");
-        anon2.setServletPath("/restOperate/todo");
+
+        // 管理端页面接口无会话：SessionInterceptor 返回 401/超时标记
+        MockHttpServletRequest anon2 = new MockHttpServletRequest("GET", "/api/models");
+        anon2.setServletPath("/api/models");
+        anon2.addHeader("X-Requested-With", "XMLHttpRequest");
         MockHttpServletResponse anonResp2 = new MockHttpServletResponse();
         Assert.assertFalse(session.preHandle(anon2, anonResp2, new Object()));
-        Assert.assertEquals(401, anonResp2.getStatus());
+        Assert.assertEquals("timeout", anonResp2.getHeader("logStat"));
 
-        MockHttpServletRequest key = new MockHttpServletRequest("GET", "/restOperate/todo");
-        key.setServletPath("/restOperate/todo");
-        key.addHeader("X-API-Key", "fixed-secret");
-        MockHttpServletResponse keyResp = new MockHttpServletResponse();
-        Assert.assertTrue(auth.preHandle(key, keyResp, new Object()));
-        Assert.assertNotNull(key.getAttribute("bpm.auth.principal"));
-        Assert.assertTrue(session.preHandle(key, keyResp, new Object()));
-
-        MockHttpServletRequest browser = new MockHttpServletRequest("GET", "/restOperate/todo");
-        browser.setServletPath("/restOperate/todo");
+        // 浏览器已登录会话可直接访问 /api/v1/flow/**（管理端与外部 Token 共用契约）
+        MockHttpServletRequest browser = new MockHttpServletRequest("GET", "/api/v1/flow/tasks");
+        browser.setServletPath("/api/v1/flow/tasks");
         MockHttpSession httpSession = new MockHttpSession();
         httpSession.setAttribute("loginUser", new User());
         browser.setSession(httpSession);
-        Assert.assertTrue(session.preHandle(browser, new MockHttpServletResponse(), new Object()));
+        Assert.assertTrue(auth.preHandle(browser, new MockHttpServletResponse(), new Object()));
 
-        MockHttpServletRequest wrongKey = new MockHttpServletRequest("GET", "/restOperate/todo");
-        wrongKey.setServletPath("/restOperate/todo");
-        wrongKey.addHeader("X-API-Key", "bad");
-        MockHttpServletResponse wrongResp = new MockHttpServletResponse();
-        Assert.assertFalse(auth.preHandle(wrongKey, wrongResp, new Object()));
-        Assert.assertEquals(401, wrongResp.getStatus());
+        // 管理端页面接口带会话放行
+        MockHttpServletRequest page = new MockHttpServletRequest("GET", "/api/models");
+        page.setServletPath("/api/models");
+        page.setSession(httpSession);
+        Assert.assertTrue(session.preHandle(page, new MockHttpServletResponse(), new Object()));
     }
 
     @Test

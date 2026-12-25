@@ -108,7 +108,7 @@ export interface ProcInstListParams {
 }
 
 /**
- * 流程实例详情（T-25 现有 GET /restOperate/procInstInfo 返回的 data）。
+ * 流程实例详情（T-25 现有 GET /api/v1/flow/process-instances/{procInstId} 返回的 data）。
  *
  * <p>后端旧接口只返回实例核心字段（不含 systemName/procName/modelId/runStat 等列表扩展字段），
  * 因此这些字段全部可选；页面展示时与列表行数据做兜底合并。</p>
@@ -141,9 +141,8 @@ export interface ProcInstDetail {
 /**
  * 任务接口统一归一化结果。
  *
- * <p>把存量 `/restOperate/**` 的 `{state:'S'|'F', count, data, message}` 与新增
- * `/api/**` 的 `Result{code, data, message}` 收敛为同一结构：`ok` 表示业务成功，
- * `count` 为列表总数（存量分页接口放在顶层），`message` 为可直接展示的中文提示。</p>
+ * <p>把统一流程接口 `/api/v1/flow/**` 的 `Result{code, data, message}` 收敛为同一结构：
+ * `ok` 表示业务成功，`count` 为列表总数（分页接口放在顶层），`message` 为可直接展示的中文提示。</p>
  */
 export interface TaskResult<T> {
   ok: boolean
@@ -155,7 +154,7 @@ export interface TaskResult<T> {
 /** 任务流程变量：后端以 JSON 字符串接收，前端传对象，由适配层统一序列化 */
 export type TaskVariables = Record<string, unknown>
 
-/** 待办任务行：GET /restOperate/todo 返回的 data[] */
+/** 待办任务行：GET /api/v1/flow/tasks 返回的 data[] */
 export interface TodoItem {
   taskId: string
   id?: string
@@ -177,7 +176,7 @@ export interface TodoItem {
   createTime?: string | null
 }
 
-/** 已办任务行：GET /restOperate/approved 返回的 data[]，对齐后端 ApprovedVo */
+/** 已办任务行：GET /api/v1/flow/tasks/approved 返回的 data[]，对齐后端 ApprovedVo */
 export interface ApprovedItem {
   procDefId?: string | null
   procInstId: string
@@ -192,7 +191,7 @@ export interface ApprovedItem {
   submitUser?: string | null
 }
 
-/** 审批历史行：GET /restOperate/findHistory 返回的 data[]，对齐后端 HistoryMessage */
+/** 审批历史行：GET /api/v1/flow/process-instances/{procInstId}/history 返回的 data[]，对齐后端 HistoryMessage */
 export interface HistoryItem {
   taskId?: string | null
   submitUser?: string | null
@@ -214,7 +213,7 @@ export interface ParticipantItem {
   post?: string | null
 }
 
-/** 下一节点候选：GET /restOperate/getNextNodeInfo 返回的 data[] */
+/** 下一节点候选：GET /api/v1/flow/process-instances/next-node-candidates 返回的 data[] */
 export interface NextNodeItem {
   nodeId: string
   nodeName: string
@@ -248,7 +247,7 @@ export interface NextNodeAssignment {
   users: string[]
 }
 
-/** 可退回节点：GET /restOperate/getPreNodeInfo 返回的 data[]，字段与审批历史一致 */
+/** 可退回节点：GET /api/v1/flow/tasks/{taskId}/previous-nodes 返回的 data[]，字段与审批历史一致 */
 export type PreNodeItem = HistoryItem
 
 /** 审批弹窗提交载荷：意见 + 可选的下一步处理人/目标节点 */
@@ -327,7 +326,7 @@ export interface HomeCounts {
   timeoutTotal: number
 }
 
-/** 超时待办：只有设计器配置到期日期（DUE_DATE_）且已逾期的任务 */
+/** 超时待办：命中“超时配置”且超时任务已到期（bpm_task_timeout）的任务 */
 export interface HomeTimeoutTodo {
   taskId: string
   procInstId: string

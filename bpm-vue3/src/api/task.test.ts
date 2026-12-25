@@ -2,9 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 /** mock 请求层：仅验证 task.ts 委托调用与参数构造，不真正发请求 */
 vi.mock('@/utils/request', () => ({
-  requestRaw: vi.fn(),
-  // task.ts 仅 type 引用 RawRequestConfig，运行时无需真实导出；保留以兼容潜在 import
-  RESULT_SUCCESS_CODE: 0
+  requestRaw: vi.fn()
 }))
 
 /** mock 登录态：验证 C-04 userName 取登录名 */
@@ -19,6 +17,7 @@ import {
   TASK_ENDPOINTS,
   assignTask,
   backTask,
+  consultResolve,
   consultTask,
   findHistory,
   getNextNodeInfo,
@@ -44,7 +43,8 @@ import {
   submitTask,
   taskAssign,
   terminateProc,
-  terminateStarted
+  terminateStarted,
+  toVariablesObject
 } from './task'
 
 const mockedRaw = vi.mocked(requestRaw)
@@ -54,19 +54,19 @@ function mockResponse(data: unknown): void {
   mockedRaw.mockResolvedValueOnce({ data } as Awaited<ReturnType<typeof requestRaw>>)
 }
 
-/** 取出 GET 请求的 params（已过滤空值） */
-function getParams(call = 0): Record<string, string> {
+/** 取出 GET 请求的 params */
+function getParams(call = 0): Record<string, unknown> {
   const config = mockedRaw.mock.calls[call][0]
   expect(config.method).toBe('GET')
-  return config.params as Record<string, string>
+  return config.params as Record<string, unknown>
 }
 
-/** 取出 POST 请求的 form-urlencoded 字段 */
-function getForm(call = 0): URLSearchParams {
+/** 取出 POST 请求的 JSON body */
+function getBody(call = 0): Record<string, unknown> {
   const config = mockedRaw.mock.calls[call][0]
   expect(config.method).toBe('POST')
-  expect(config.headers).toEqual({ 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' })
-  return config.data as URLSearchParams
+  expect(config.headers).toBeUndefined()
+  return config.data as Record<string, unknown>
 }
 
 beforeEach(() => {
@@ -76,7 +76,7 @@ beforeEach(() => {
 })
 
 describe('normalizeTaskResponse 响应归一化', () => {
-  it('识别 state:S/F（大小写不敏感）并提取顶层 count 与中文 message', () => {
+  it('识别 state:S/F 并提取顶层 count 与中文 message', () => {
     const ok = normalizeTaskResponse<unknown[]>({
       state: 'S',
       count: '2',
@@ -131,190 +131,219 @@ describe('normalizeTaskResponse 响应归一化', () => {
   })
 })
 
-describe('stringifyVariables variables 序列化', () => {
+describe('variables 工具', () => {
   it('对象序列化为 JSON 字符串', () => {
     expect(stringifyVariables({ pageNo: 1, pageSize: 10, busKey: 'B001' })).toBe(
       '{"pageNo":1,"pageSize":10,"busKey":"B001"}'
     )
   })
 
-  it('字符串原样透传，空值回填 {}（后端直接 parseObject）', () => {
+  it('字符串原样透传，空值回填 {}', () => {
     expect(stringifyVariables('{"comment":"同意"}')).toBe('{"comment":"同意"}')
     expect(stringifyVariables()).toBe('{}')
     expect(stringifyVariables('')).toBe('{}')
     expect(stringifyVariables({})).toBe('{}')
   })
+
+  it('toVariablesObject 统一返回对象', () => {
+    expect(toVariablesObject({ comment: '同意' })).toEqual({ comment: '同意' })
+    expect(toVariablesObject('{"nextUser":"LISI"}')).toEqual({ nextUser: 'LISI' })
+    expect(toVariablesObject('bad json')).toEqual({})
+    expect(toVariablesObject()).toEqual({})
+  })
 })
 
-describe('userName 注入（C-04 登录名）', () => {
+describe('username 注入（当前处理人）', () => {
   it('默认取 authStore.username', async () => {
-    mockResponse({ state: 'S', data: [] })
+    mockResponse({ code: 0, data: { list: [], total: 0 } })
     await listTodo({ pageNo: 1, pageSize: 10 })
-    expect(getParams().userName).toBe('ADMIN')
+    expect(getParams().username).toBe('ADMIN')
   })
 
   it('显式 userName 优先于默认值', async () => {
-    mockResponse({ state: 'S', data: [] })
+    mockResponse({ code: 0, data: { list: [], total: 0 } })
     await listTodo({ userName: 'AGENT_X' })
-    expect(getParams().userName).toBe('AGENT_X')
+    expect(getParams().username).toBe('AGENT_X')
   })
 
   it('可注入自定义 provider 并在 reset 后恢复默认', async () => {
     setTaskUserNameProvider(() => 'TEST_USER')
-    mockResponse({ state: 'S', data: [] })
+    mockResponse({ code: 0, data: { list: [], total: 0 } })
     await listTodo()
-    expect(getParams().userName).toBe('TEST_USER')
+    expect(getParams().username).toBe('TEST_USER')
 
     resetTaskUserNameProvider()
-    mockResponse({ state: 'S', data: [] })
+    mockResponse({ code: 0, data: { list: [], total: 0 } })
     await listTodo()
-    expect(getParams(1).userName).toBe('ADMIN')
+    expect(getParams(1).username).toBe('ADMIN')
   })
 })
 
-describe('存量 /restOperate/** 接口请求参数', () => {
-  it('listTodo：GET todo，variables 内嵌分页与业务单号', async () => {
-    mockResponse({ state: 'S', count: 1, data: [{ taskId: 't1' }] })
+describe('统一 /api/v1/flow/** 接口请求参数', () => {
+  it('listTodo：GET /api/v1/flow/tasks，分页与筛选走 query', async () => {
+    mockResponse({ code: 0, data: { list: [{ taskId: 't1' }], total: 1 } })
     const result = await listTodo({ procDefId: 'PD1', busKey: 'B001', pageNo: 2, pageSize: 20 })
 
-    const params = getParams()
-    expect(params).toMatchObject({ userName: 'ADMIN', procDefId: 'PD1' })
-    expect(JSON.parse(params.variables)).toEqual({ pageNo: 2, pageSize: 20, busKey: 'B001' })
-    expect(result).toEqual({ ok: true, data: [{ taskId: 't1' }], count: 1, message: '' })
+    expect(getParams()).toMatchObject({
+      username: 'ADMIN',
+      procDefId: 'PD1',
+      busKey: 'B001',
+      pageNum: 2,
+      pageSize: 20
+    })
+    expect(result).toEqual({
+      ok: true,
+      data: { list: [{ taskId: 't1' }], total: 1 },
+      count: 1,
+      message: ''
+    })
     expect(mockedRaw.mock.calls[0][0].url).toBe(TASK_ENDPOINTS.TODO)
   })
 
-  it('listTodo：未传业务单号时 variables 不含 busKey 字段', async () => {
-    mockResponse({ state: 'S', data: [] })
-    await listTodo()
-    expect(JSON.parse(getParams().variables)).toEqual({ pageNo: 1, pageSize: 10 })
-  })
-
-  it('queryTodo：GET queryToDoTasks，仅传 userName', async () => {
-    mockResponse({ state: 'S', data: [] })
+  it('queryTodo：GET /api/v1/flow/tasks/pending，仅传 username', async () => {
+    mockResponse({ code: 0, data: [] })
     await queryTodo()
-    expect(getParams()).toEqual({ userName: 'ADMIN' })
+    expect(getParams()).toEqual({ username: 'ADMIN' })
     expect(mockedRaw.mock.calls[0][0].url).toBe(TASK_ENDPOINTS.QUERY_TODO)
   })
 
-  it('getProcInfo：GET procInstInfo，透传 procInstId 与 taskId', async () => {
-    mockResponse({ state: 'S', data: { procInstId: '5032' } })
-    await getProcInfo({ procInstId: '5032', taskId: 't9' })
-    expect(getParams()).toEqual({ userName: 'ADMIN', procInstId: '5032', taskId: 't9' })
+  it('getProcInfo：按 taskId 或 procInstId 选择 REST 路径', async () => {
+    mockResponse({ code: 0, data: { procInstId: '5032' } })
+    await getProcInfo({ taskId: 't9' })
+    expect(mockedRaw.mock.calls[0][0].url).toBe('/api/v1/flow/tasks/t9')
+    expect(getParams(0)).toEqual({ username: 'ADMIN' })
+
+    mockResponse({ code: 0, data: { procInstId: '5032' } })
+    await getProcInfo({ procInstId: '5032' })
+    expect(mockedRaw.mock.calls[1][0].url).toBe('/api/v1/flow/process-instances/5032')
+    expect(getParams(1)).toEqual({ username: 'ADMIN' })
   })
 
-  it('startProc：GET startProc，variables 序列化后注入', async () => {
-    mockResponse({ state: 'S', data: { procInstId: '6001' } })
+  it('startProc：POST JSON body，variables 直接为对象', async () => {
+    mockResponse({ code: 0, data: { procInstId: '6001' } })
     await startProc({
       procDefId: 'PROC_DEMO:1:5004',
       busKey: 'B002',
       destActDefId: 'sid-start',
       variables: { amount: 100, applicant: 'ADMIN' }
     })
-    const params = getParams()
-    expect(params).toMatchObject({
+    expect(mockedRaw.mock.calls[0][0].url).toBe(TASK_ENDPOINTS.START_PROC)
+    expect(getBody()).toEqual({
       procDefId: 'PROC_DEMO:1:5004',
       busKey: 'B002',
-      userName: 'ADMIN',
-      destActDefId: 'sid-start'
+      startNodeId: 'sid-start',
+      username: 'ADMIN',
+      variables: { amount: 100, applicant: 'ADMIN' }
     })
-    expect(JSON.parse(params.variables)).toEqual({ amount: 100, applicant: 'ADMIN' })
   })
 
-  it('submitTask：POST submit（form-urlencoded），variables 含意见/处理人/动作', async () => {
-    mockResponse({ state: 'S', data: null })
+  it('submitTask：POST /tasks/{id}/submit JSON body', async () => {
+    mockResponse({ code: 0, data: null })
     await submitTask({
       taskId: 't1',
       actDefId: 'sid-1',
       destActDefId: 'sid-2',
       variables: { comment: '同意', nextUser: 'ZHANGSAN', action: '' }
     })
-    const form = getForm()
-    expect(form.get('taskId')).toBe('t1')
-    expect(form.get('actDefId')).toBe('sid-1')
-    expect(form.get('userName')).toBe('ADMIN')
-    expect(JSON.parse(form.get('variables') as string)).toEqual({
-      comment: '同意',
-      nextUser: 'ZHANGSAN',
-      action: ''
+    expect(mockedRaw.mock.calls[0][0].url).toBe('/api/v1/flow/tasks/t1/submit')
+    expect(getBody()).toEqual({
+      actDefId: 'sid-1',
+      destinationNodeId: 'sid-2',
+      username: 'ADMIN',
+      variables: { comment: '同意', nextUser: 'ZHANGSAN', action: '' }
     })
-    expect(mockedRaw.mock.calls[0][0].url).toBe(TASK_ENDPOINTS.SUBMIT)
   })
 
-  it('backTask：POST back，带 taskId/nextNodeId 与意见', async () => {
-    mockResponse({ state: 'S', data: null })
+  it('backTask：POST /tasks/{id}/back JSON body', async () => {
+    mockResponse({ code: 0, data: null })
     await backTask({ taskId: 't1', nextNodeId: 'sid-prev', variables: { comment: '退回补充' } })
-    const form = getForm()
-    expect(form.get('taskId')).toBe('t1')
-    expect(form.get('nextNodeId')).toBe('sid-prev')
-    expect(JSON.parse(form.get('variables') as string)).toEqual({ comment: '退回补充' })
+    expect(mockedRaw.mock.calls[0][0].url).toBe('/api/v1/flow/tasks/t1/back')
+    expect(getBody()).toEqual({
+      targetNodeId: 'sid-prev',
+      username: 'ADMIN',
+      variables: { comment: '退回补充' }
+    })
   })
 
-  it('getPreNodeInfo / getNextNodeInfo：GET 查询节点信息', async () => {
-    mockResponse({ state: 'S', data: [] })
+  it('getPreNodeInfo / getNextNodeInfo：新 REST 路径', async () => {
+    mockResponse({ code: 0, data: [] })
     await getPreNodeInfo('t1')
-    expect(getParams(0)).toEqual({ taskId: 't1' })
-    expect(mockedRaw.mock.calls[0][0].url).toBe(TASK_ENDPOINTS.PRE_NODE_INFO)
+    expect(mockedRaw.mock.calls[0][0].url).toBe('/api/v1/flow/tasks/t1/previous-nodes')
 
-    mockResponse({ state: 'S', data: [] })
+    mockResponse({ code: 0, data: [] })
     await getNextNodeInfo({ procDefId: 'PD1', actDefId: 'sid-1', procInstId: '5032' })
-    const params = getParams(1)
-    expect(params).toMatchObject({ procDefId: 'PD1', actDefId: 'sid-1', procInstId: '5032' })
-    expect(JSON.parse(params.variables)).toEqual({ userName: 'ADMIN' })
     expect(mockedRaw.mock.calls[1][0].url).toBe(TASK_ENDPOINTS.NEXT_NODE_INFO)
+    expect(getBody(1)).toEqual({
+      procDefId: 'PD1',
+      actDefId: 'sid-1',
+      procInstId: '5032',
+      username: 'ADMIN',
+      variables: {}
+    })
   })
 
-  it('assignTask / consultTask / taskAssign：三种加签方式参数各自正确', async () => {
-    mockResponse({ state: 'S', data: null })
+  it('assignTask / consultTask / consultResolve / taskAssign 参数各自正确', async () => {
+    mockResponse({ code: 0, data: null })
     await assignTask({ procInstId: '5032', taskId: 't1', variables: { nextUser: 'LISI' } })
-    const assignForm = getForm(0)
-    expect(assignForm.get('procInstId')).toBe('5032')
-    expect(assignForm.get('taskId')).toBe('t1')
-    expect(JSON.parse(assignForm.get('variables') as string)).toEqual({ nextUser: 'LISI' })
-    expect(mockedRaw.mock.calls[0][0].url).toBe(TASK_ENDPOINTS.ASSIGN)
+    expect(mockedRaw.mock.calls[0][0].url).toBe('/api/v1/flow/tasks/t1/assign')
+    expect(getBody(0)).toEqual({
+      procInstId: '5032',
+      username: 'ADMIN',
+      variables: { nextUser: 'LISI' }
+    })
 
-    mockResponse({ state: 'S', data: null })
+    mockResponse({ code: 0, data: null })
     await consultTask({ procInstId: '5032', taskId: 't1', variables: { nextUser: 'WANGWU' } })
-    expect(getForm(1).get('taskId')).toBe('t1')
-    expect(mockedRaw.mock.calls[1][0].url).toBe(TASK_ENDPOINTS.CONSULT)
+    expect(mockedRaw.mock.calls[1][0].url).toBe('/api/v1/flow/tasks/t1/delegate')
+    expect(getBody(1)).toEqual({
+      procInstId: '5032',
+      username: 'ADMIN',
+      variables: { nextUser: 'WANGWU' }
+    })
 
-    mockResponse({ state: 'S', data: null })
+    mockResponse({ code: 0, data: null })
+    await consultResolve({ taskId: 't1', variables: { comment: '已处理' } })
+    expect(mockedRaw.mock.calls[2][0].url).toBe('/api/v1/flow/tasks/t1/delegate-complete')
+    expect(getBody(2)).toEqual({ username: 'ADMIN', variables: { comment: '已处理' } })
+
+    mockResponse({ code: 0, data: true })
+    await taskAssign({ procInstId: '5032', taskId: 't1', userToId: 'ZHAOLIU' })
+    expect(mockedRaw.mock.calls[3][0].url).toBe('/api/v1/flow/tasks/t1/transfer')
+    expect(getBody(3)).toEqual({ procInstId: '5032', targetUserId: 'ZHAOLIU' })
+
+    mockResponse({ code: 0, data: true })
     await taskAssign({ procInstId: '5032', userToId: 'ZHAOLIU' })
-    const transferForm = getForm(2)
-    expect(transferForm.get('procInstId')).toBe('5032')
-    expect(transferForm.get('userToId')).toBe('ZHAOLIU')
-    expect(mockedRaw.mock.calls[2][0].url).toBe(TASK_ENDPOINTS.TASK_ASSIGN)
+    expect(mockedRaw.mock.calls[4][0].url).toBe('/api/v1/flow/process-instances/5032/transfer')
   })
 
-  it('terminateProc：POST delete，variables 固定带 action=Delete 与原因', async () => {
-    mockResponse({ state: 'S', data: null })
+  it('terminateProc：POST /process-instances/{id}/terminate JSON body', async () => {
+    mockResponse({ code: 0, data: null })
     await terminateProc({ procInstId: '5032', taskId: 't1', reason: '重复发起' })
-    const form = getForm()
-    expect(form.get('procInstId')).toBe('5032')
-    expect(JSON.parse(form.get('variables') as string)).toEqual({ action: 'Delete', comment: '重复发起' })
+    expect(mockedRaw.mock.calls[0][0].url).toBe('/api/v1/flow/process-instances/5032/terminate')
+    expect(getBody()).toEqual({ taskId: 't1', reason: '重复发起', username: 'ADMIN' })
   })
 
-  it('listApproved：GET approved，variables 内嵌 flowStatus/分页', async () => {
-    mockResponse({ state: 'S', count: 5, data: [] })
+  it('listApproved：GET /api/v1/flow/tasks/approved，分页与筛选走 query', async () => {
+    mockResponse({ code: 0, data: { list: [], total: 5 } })
     await listApproved({ busKey: 'B003', flowStatus: '1', pageNo: 3, pageSize: 5 })
-    const params = getParams()
-    expect(JSON.parse(params.variables)).toEqual({
-      pageNo: 3,
-      pageSize: 5,
+    expect(getParams()).toMatchObject({
+      username: 'ADMIN',
+      busKey: 'B003',
       flowStatus: '1',
-      busKey: 'B003'
+      pageNum: 3,
+      pageSize: 5
     })
   })
 
   it('findHistory / listAgents：GET 历史与代理人', async () => {
-    mockResponse({ state: 'S', data: [] })
+    mockResponse({ code: 0, data: [] })
     await findHistory('5032')
-    expect(getParams(0)).toEqual({ procInstId: '5032' })
-    expect(mockedRaw.mock.calls[0][0].url).toBe(TASK_ENDPOINTS.FIND_HISTORY)
+    expect(mockedRaw.mock.calls[0][0].url).toBe('/api/v1/flow/process-instances/5032/history')
 
-    mockResponse({ state: 'S', data: ['AGENT1'] })
+    mockResponse({ code: 0, data: ['AGENT1'] })
     const agents = await listAgents()
-    expect(getParams(1)).toEqual({ userName: 'ADMIN' })
+    expect(getParams(1)).toEqual({ username: 'ADMIN' })
+    expect(mockedRaw.mock.calls[1][0].url).toBe(TASK_ENDPOINTS.AGENTS)
     expect(agents.data).toEqual(['AGENT1'])
   })
 })
@@ -415,28 +444,30 @@ describe('我的发起相关接口（U-11~U-14）', () => {
     expect(result.ok).toBe(true)
   })
 
-  it('recallTask：POST back，taskId 逗号拼接、action=Recall、nextUser 可选', async () => {
-    mockResponse({ state: 'S', data: null })
+  it('recallTask：POST /api/v1/flow/tasks/recall，JSON body 携带 taskIds/action 语义字段', async () => {
+    mockResponse({ code: 0, data: null })
     await recallTask({
       taskIds: ['25173', '25174'],
       targetNodeId: 'First',
       comment: '发起人撤回',
       nextUser: 'ADMIN'
     })
-    const form = getForm(0)
-    expect(mockedRaw.mock.calls[0][0].url).toBe(TASK_ENDPOINTS.BACK)
-    expect(form.get('taskId')).toBe('25173,25174')
-    expect(form.get('nextNodeId')).toBe('First')
-    expect(form.get('userName')).toBe('ADMIN')
-    expect(JSON.parse(form.get('variables') || '{}')).toEqual({
-      action: 'Recall',
+    expect(mockedRaw.mock.calls[0][0].url).toBe(TASK_ENDPOINTS.RECALL)
+    expect(getBody(0)).toEqual({
+      taskIds: ['25173', '25174'],
+      targetNodeId: 'First',
       comment: '发起人撤回',
-      nextUser: 'ADMIN'
+      nextUser: 'ADMIN',
+      username: 'ADMIN'
     })
 
-    mockResponse({ state: 'S', data: null })
+    mockResponse({ code: 0, data: null })
     await recallTask({ taskIds: ['T1'], targetNodeId: 'N1' })
-    const form2 = getForm(1)
-    expect(JSON.parse(form2.get('variables') || '{}')).toEqual({ action: 'Recall', comment: '' })
+    expect(getBody(1)).toEqual({
+      taskIds: ['T1'],
+      targetNodeId: 'N1',
+      comment: '',
+      username: 'ADMIN'
+    })
   })
 })

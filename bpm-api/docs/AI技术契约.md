@@ -3,7 +3,7 @@
 > 版本：v1.0　|　日期：2026-12-14
 > 适用范围：`bpm-api/` 工程内**所有新增/修改的 Java 代码**（AI 与人协作均须遵守）
 > 规范来源：**《阿里巴巴 Java 开发手册》黄山版**（决策 D6）
-> 上游依据：`docs/PRD.md`、`docs/生产部署配置说明.md`
+> 上游依据：`docs/研发内部/PRD.md`、`docs/部署运维/生产部署配置说明.md`
 
 ---
 
@@ -33,7 +33,7 @@
 | 工程职责 | 流程引擎服务 + 新增 JSON 列表接口；**现有接口零改动** |
 | 技术栈 | Spring Boot 2.0.6 / Java 8 / Activiti 5.22 / MyBatis-Plus 3.4.1 / Thymeleaf（旧页面） |
 | 端口 | 8889，context-path `/` |
-| 禁止事项 | 不引入 Spring Security 全量接管；不引入 Redis；**不引入 JWT**；不改动 `/restOperate/**` 对外口径 |
+| 禁止事项 | 不引入 Spring Security 全量接管；不引入 Redis；**不引入 JWT**；对外接口口径固定为 `/api/v1/**`（旧 `/restOperate/**` 已删除） |
 | 登录 | 完全复用现有 `/login`、`/logOut` 与 SessionInterceptor，后端登录逻辑零改动 |
 
 ---
@@ -155,7 +155,7 @@ com.cxt
 
 **分页约定**：`pageNum` 默认 1、`pageSize` 默认 10、上限 200；越界返回 `code=1001`（参数错误）。`status`（实例）/ `deployStatus`（定义）取值 `1`/`0`。
 
-**实现位置**：`com.cxt.api.{controller,service,mapper,dto,common}`；独立 Mapper 的 SQL 全部 `#{}` 参数化；`@MapperScan` 已追加 `com.cxt.api.mapper`。测试归档：`docs/测试/T-06-JSON列表接口.md`。
+**实现位置**：`com.cxt.api.{controller,service,mapper,dto,common}`；独立 Mapper 的 SQL 全部 `#{}` 参数化；`@MapperScan` 已追加 `com.cxt.api.mapper`。测试归档：`docs/研发内部/测试/T-06-JSON列表接口.md`。
 
 ---
 
@@ -168,7 +168,7 @@ com.cxt
 | 范围 | 新增的 Controller / Service **必须**有单测；核心逻辑分支全覆盖（登录逻辑沿用旧代码，无需新增单测） |
 | 原则 | AIR（自动化/独立/可重复），不依赖数据库和网络，用 mock |
 | 命名 | `XxxTest`，测试方法 `should_xxx_when_xxx` 或中文描述 |
-| 交付 | 每个任务完成时归档测试说明到 `docs/测试/T-XX-*.md`（公共模板见 `lo-bpm/docs/测试规范与说明.md`） |
+| 交付 | 每个任务完成时归档测试说明到 `docs/研发内部/测试/T-XX-*.md`（公共模板见 `lo-bpm/docs/研发内部/测试规范与说明.md`） |
 
 ---
 

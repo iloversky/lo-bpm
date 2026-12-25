@@ -1,6 +1,5 @@
 import { ref } from 'vue'
-import { IMPORT_MAX_FILE_SIZE } from '@/api/legacy'
-import { importDesignerModel } from '@/api/designer'
+import { IMPORT_MAX_FILE_SIZE, importDesignerModel } from '@/api/designer'
 
 /** 未选择系统别时的提示文案 */
 export const IMPORT_SYSTEM_REQUIRED = '请选择系统别'
@@ -26,12 +25,12 @@ export function validateImportFileName(name: string): string | null {
 }
 
 /**
- * 导入流程定义逻辑（T-18）。
+ * 导入流程定义逻辑（T-18，新版 `/api/designer/**` 口径）。
  *
- * <p>对齐旧页面 importProcLayer：选择系统别 + .bpmn 文件后 multipart 提交到存量
- * `/procOperate/importModel`。AC-02.5 要求前端先做一轮格式与名称校验，本层集中
- * 系统别必选、文件必选、扩展名、大小四项；后端校验结果通过 resMsg 回显，
- * 成功文案 `导入成功！`，业务错误原样抛出交给组件层展示。</p>
+ * <p>选择系统别 + .bpmn/.bpmn20.xml 文件后，前端读取文件文本，作为 JSON 的 xml
+ * 字段提交到 `POST /api/designer/models/import`（不再走 multipart + 服务端 forward）。
+ * AC-02.5 要求前端先做一轮格式与名称校验，本层集中系统别必选、文件必选、
+ * 扩展名、大小四项；后端校验结果由请求层抛出，成功返回固定文案。</p>
  *
  * <p>请求层网络/会话异常仍由 T-10 统一提示，不在本层重复弹窗。</p>
  */
